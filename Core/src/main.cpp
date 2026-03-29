@@ -1,7 +1,8 @@
-#include <iostream>
+#include "pch.h"
+#include "application.h"
 
-int main() {
-    std::cout << "Hello, World!" << std::endl;
-    std::cin.get();
-    return 0;
+int main(int argc, char** argv) {
+    Core::Application* app = new Core::Application("My Game Engine", { argc, argv });
+    app->run();
+    delete app;
 }
