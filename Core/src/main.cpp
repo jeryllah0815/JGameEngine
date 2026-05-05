@@ -3,6 +3,9 @@
 
 int main(int argc, char** argv) {
     Core::Application* app = new Core::Application("My Game Engine", { argc, argv });
-    app->run();
+    app->Init();
+    app->Run();
     delete app;
+
+    return 0;
 }

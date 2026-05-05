@@ -1,28 +1,13 @@
-# ── Core Vendors ─────────────────────────────
-set(SDL_SHARED ON  CACHE BOOL "" FORCE)
-set(SDL_STATIC OFF CACHE BOOL "" FORCE)
-set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+file(GLOB_RECURSE CORE_SOURCES "src/*.cpp")
 
+add_executable(core_exe ${CORE_SOURCES})
+
+# Point this to the folder inside vendor that has the submodule's CMakeLists.txt
 add_subdirectory(vendor/SDL)
 
-# ── Core ─────────────────────────────────────
-file(GLOB_RECURSE CORE_SOURCES 
-    "src/*.cpp"
-    "src/*.h"
-)
+target_precompile_headers(core_exe PRIVATE src/pch.h)
 
-#add_library(JGE_Core SHARED ${CORE_SOURCES})
-add_executable(JGE_Core ${CORE_SOURCES})
+target_include_directories(core_exe PRIVATE src)
 
-target_precompile_headers(JGE_Core PRIVATE pch.h)
-
-target_include_directories(JGE_Core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}        # exposes pch.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/src    # exposes core headers to editor
-)
-
-target_link_libraries(JGE_Core PRIVATE
-    SDL3::SDL3
-)
-
-#target_compile_definitions(JGE_Core PRIVATE JGE_BUILD_DLL)
+# Link the target produced by the submodule (check the submodule's docs for the name)
+target_link_libraries(core_exe PRIVATE SDL3::SDL3)

@@ -1,4 +1,5 @@
 #pragma once
+#include "Window.h"
 
 namespace Core {
     struct CommandLineArgs
@@ -17,10 +18,13 @@ namespace Core {
         Application(const std::string& name = "Core Engine", CommandLineArgs args = CommandLineArgs());
         virtual ~Application();
 
-        void run();
+        void Init();
+        void Run();
     private:
         static Application* s_instance;
-        CommandLineArgs m_CommandLineArgs;
 
+        bool isRunning = false;
+        CommandLineArgs m_CommandLineArgs;
+        Window* m_window;
     };
 }
