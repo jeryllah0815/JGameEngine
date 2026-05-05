@@ -1,3 +1,6 @@
-[submodule "core/vendor/SDL"]
-	path = core/vendor/SDL
+[submodule "core/external/SDL"]
+	path = core/external/SDL
 	url = https://github.com/libsdl-org/SDL
+[submodule "core/external/spdlog"]
+	path = core/external/spdlog
+	url = https://github.com/gabime/spdlog
