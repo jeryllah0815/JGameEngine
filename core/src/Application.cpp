@@ -1,13 +1,18 @@
+#include "pch.h"
 #include "Application.h"
+#include "Debug/Logger.h"
 
 namespace Core {
     Application* Application::s_instance = nullptr;
 
     Application::Application(const std::string& name, CommandLineArgs args)
-        : m_CommandLineArgs(args) 
+        : m_CommandLineArgs(args)
+        , m_name(name)
+    {
+        Logger::Init();
+        if (s_instance) 
         {
-        if (s_instance) {
-            std::cerr << "Application already exists!" << std::endl;
+            ENGINE_LOG_ERROR("Application already exists!");
             exit(1);
         }
         s_instance = this;
@@ -20,12 +25,12 @@ namespace Core {
 
     void Application::Init() 
     {
-        m_window = Window::Create("Game Engine", 800, 600);
+        m_window = Window::Create(m_name.c_str(), 800, 600);
     }
 
     void Application::Run()
      {
-        std::cout << "Application is running! Testing Window" << std::endl;
+        ENGINE_LOG_INFO("Application is running!");
 
         //Temporary event loop
         isRunning = true;
@@ -33,8 +38,10 @@ namespace Core {
         {
             SDL_Event event;
 
-            while (SDL_PollEvent(&event)) {
-                if (event.type == SDL_EVENT_QUIT) {
+            while (SDL_PollEvent(&event))
+            {
+                if (event.type == SDL_EVENT_QUIT) 
+                {
                     isRunning = false;
                 }
             }

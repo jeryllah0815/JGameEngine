@@ -1,7 +1,8 @@
 #pragma once
 #include "SDL3/SDL.h"
 
-namespace Core {
+namespace Core 
+{
     class Window
     {
     public:

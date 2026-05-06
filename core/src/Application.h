@@ -13,7 +13,8 @@ namespace Core {
         }
     };
 
-    class Application {
+    class Application 
+    {
     public:
         Application(const std::string& name = "Core Engine", CommandLineArgs args = CommandLineArgs());
         virtual ~Application();
@@ -24,6 +25,7 @@ namespace Core {
         static Application* s_instance;
 
         bool isRunning = false;
+        std::string m_name;
         CommandLineArgs m_CommandLineArgs;
         Window* m_window;
     };

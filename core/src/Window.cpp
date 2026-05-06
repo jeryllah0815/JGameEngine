@@ -1,5 +1,5 @@
-#include "Window.h"
 #include "pch.h"
+#include "Window.h"
 
 namespace Core {
     Window::Window(const char* title, int width, int height) {
@@ -9,13 +9,15 @@ namespace Core {
             height, 
             SDL_WINDOW_OPENGL);
 
-        if (!m_window) {
+        if (!m_window) 
+        {
             std::cerr << "Failed to create window: " << SDL_GetError() << std::endl;
             exit(1);
         }
     }
 
-    Window::~Window() {
+    Window::~Window() 
+    {
         std::cout << "Destroying window..." << std::endl;
         SDL_DestroyWindow(m_window);
         SDL_Quit();
