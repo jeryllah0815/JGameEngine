@@ -1,5 +1,7 @@
 #pragma once
+#include "base.h"
 #include "Window.h"
+#include <string>
 
 namespace Core {
     struct CommandLineArgs
@@ -13,7 +15,7 @@ namespace Core {
         }
     };
 
-    class Application 
+    class CORE_API Application 
     {
     public:
         Application(const std::string& name = "Core Engine", CommandLineArgs args = CommandLineArgs());

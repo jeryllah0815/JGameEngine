@@ -1,9 +1,10 @@
 #pragma once
+#include "base.h"
 #include "SDL3/SDL.h"
 
 namespace Core 
 {
-    class Window
+    class CORE_API Window
     {
     public:
         static Window* Create(const char* title, int width, int height);
