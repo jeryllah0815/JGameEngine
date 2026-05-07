@@ -1,6 +1,8 @@
 #pragma once
 #include "base.h"
 #include "Window.h"
+#include "Events/EventDispatcher.h"
+
 #include <string>
 
 namespace Core {
@@ -23,12 +25,18 @@ namespace Core {
 
         void Init();
         void Run();
+
+    private:
+        void HandleEvent();
+        void OnWindowClose(Event& event);
+        void OnKeyPressed(Event& event);
     private:
         static Application* s_instance;
 
         bool isRunning = false;
         std::string m_name;
         CommandLineArgs m_CommandLineArgs;
-        Window* m_window;
+        Unique<Window> m_window;
+        Unique<EventDispatcher> m_eventDispatcher;
     };
 }

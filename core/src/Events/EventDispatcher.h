@@ -1,0 +1,28 @@
+#pragma once
+#include <functional>
+#include <vector>
+#include <map>
+#include "Events.h"
+
+namespace Core
+{
+    using ListenerID = size_t;
+    class EventDispatcher
+    {
+    public:
+        using EventCallback = std::function<void(Event&)>;
+        struct Listener {
+            ListenerID id;
+            EventCallback callback;
+        };
+
+        ListenerID Subscribe(EventType type, EventCallback callback);
+        void Unsubscribe(EventType type, ListenerID listenerID);
+
+        void Dispatch(Event& event);
+
+    private:
+        std::unordered_map<EventType, std::vector<Listener>> m_listeners;
+        ListenerID m_nextID = 0;
+    };
+}

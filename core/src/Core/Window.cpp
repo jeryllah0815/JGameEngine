@@ -1,30 +1,27 @@
 #include "pch.h"
 #include "Window.h"
+#include "SDL3/SDL.h"
 
 namespace Core {
-    Window::Window(const char* title, int width, int height) {
+    Window::Window(const WindowProps& props, EventDispatcher* eventDispatcher) 
+        : m_eventDispatcher(eventDispatcher) {
         m_window = SDL_CreateWindow(
-            title, 
-            width, 
-            height, 
-            SDL_WINDOW_OPENGL);
+            props.title,
+            props.width,
+            props.height,
+            SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+        );
 
         if (!m_window) 
         {
-            std::cerr << "Failed to create window: " << SDL_GetError() << std::endl;
+            ENGINE_LOG_ERROR("Failed to create window: {0}", SDL_GetError());
             exit(1);
         }
     }
 
     Window::~Window() 
     {
-        std::cout << "Destroying window..." << std::endl;
+        ENGINE_LOG_INFO("Destroying window...");
         SDL_DestroyWindow(m_window);
-        SDL_Quit();
     }
-
-    Window* Window::Create(const char* title, int width, int height) {
-        return new Window(title, width, height);
-    }
-
 } // namespace Core
