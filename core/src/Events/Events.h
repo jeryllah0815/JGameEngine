@@ -6,7 +6,7 @@ namespace Core
     {
         None = 0, WindowClose, WindowResize, WindowFocus, WindowLostFocus, 
         KeyPressed, KeyReleased,
-        MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseWheelScrolled
+        MouseButtonPressed, MouseButtonReleased//, MouseMoved, MouseWheelScrolled
     };
     struct Event
     {

@@ -1,14 +1,15 @@
 #pragma once
 #include "base.h"
 #include "Events.h"
+#include "Core/KeyCodes.h"
 
 namespace Core
 {
     struct KeyEvent : public Event
     {
-        int keycode;
+        KeyCode keycode;
 
-        KeyEvent(EventType type, int keycode)
+        KeyEvent(EventType type, KeyCode keycode)
             : Event(type), keycode(keycode) {}
     };
 
@@ -16,13 +17,13 @@ namespace Core
     {
         int repeatCount;
 
-        KeyPressedEvent(int keycode, int repeatCount)
+        KeyPressedEvent(KeyCode keycode, int repeatCount)
             : KeyEvent(EventType::KeyPressed, keycode), repeatCount(repeatCount) {}
     };
 
     struct KeyReleasedEvent : public KeyEvent
     {
-        KeyReleasedEvent(int keycode)
+        KeyReleasedEvent(KeyCode keycode)
             : KeyEvent(EventType::KeyReleased, keycode) {}
     };
 }

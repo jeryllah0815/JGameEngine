@@ -29,7 +29,9 @@ namespace Core {
     private:
         void HandleEvent();
         void OnWindowClose(Event& event);
-        void OnKeyPressed(Event& event);
+        
+        template <typename T, typename... Args>
+        static T DispatchEvent(Args&&... args);
     private:
         static Application* s_instance;
 

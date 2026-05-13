@@ -4,6 +4,8 @@
 #include "SDL3/SDL.h"
 
 #include "Events/KeyEvents.h"
+#include "Events/MouseEvents.h"
+
 #include "Input.h"
 namespace Core {
     
@@ -39,7 +41,6 @@ namespace Core {
         m_window = CreateUnique<Window>(WindowProps(m_name.c_str(), 1280, 720), m_eventDispatcher.get());
 
         m_eventDispatcher->Subscribe(EventType::WindowClose, [this](Event& e) { OnWindowClose(e); });
-        m_eventDispatcher->Subscribe(EventType::KeyPressed, [this](Event& e) { OnKeyPressed(e); });
     }
 
     void Application::Run()
@@ -63,6 +64,17 @@ namespace Core {
             // {
             //     ENGINE_LOG_INFO("Polling: Saving progress (Ctrl+S detected)");
             // }
+            // Test: Detect mouse button state
+            // if(Input::IsMouseButtonPressed(Mouse::Left))
+            // {
+            //     auto [x, y] = Input::GetMousePosition();
+            //     ENGINE_LOG_TRACE("Polling: Left mouse button is held at position ({0}, {1})", x, y);
+            // }
+            // if(Input::IsMouseButtonPressed(Mouse::Right))
+            // {
+            //     auto [x, y] = Input::GetMousePosition();
+            //     ENGINE_LOG_TRACE("Polling: Right mouse button is held at position ({0}, {1})", x, y);
+            // }
         }
         
         SDL_Quit();
@@ -78,26 +90,38 @@ namespace Core {
             {
                 case SDL_EVENT_QUIT:
                 {
-                    Event e{ EventType::WindowClose };
-                    m_eventDispatcher->Dispatch(e);
+                    Application::DispatchEvent<Core::Event>(EventType::WindowClose);
                     break;
                 }
                 case SDL_EVENT_KEY_DOWN:
                 {
                     Input::UpdateKeyState(event.key.scancode, true);
-
-                    KeyPressedEvent e{event.key.scancode, event.key.repeat};
-                    m_eventDispatcher->Dispatch(e);
+                    Application::DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
                     break;
                 }
                 case SDL_EVENT_KEY_UP:
                 {
-                    Input::UpdateKeyState(static_cast<Key::KeyCode>(event.key.scancode), false);
-
-                    KeyReleasedEvent e{event.key.scancode};
-                    m_eventDispatcher->Dispatch(e);
+                    Input::UpdateKeyState(event.key.scancode, false);
+                    Application::DispatchEvent<KeyReleasedEvent>(event.key.scancode);
                     break;
                 }
+                case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                {
+                    Input::UpdateMouseButtonState(event.button.button, true);
+                    Application::DispatchEvent<MouseButtonPressedEvent>(event.button.button);
+                    break;
+                }
+                case SDL_EVENT_MOUSE_BUTTON_UP:
+                {
+                    Input::UpdateMouseButtonState(event.button.button, false);
+                    Application::DispatchEvent<MouseButtonReleasedEvent>(event.button.button); 
+                    break;
+                }
+                case SDL_EVENT_MOUSE_MOTION:
+                {
+                    Input::UpdateMousePosition(event.motion.x, event.motion.y);    
+                    break;
+                } 
             }
         }    
     }
@@ -107,9 +131,11 @@ namespace Core {
         isRunning = false;
     }
 
-    void Application::OnKeyPressed(Event& event) 
+    template <typename T, typename... Args>
+    T Application::DispatchEvent(Args&&... args)
     {
-        auto& keyEvent = static_cast<KeyPressedEvent&>(event);
-        //ENGINE_LOG_INFO("Key Pressed: {0} (repeat: {1})", keyEvent.keycode, keyEvent.repeatCount);
+        T event(std::forward<Args>(args)...);
+        s_instance->m_eventDispatcher->Dispatch(event);
+        return event;
     }
 }

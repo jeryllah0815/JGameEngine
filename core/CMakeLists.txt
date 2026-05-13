@@ -1,7 +1,7 @@
 file(GLOB_RECURSE CORE_SOURCES "src/*.cpp")
 add_library(core_lib SHARED ${CORE_SOURCES})
 
-set_target_properties(core_lib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+set_target_properties(core_lib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS OFF)
 target_compile_definitions(core_lib PRIVATE CORE_BUILD_DLL)
 
 target_compile_definitions(core_lib PRIVATE SPDLOG_HEADER_ONLY)
