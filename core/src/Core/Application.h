@@ -2,6 +2,7 @@
 #include "base.h"
 #include "Window.h"
 #include "Events/EventDispatcher.h"
+#include "Graphics/GraphicsContext.h"
 
 #include <string>
 
@@ -33,12 +34,13 @@ namespace Core {
         template <typename T, typename... Args>
         static T DispatchEvent(Args&&... args);
     private:
-        static Application* s_instance;
+        static Application* s_Instance;
 
         bool isRunning = false;
         std::string m_name;
         CommandLineArgs m_CommandLineArgs;
-        Unique<Window> m_window;
-        Unique<EventDispatcher> m_eventDispatcher;
+        Unique<Window> m_Window;
+        Unique<EventDispatcher> m_EventDispatcher;
+        Unique<GraphicsContext> m_GraphicsContext;
     };
 }

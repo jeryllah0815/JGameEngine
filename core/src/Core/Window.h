@@ -22,7 +22,7 @@ namespace Core
         Window(const WindowProps& props = WindowProps(), EventDispatcher* eventDispatcher = nullptr);
         ~Window();
     private:
-        SDL_Window* m_window = nullptr;
-        EventDispatcher* m_eventDispatcher = nullptr;
+        SDL_Window* m_Window = nullptr;
+        EventDispatcher* m_EventDispatcher = nullptr;
     };
 } // namespace Core
