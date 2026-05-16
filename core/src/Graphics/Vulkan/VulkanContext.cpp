@@ -21,6 +21,7 @@ namespace Core
         volkLoadInstance(m_Instance);
 
         m_Validator.InitializeDebugMessenger(m_Instance);
+        m_VKDevice.Init(m_Instance);
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
     }
 
@@ -33,6 +34,7 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
+        m_VKDevice.Shutdown();
         m_Validator.ShutdownDebugMessenger(m_Instance);
 
         vkDestroyInstance(m_Instance, nullptr);

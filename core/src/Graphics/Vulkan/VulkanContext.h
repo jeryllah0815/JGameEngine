@@ -2,6 +2,7 @@
 #include <volk.h>
 #include "Graphics/GraphicsContext.h"
 #include "VulkanValidator.h"
+#include "VulkanDevice.h"
 
 namespace Core
 {
@@ -18,6 +19,7 @@ namespace Core
         void CreateInstance();
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
-        VulkanValidator m_Validator;    
+        VulkanValidator m_Validator;  
+        VulkanDevice m_VKDevice;  
     };
 }
