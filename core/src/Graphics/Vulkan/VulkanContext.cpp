@@ -19,6 +19,8 @@ namespace Core
 
         CreateInstance();
         volkLoadInstance(m_Instance);
+
+        m_Validator.InitializeDebugMessenger(m_Instance);
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
     }
 
@@ -28,8 +30,14 @@ namespace Core
     
     void VulkanContext::Shutdown()
     {
+        if (m_Instance == VK_NULL_HANDLE) return;
+
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
+        m_Validator.ShutdownDebugMessenger(m_Instance);
+
         vkDestroyInstance(m_Instance, nullptr);
+        m_Instance = VK_NULL_HANDLE;
+
     }
 
     void VulkanContext::CreateInstance()
@@ -42,25 +50,33 @@ namespace Core
         appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
         appInfo.apiVersion = VK_API_VERSION_1_0;
 
-        VkInstanceCreateInfo createInfo{};
-        createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-        createInfo.pApplicationInfo = &appInfo;
-
         uint32_t sdlExtensionCount = 0;
         const char* const* sdlExtensions = SDL_Vulkan_GetInstanceExtensions(&sdlExtensionCount);
-        if (!sdlExtensions) {
+        if (!sdlExtensions) 
+        {
             ENGINE_LOG_ERROR("Failed to get Vulkan extensions from SDL: {0}", SDL_GetError());
             exit(-1);
         }
+        
+        std::vector<const char*> instanceExts(sdlExtensions, sdlExtensions + sdlExtensionCount);
+        std::vector<const char*> instanceLayers;
 
-        createInfo.enabledExtensionCount = sdlExtensionCount;
-        createInfo.ppEnabledExtensionNames = sdlExtensions;
-        createInfo.enabledLayerCount = 0;
-        createInfo.pNext = nullptr; 
-         
+        m_Validator.PopulateExtsAndLayers(instanceExts, instanceLayers);
+
+        VkInstanceCreateInfo createInfo{};
+        createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+        createInfo.pApplicationInfo = &appInfo;
+        createInfo.enabledExtensionCount = static_cast<uint32_t>(instanceExts.size());
+        createInfo.ppEnabledExtensionNames = instanceExts.data();
+        createInfo.enabledLayerCount = static_cast<uint32_t>(instanceLayers.size());
+        createInfo.ppEnabledLayerNames = instanceLayers.data();
+
+        VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo{};
+        m_Validator.PopulateDebugMessengerCreateInfo(debugCreateInfo, createInfo);
+        
         VkResult result = vkCreateInstance(&createInfo, nullptr, &m_Instance);
-
-        if (result != VK_SUCCESS) {
+        if (result != VK_SUCCESS) 
+        {
             ENGINE_LOG_ERROR("Failed to create Vulkan instance: {0}", static_cast<int>(result));
             exit(-1);
         }

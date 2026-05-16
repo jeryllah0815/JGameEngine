@@ -1,6 +1,7 @@
 #pragma once
-#include "Graphics/GraphicsContext.h"
 #include <volk.h>
+#include "Graphics/GraphicsContext.h"
+#include "VulkanValidator.h"
 
 namespace Core
 {
@@ -17,6 +18,6 @@ namespace Core
         void CreateInstance();
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
-        VkDebugUtilsMessengerEXT m_DebugMessenger = VK_NULL_HANDLE;
+        VulkanValidator m_Validator;    
     };
 }
