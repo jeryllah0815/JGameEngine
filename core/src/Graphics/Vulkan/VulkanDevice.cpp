@@ -12,7 +12,8 @@ namespace Core
 
     void VulkanDevice::Shutdown()
     {
-        
+        if(m_Device != VK_NULL_HANDLE)
+            vkDestroyDevice(m_Device, nullptr);
     }
 
     void VulkanDevice::PickPhysicalDevice()
@@ -43,6 +44,41 @@ namespace Core
             ENGINE_LOG_ERROR("Failed to find a suitable GPU!");
             exit(-1);
         }
+    }
+
+    void VulkanDevice::CreateLogicalDevice()
+    {
+        QueueFamilyIndices indices = FindQueueFamilies(m_PhysicalDevice);
+
+        VkDeviceQueueCreateInfo queueCreateInfo{};
+        queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+        queueCreateInfo.queueFamilyIndex = indices.graphicsFamily.value();
+        queueCreateInfo.queueCount = 1; 
+    
+        float queuePriority = 1.0f;
+        queueCreateInfo.pQueuePriorities = &queuePriority;
+        
+        VkDeviceCreateInfo createInfo{};
+        createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+        
+        createInfo.pQueueCreateInfos = &queueCreateInfo;
+        createInfo.queueCreateInfoCount = 1;
+
+        VkPhysicalDeviceFeatures deviceFeatures{};
+        deviceFeatures.geometryShader = VK_TRUE;
+        createInfo.pEnabledFeatures = &deviceFeatures;
+
+        createInfo.enabledExtensionCount = 0;
+        createInfo.ppEnabledExtensionNames = nullptr;
+
+        if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_Device) != VK_SUCCESS) 
+        {
+           ENGINE_LOG_ERROR("failed to create logical device!");
+            exit(-1);
+        }
+        volkLoadDevice(m_Device);
+
+        vkGetDeviceQueue(m_Device, indices.graphicsFamily.value(), 0, &m_Queue);
     }
 
     bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device)
