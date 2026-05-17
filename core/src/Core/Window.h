@@ -21,6 +21,8 @@ namespace Core
     public:
         Window(const WindowProps& props = WindowProps(), EventDispatcher* eventDispatcher = nullptr);
         ~Window();
+
+        SDL_Window* GetSDLWindow() const { return m_Window; }
     private:
         SDL_Window* m_Window = nullptr;
         EventDispatcher* m_EventDispatcher = nullptr;

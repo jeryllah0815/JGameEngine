@@ -47,7 +47,7 @@ namespace Core {
 
         m_GraphicsContext = GraphicsContext::Create();
         if (m_GraphicsContext)
-            m_GraphicsContext->Init();
+            m_GraphicsContext->Init(m_Window.get());
 
         m_EventDispatcher->Subscribe(EventType::WindowClose, [this](Event& e) { OnWindowClose(e); });
     }

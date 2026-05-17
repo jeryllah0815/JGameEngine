@@ -1,13 +1,14 @@
 #include "pch.h"
 #include "VulkanDevice.h"
-
+#include <set>
 namespace Core
 {
-    void VulkanDevice::Init(VkInstance instance)
+    void VulkanDevice::Init(VkInstance instance, VkSurfaceKHR surface)
     {
         m_Instance = instance;
-
+        m_Surface = surface;
         PickPhysicalDevice();
+        CreateLogicalDevice();
     }
 
     void VulkanDevice::Shutdown()
@@ -50,26 +51,36 @@ namespace Core
     {
         QueueFamilyIndices indices = FindQueueFamilies(m_PhysicalDevice);
 
-        VkDeviceQueueCreateInfo queueCreateInfo{};
-        queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-        queueCreateInfo.queueFamilyIndex = indices.graphicsFamily.value();
-        queueCreateInfo.queueCount = 1; 
-    
-        float queuePriority = 1.0f;
-        queueCreateInfo.pQueuePriorities = &queuePriority;
+        std::vector<VkDeviceQueueCreateInfo> queueCreateInfos{};
+
+        std::set<uint32_t> uniqueQueueFamilies = { 
+            indices.graphicsFamily.value(), 
+            indices.presentFamily.value() 
+        };
         
+        float queuePriority = 1.0f;
+        for (uint32_t queueFamily : uniqueQueueFamilies) {
+            VkDeviceQueueCreateInfo queueCreateInfo{};
+            queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+            queueCreateInfo.queueFamilyIndex = queueFamily;
+            queueCreateInfo.queueCount = 1;
+            queueCreateInfo.pQueuePriorities = &queuePriority;
+            queueCreateInfos.push_back(queueCreateInfo);
+        }
+
         VkDeviceCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        
-        createInfo.pQueueCreateInfos = &queueCreateInfo;
-        createInfo.queueCreateInfoCount = 1;
+        createInfo.pQueueCreateInfos = queueCreateInfos.data();
+        createInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
 
         VkPhysicalDeviceFeatures deviceFeatures{};
         deviceFeatures.geometryShader = VK_TRUE;
+        
         createInfo.pEnabledFeatures = &deviceFeatures;
-
         createInfo.enabledExtensionCount = 0;
         createInfo.ppEnabledExtensionNames = nullptr;
+        createInfo.enabledLayerCount = 0;
+        createInfo.ppEnabledLayerNames = nullptr;
 
         if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_Device) != VK_SUCCESS) 
         {
@@ -77,8 +88,9 @@ namespace Core
             exit(-1);
         }
         volkLoadDevice(m_Device);
-
-        vkGetDeviceQueue(m_Device, indices.graphicsFamily.value(), 0, &m_Queue);
+        
+        vkGetDeviceQueue(m_Device, indices.graphicsFamily.value(), 0, &m_GraphicsQueue);
+        vkGetDeviceQueue(m_Device, indices.presentFamily.value(), 0, &m_PresentQueue);
     }
 
     bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device)
@@ -112,9 +124,14 @@ namespace Core
         for (const auto& queueFamily : queueFamilies)
         {
             if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
-            {
                 indices.graphicsFamily = i;
-            }
+
+            VkBool32 presentSupport = false;
+            vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupport);
+            
+            if (presentSupport)
+                indices.presentFamily = i;
+
 
             if (indices.IsComplete()) 
                 break;

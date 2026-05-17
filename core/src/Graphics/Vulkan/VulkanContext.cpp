@@ -9,7 +9,7 @@ namespace Core
         Shutdown();
     }
 
-    void VulkanContext::Init()
+    void VulkanContext::Init(Window* window)
     {
         if(volkInitialize() != VK_SUCCESS)
         {
@@ -19,9 +19,13 @@ namespace Core
 
         CreateInstance();
         volkLoadInstance(m_Instance);
-
         m_Validator.InitializeDebugMessenger(m_Instance);
-        m_VKDevice.Init(m_Instance);
+        if (!SDL_Vulkan_CreateSurface(window->GetSDLWindow(), m_Instance, nullptr, &m_Surface))
+        {
+            ENGINE_LOG_ERROR("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError());
+            exit(-1);
+        }
+        m_VKDevice.Init(m_Instance, m_Surface);
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
     }
 
@@ -35,11 +39,17 @@ namespace Core
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
         m_VKDevice.Shutdown();
+
+        if (m_Surface != VK_NULL_HANDLE)
+        {
+            vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
+            m_Surface = VK_NULL_HANDLE;
+        }
+
         m_Validator.ShutdownDebugMessenger(m_Instance);
 
         vkDestroyInstance(m_Instance, nullptr);
         m_Instance = VK_NULL_HANDLE;
-
     }
 
     void VulkanContext::CreateInstance()
