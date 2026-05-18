@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "VulkanDevice.h"
+#include "VulkanSwapChain.h"
 #include <set>
 namespace Core
 {
@@ -13,8 +14,8 @@ namespace Core
 
     void VulkanDevice::Shutdown()
     {
-        if(m_Device != VK_NULL_HANDLE)
-            vkDestroyDevice(m_Device, nullptr);
+        if(m_LogicalDevice != VK_NULL_HANDLE)
+            vkDestroyDevice(m_LogicalDevice, nullptr);
     }
 
     void VulkanDevice::PickPhysicalDevice()
@@ -77,20 +78,20 @@ namespace Core
         deviceFeatures.geometryShader = VK_TRUE;
         
         createInfo.pEnabledFeatures = &deviceFeatures;
-        createInfo.enabledExtensionCount = 0;
-        createInfo.ppEnabledExtensionNames = nullptr;
+        createInfo.enabledExtensionCount = static_cast<uint32_t>(m_DeviceExtensions.size());
+        createInfo.ppEnabledExtensionNames = m_DeviceExtensions.data();
         createInfo.enabledLayerCount = 0;
         createInfo.ppEnabledLayerNames = nullptr;
 
-        if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_Device) != VK_SUCCESS) 
+        if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_LogicalDevice) != VK_SUCCESS) 
         {
            ENGINE_LOG_ERROR("failed to create logical device!");
             exit(-1);
         }
-        volkLoadDevice(m_Device);
+        volkLoadDevice(m_LogicalDevice);
         
-        vkGetDeviceQueue(m_Device, indices.graphicsFamily.value(), 0, &m_GraphicsQueue);
-        vkGetDeviceQueue(m_Device, indices.presentFamily.value(), 0, &m_PresentQueue);
+        vkGetDeviceQueue(m_LogicalDevice, indices.graphicsFamily.value(), 0, &m_GraphicsQueue);
+        vkGetDeviceQueue(m_LogicalDevice, indices.presentFamily.value(), 0, &m_PresentQueue);
     }
 
     bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device)
@@ -105,12 +106,39 @@ namespace Core
 
         bool isGpuValid = (deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ||
                            deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU);
+        
+        bool isExtensionsSupported = CheckDeviceExtensionSupport(device);
 
-        return isGpuValid && indices.IsComplete();
+        bool isSwapChainAdequate = false;
+        if (isExtensionsSupported) 
+        {
+            SwapChainSupportDetails swapChainSupport = VulkanSwapChain::QuerySwapChainSupport(device, m_Surface);
+            isSwapChainAdequate = !swapChainSupport.formats.empty() && !swapChainSupport.presentModes.empty();
+        }
+
+        return isGpuValid && isExtensionsSupported && isSwapChainAdequate && indices.IsComplete();
 
         //return true;
     }
 
+    bool VulkanDevice::CheckDeviceExtensionSupport(VkPhysicalDevice device)
+    {
+        uint32_t extensionCount;
+        vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, nullptr);
+
+        std::vector<VkExtensionProperties> availableExtensions(extensionCount);
+        vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, availableExtensions.data());
+
+        std::set<std::string> requiredExtensions(m_DeviceExtensions.begin(), m_DeviceExtensions.end());
+
+        for (const auto& extension : availableExtensions) 
+        {
+            requiredExtensions.erase(extension.extensionName);
+        }
+
+        return requiredExtensions.empty();
+    }
+    
     QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device)
     {
         uint32_t queueFamilyCount = 0;

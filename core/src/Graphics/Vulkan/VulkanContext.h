@@ -3,6 +3,7 @@
 #include "Graphics/GraphicsContext.h"
 #include "VulkanValidator.h"
 #include "VulkanDevice.h"
+#include "VulkanSwapChain.h"
 
 namespace Core
 {
@@ -22,6 +23,7 @@ namespace Core
         VulkanValidator m_Validator;  
         VulkanDevice m_VKDevice;  
         VkSurfaceKHR m_Surface;
+        VulkanSwapChain m_Swapchain;
 
         Window* m_Window;
     };

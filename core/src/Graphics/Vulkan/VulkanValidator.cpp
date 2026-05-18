@@ -3,11 +3,6 @@
 
 namespace Core 
 {
-    const std::vector<const char*> VulkanValidator::validationLayers = 
-    {
-        "VK_LAYER_KHRONOS_validation"
-    };
-
     void VulkanValidator::PopulateExtsAndLayers(std::vector<const char*>& outExtensions, std::vector<const char*>& outLayers)
     {
         if (enableValidationLayers && !CheckValidationLayerSupport()) 
@@ -38,7 +33,7 @@ namespace Core
                                  VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
                                  VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
         createInfo.pfnUserCallback = DebugCallback;
-        createInfo.pUserData = const_cast<VulkanValidator*>(this); 
+        createInfo.pUserData = (void*)this; 
         createInfo.pNext = nullptr;
 
         return createInfo;

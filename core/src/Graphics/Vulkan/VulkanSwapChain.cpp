@@ -1,0 +1,174 @@
+#include "pch.h"
+#include "VulkanSwapChain.h"
+#include <SDL3/SDL.h>
+#include <algorithm>
+namespace Core
+{
+    VulkanSwapChain::~VulkanSwapChain()
+    {
+        Shutdown();
+    }
+
+    void VulkanSwapChain::Shutdown()
+    {
+        if (!m_DeviceRef || m_DeviceRef->GetLogicalDevice() == VK_NULL_HANDLE)
+            return;
+
+        VkDevice device = m_DeviceRef->GetLogicalDevice();
+
+        for (VkImageView imageView : m_SwapchainImageViews)
+        {
+            vkDestroyImageView(device, imageView, nullptr);
+        }
+        m_SwapchainImageViews.clear();
+
+        // Safely destroy root swapchain mapping allocation
+        if (m_Swapchain != VK_NULL_HANDLE)
+        {
+            vkDestroySwapchainKHR(device, m_Swapchain, nullptr);
+            m_Swapchain = VK_NULL_HANDLE;
+        }
+        
+        m_SwapchainImages.clear();
+    }
+    
+    void VulkanSwapChain::Init(VulkanDevice* device, Window* window, VkSurfaceKHR surface)
+    {
+        m_DeviceRef = device;
+        m_Window = window;
+        
+        VkPhysicalDevice physicalDevice = m_DeviceRef->GetPhysicalDevice();
+        VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
+
+        SwapChainSupportDetails swapChainSupport = QuerySwapChainSupport(physicalDevice, surface);
+
+        VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapChainSupport.formats);
+        VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);
+        VkExtent2D extent = ChooseSwapExtent(swapChainSupport.capabilities);
+        
+        uint32_t imageCount = swapChainSupport.capabilities.minImageCount + 1;
+        if (swapChainSupport.capabilities.maxImageCount > 0 &&
+            imageCount > swapChainSupport.capabilities.maxImageCount)
+        {
+            imageCount = swapChainSupport.capabilities.maxImageCount;
+        }
+
+        VkSwapchainCreateInfoKHR createInfo{};
+        createInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+        createInfo.surface = surface;
+
+        createInfo.minImageCount = imageCount;
+        createInfo.imageFormat = surfaceFormat.format;
+        createInfo.imageColorSpace = surfaceFormat.colorSpace;
+        createInfo.imageExtent = extent;
+        createInfo.imageArrayLayers = 1;
+        createInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+
+        QueueFamilyIndices indices = m_DeviceRef->FindQueueFamilies(physicalDevice);
+        uint32_t queueFamilyIndices[] = {indices.graphicsFamily.value(), indices.presentFamily.value()};
+
+        if (indices.graphicsFamily != indices.presentFamily) 
+        {
+            createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+            createInfo.queueFamilyIndexCount = 2;
+            createInfo.pQueueFamilyIndices = queueFamilyIndices;
+        } 
+        else 
+        {
+            createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+            createInfo.queueFamilyIndexCount = 0; 
+            createInfo.pQueueFamilyIndices = nullptr; 
+        }
+
+        createInfo.preTransform = swapChainSupport.capabilities.currentTransform;
+        createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+        createInfo.presentMode = presentMode;
+        createInfo.clipped = VK_TRUE;
+        createInfo.oldSwapchain = VK_NULL_HANDLE;
+
+        if (vkCreateSwapchainKHR(logicalDevice, &createInfo, nullptr, &m_Swapchain) != VK_SUCCESS) 
+        {
+            ENGINE_LOG_CRITICAL("Failed to create swap chain!");
+            exit(-1);
+        }
+
+        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, nullptr);
+        m_SwapchainImages.resize(imageCount); 
+        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, m_SwapchainImages.data());
+
+        m_SwapchainImageFormat = surfaceFormat.format;
+        m_SwapchainExtent = extent;
+    }
+
+    VkSurfaceFormatKHR VulkanSwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)
+    {
+        for (const auto& availFormat : availFormats)
+        {
+            if (availFormat.format == VK_FORMAT_B8G8R8A8_SRGB &&
+                availFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+                return availFormat;
+        }
+
+        return availFormats[0];
+    }
+
+    VkPresentModeKHR VulkanSwapChain::ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes)
+    {
+        for (const auto& availPresentMode : availPresentModes)
+        {
+            if (availPresentMode == VK_PRESENT_MODE_MAILBOX_KHR)
+                return availPresentMode;
+        }
+        return VK_PRESENT_MODE_FIFO_KHR;
+    }
+    
+    VkExtent2D VulkanSwapChain::ChooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities)
+    {
+        if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max())
+            return capabilities.currentExtent;
+        else
+        {
+            int width = 0;
+            int height = 0;
+
+            SDL_GetWindowSizeInPixels(m_Window->GetSDLWindow(), &width, &height);
+
+            VkExtent2D actualExtent = { static_cast<uint32_t>(width), static_cast<uint32_t>(height) };
+
+            actualExtent.width = std::clamp(actualExtent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
+            actualExtent.height = std::clamp(actualExtent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
+
+            return actualExtent;
+        }
+    }
+
+    SwapChainSupportDetails VulkanSwapChain::QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface)
+    {
+        SwapChainSupportDetails details;
+
+        //Capabilities
+        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &details.capabilities);
+        
+        //Format
+        uint32_t formatCount;
+        vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
+
+        if (formatCount != 0) 
+        {
+            details.formats.resize(formatCount);
+            vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, details.formats.data());
+        }
+
+        //Present Mode
+        uint32_t presentModeCount;
+        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, nullptr);
+
+        if (presentModeCount != 0) 
+        {
+            details.presentModes.resize(presentModeCount);
+            vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, details.presentModes.data());
+        }
+
+        return details;
+    }
+}

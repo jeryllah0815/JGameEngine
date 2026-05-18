@@ -27,7 +27,7 @@ namespace Core
             const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
             void* pUserData);
     private:
-        const static std::vector<const char*> validationLayers;
+        inline static std::vector<const char*> validationLayers = { "VK_LAYER_KHRONOS_validation" };;
         VkDebugUtilsMessengerEXT m_DebugMessenger = VK_NULL_HANDLE;
 
         #ifdef NDEBUG

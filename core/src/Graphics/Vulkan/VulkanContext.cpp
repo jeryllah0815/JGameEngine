@@ -26,6 +26,7 @@ namespace Core
             exit(-1);
         }
         m_VKDevice.Init(m_Instance, m_Surface);
+        m_Swapchain.Init(&m_VKDevice, window, m_Surface);
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
     }
 
@@ -38,13 +39,12 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
+        
+        m_Swapchain.Shutdown();
         m_VKDevice.Shutdown();
 
-        if (m_Surface != VK_NULL_HANDLE)
-        {
-            vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
-            m_Surface = VK_NULL_HANDLE;
-        }
+        vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
+        m_Surface = VK_NULL_HANDLE;
 
         m_Validator.ShutdownDebugMessenger(m_Instance);
 

@@ -1,0 +1,38 @@
+#pragma once
+#include "core/base.h"
+#include "core/Window.h"
+#include "VulkanDevice.h"
+#include "VulkanStructs.h"
+#include <volk.h>
+#include <vector>
+
+namespace Core
+{
+    
+    class VulkanSwapChain
+    {
+    public:
+        VulkanSwapChain() = default;
+        ~VulkanSwapChain();
+
+        void Init(VulkanDevice* device, Window* window, VkSurfaceKHR surface);
+        void Shutdown();
+        
+        static SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);
+    private:
+        VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
+        VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);
+        VkExtent2D ChooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities);
+
+    private:    
+        VulkanDevice* m_DeviceRef = nullptr;
+        VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
+        Window* m_Window = nullptr;
+
+        std::vector<VkImage> m_SwapchainImages;
+        std::vector<VkImageView> m_SwapchainImageViews;
+        
+        VkFormat m_SwapchainImageFormat = VK_FORMAT_UNDEFINED;
+        VkExtent2D m_SwapchainExtent = {0, 0};
+    };
+}
