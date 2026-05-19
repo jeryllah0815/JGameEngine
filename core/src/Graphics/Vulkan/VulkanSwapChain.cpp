@@ -45,19 +45,13 @@ namespace Core
         VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapChainSupport.formats);
         VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);
         VkExtent2D extent = ChooseSwapExtent(swapChainSupport.capabilities);
-        
-        uint32_t imageCount = swapChainSupport.capabilities.minImageCount + 1;
-        if (swapChainSupport.capabilities.maxImageCount > 0 &&
-            imageCount > swapChainSupport.capabilities.maxImageCount)
-        {
-            imageCount = swapChainSupport.capabilities.maxImageCount;
-        }
+        uint32_t minImageCount = ComputeImageCount(swapChainSupport.capabilities);
 
         VkSwapchainCreateInfoKHR createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
         createInfo.surface = surface;
 
-        createInfo.minImageCount = imageCount;
+        createInfo.minImageCount = minImageCount;
         createInfo.imageFormat = surfaceFormat.format;
         createInfo.imageColorSpace = surfaceFormat.colorSpace;
         createInfo.imageExtent = extent;
@@ -92,12 +86,13 @@ namespace Core
             exit(-1);
         }
 
-        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, nullptr);
-        m_SwapchainImages.resize(imageCount); 
-        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, m_SwapchainImages.data());
-
         m_SwapchainImageFormat = surfaceFormat.format;
         m_SwapchainExtent = extent;
+
+        uint32_t imageCount = 0;
+        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, nullptr);
+        m_SwapchainImages.resize(imageCount);
+        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, m_SwapchainImages.data());
     }
 
     VkSurfaceFormatKHR VulkanSwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)
@@ -140,6 +135,18 @@ namespace Core
 
             return actualExtent;
         }
+    }
+
+    uint32_t VulkanSwapChain::ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities)
+    {
+        uint32_t imageCount = capabilities.minImageCount + 1;
+        
+        // maxImageCount = 0 means there is no upper frame budget restriction from the OS driver
+        if (capabilities.maxImageCount > 0 && imageCount > capabilities.maxImageCount)
+        {
+            imageCount = capabilities.maxImageCount;
+        }
+        return imageCount;
     }
 
     SwapChainSupportDetails VulkanSwapChain::QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface)

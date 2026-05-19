@@ -22,7 +22,9 @@ namespace Core
         void CreateLogicalDevice();
         bool IsDeviceSuitable(VkPhysicalDevice device);
         bool CheckDeviceExtensionSupport(VkPhysicalDevice device);
+        
 
+        std::vector<VkDeviceQueueCreateInfo> ConfigureQueueCreateInfo(QueueFamilyIndices indices);
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;

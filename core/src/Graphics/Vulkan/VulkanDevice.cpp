@@ -52,23 +52,8 @@ namespace Core
     {
         QueueFamilyIndices indices = FindQueueFamilies(m_PhysicalDevice);
 
-        std::vector<VkDeviceQueueCreateInfo> queueCreateInfos{};
-
-        std::set<uint32_t> uniqueQueueFamilies = { 
-            indices.graphicsFamily.value(), 
-            indices.presentFamily.value() 
-        };
+        auto queueCreateInfos = ConfigureQueueCreateInfo(indices);
         
-        float queuePriority = 1.0f;
-        for (uint32_t queueFamily : uniqueQueueFamilies) {
-            VkDeviceQueueCreateInfo queueCreateInfo{};
-            queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-            queueCreateInfo.queueFamilyIndex = queueFamily;
-            queueCreateInfo.queueCount = 1;
-            queueCreateInfo.pQueuePriorities = &queuePriority;
-            queueCreateInfos.push_back(queueCreateInfo);
-        }
-
         VkDeviceCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
         createInfo.pQueueCreateInfos = queueCreateInfos.data();
@@ -117,8 +102,6 @@ namespace Core
         }
 
         return isGpuValid && isExtensionsSupported && isSwapChainAdequate && indices.IsComplete();
-
-        //return true;
     }
 
     bool VulkanDevice::CheckDeviceExtensionSupport(VkPhysicalDevice device)
@@ -167,5 +150,28 @@ namespace Core
             i++;
         }
         return indices;
+    }
+
+    std::vector<VkDeviceQueueCreateInfo> VulkanDevice::ConfigureQueueCreateInfo(QueueFamilyIndices indices)
+    {
+        std::vector<VkDeviceQueueCreateInfo> queueCreateInfos{};
+        float queuePriority = 1.0f;
+
+        std::set<uint32_t> uniqueQueueFamilies = 
+        { 
+            indices.graphicsFamily.value(), 
+            indices.presentFamily.value() 
+        };
+        
+        for (uint32_t queueFamily : uniqueQueueFamilies) {
+            VkDeviceQueueCreateInfo queueCreateInfo{};
+            queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+            queueCreateInfo.queueFamilyIndex = queueFamily;
+            queueCreateInfo.queueCount = 1;
+            queueCreateInfo.pQueuePriorities = &queuePriority;
+            queueCreateInfos.push_back(queueCreateInfo);
+        }
+
+        return queueCreateInfos;
     }
 }
