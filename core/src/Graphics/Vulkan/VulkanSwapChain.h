@@ -24,6 +24,8 @@ namespace Core
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);
         VkExtent2D ChooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities);
         uint32_t ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities);
+        
+        void CreateImageViews();
     private:    
         VulkanDevice* m_DeviceRef = nullptr;
         VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
