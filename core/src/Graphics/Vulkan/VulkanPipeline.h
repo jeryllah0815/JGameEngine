@@ -1,0 +1,38 @@
+#pragma once
+#include <volk.h>
+#include "core/base.h"
+#include "VulkanDevice.h"
+#include "VulkanShader.h"
+namespace Core
+{
+    class VulkanPipeline
+    {
+    public:
+        VulkanPipeline() = default;
+        ~VulkanPipeline() = default;
+
+        void Init(const std::shared_ptr<VulkanShader>& shaders);
+        void Shutdown();
+    private:
+        VkPipelineLayout CreatePipelineLayout(VkDevice device);
+        VkRenderPass CreateRenderPass(VkDevice device, VkFormat format);
+
+        VkPipelineDynamicStateCreateInfo ConfigureDynamicStateInfo();
+        VkPipelineVertexInputStateCreateInfo ConfigureVertexInputInfo();
+        VkPipelineInputAssemblyStateCreateInfo ConfigureInputAssemInfo();
+        VkPipelineViewportStateCreateInfo ConfigureViewportStateInfo(const VkExtent2D& swapchainExtent);
+        VkPipelineRasterizationStateCreateInfo ConfigureRasterizerInfo();
+        VkPipelineMultisampleStateCreateInfo ConfigureMultiSamplingInfo();
+        VkPipelineDepthStencilStateCreateInfo ConfigureDepthStencilInfo();
+        VkPipelineColorBlendAttachmentState ConfigureColorBlendAttachmentState();
+        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(VkPipelineColorBlendAttachmentState colorblendAttachment);
+        
+    private:
+        VkPipeline m_Pipeline = VK_NULL_HANDLE;
+        VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
+        VkRenderPass m_RenderPass = VK_NULL_HANDLE;
+        bool m_blendEnabled = false;
+
+        std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+    };
+}

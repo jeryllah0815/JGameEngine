@@ -28,3 +28,6 @@ namespace Core
         return std::make_shared<T>(std::forward<Args>(args)...);
     }
 }
+
+#include "Debug/Assert.h"
+#include "Debug/Logger.h"

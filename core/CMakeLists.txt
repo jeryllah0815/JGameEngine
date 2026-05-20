@@ -11,19 +11,36 @@ target_precompile_headers(core_lib PRIVATE
     "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/pch.h>"
 )
 
-target_compile_definitions(core_lib PRIVATE CORE_BUILD_DLL)
-target_compile_definitions(core_lib PRIVATE SPDLOG_HEADER_ONLY)
-target_compile_definitions(core_lib PRIVATE VK_NO_PROTOTYPES)
-
-target_include_directories(core_lib SYSTEM PUBLIC external/spdlog/include)
-target_include_directories(core_lib PUBLIC src)
-target_include_directories(core_lib PRIVATE 
-    "external/volk"
-    ${Vulkan_INCLUDE_DIRS}
+target_compile_definitions(core_lib PRIVATE 
+    CORE_BUILD_DLL
+    SPDLOG_HEADER_ONLY
+    VK_NO_PROTOTYPES
 )
 
-target_link_libraries(core_lib PUBLIC SDL3::SDL3)
+target_include_directories(core_lib
+    SYSTEM PUBLIC 
+        external/spdlog/include
+        
+    PUBLIC 
+        src
+        
+    PRIVATE 
+        external/volk
+        ${Vulkan_INCLUDE_DIRS}
+)
 
+find_library(SHADERC_LIB 
+    NAMES shaderc_shared 
+    HINTS "$ENV{VULKAN_SDK}/lib"
+)
+
+target_link_libraries(core_lib 
+    PUBLIC 
+        SDL3::SDL3
+    PRIVATE
+        Vulkan::Vulkan
+        ${SHADERC_LIB}
+)
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(external/SDL)

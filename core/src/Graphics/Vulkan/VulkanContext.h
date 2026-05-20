@@ -1,21 +1,27 @@
 #pragma once
 #include <volk.h>
+#include "core/base.h"
 #include "Graphics/GraphicsContext.h"
 #include "VulkanValidator.h"
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
+#include "VulkanPipeline.h"
 
 namespace Core
 {
     class VulkanContext : public GraphicsContext
     {
     public:
-        VulkanContext() = default;
+        VulkanContext();
         virtual ~VulkanContext() override;
 
         virtual void Init(Window* window) override;
         virtual void SwapBuffers() override;
         virtual void Shutdown() override;
+
+        static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
+        static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }
+    
     private:
         void CreateInstance();
     private:
@@ -24,7 +30,10 @@ namespace Core
         VulkanDevice m_VKDevice;  
         VkSurfaceKHR m_Surface;
         VulkanSwapChain m_Swapchain;
-
+        VulkanPipeline m_Pipeline;
+        
         Window* m_Window;
+
+        inline static VulkanContext* s_ActiveContext = nullptr;
     };
 }

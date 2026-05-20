@@ -2,6 +2,7 @@
 #include "VulkanSwapChain.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include "VulkanContext.h"
 namespace Core
 {
     VulkanSwapChain::~VulkanSwapChain()
@@ -32,9 +33,9 @@ namespace Core
         m_SwapchainImages.clear();
     }
     
-    void VulkanSwapChain::Init(VulkanDevice* device, Window* window, VkSurfaceKHR surface)
+    void VulkanSwapChain::Init(Window* window, VkSurfaceKHR surface)
     {
-        m_DeviceRef = device;
+        m_DeviceRef = VulkanContext::GetDevice();
         m_Window = window;
         
         VkPhysicalDevice physicalDevice = m_DeviceRef->GetPhysicalDevice();

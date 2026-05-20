@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Application.h"
-#include "Debug/Logger.h"
 #include "SDL3/SDL.h"
 
 #include "Events/KeyEvents.h"

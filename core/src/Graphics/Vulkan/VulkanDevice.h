@@ -1,5 +1,5 @@
 #pragma once
-#include "Core/base.h"
+#include "core/base.h"
 #include <volk.h>
 #include "VulkanStructs.h"
 namespace Core

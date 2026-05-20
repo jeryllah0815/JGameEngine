@@ -15,10 +15,13 @@ namespace Core
         VulkanSwapChain() = default;
         ~VulkanSwapChain();
 
-        void Init(VulkanDevice* device, Window* window, VkSurfaceKHR surface);
+        void Init(Window* window, VkSurfaceKHR surface);
         void Shutdown();
         
         static SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);
+
+        VkExtent2D GetExtent() const { return m_SwapchainExtent; }
+        VkFormat GetFormat() const { return m_SwapchainImageFormat; }
     private:
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);

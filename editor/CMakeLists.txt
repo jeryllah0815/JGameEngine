@@ -1,5 +1,4 @@
 file(GLOB_RECURSE EDITOR_SOURCES "src/*.cpp")
-
 # The Editor is the actual .exe
 add_executable(JGameEditor ${EDITOR_SOURCES})
 

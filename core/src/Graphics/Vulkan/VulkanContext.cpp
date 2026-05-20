@@ -4,9 +4,17 @@
 
 namespace Core
 {
+    VulkanContext::VulkanContext() 
+    {
+        ENGINE_CORE_ASSERT(s_ActiveContext == nullptr, "VulkanContext already exists!");
+        s_ActiveContext = this;
+    }
+
     VulkanContext::~VulkanContext()
     {
         Shutdown();
+        if (s_ActiveContext == this)
+            s_ActiveContext = nullptr;
     }
 
     void VulkanContext::Init(Window* window)
@@ -25,9 +33,13 @@ namespace Core
             ENGINE_LOG_ERROR("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError());
             exit(-1);
         }
-        m_VKDevice.Init(m_Instance, m_Surface);
-        m_Swapchain.Init(&m_VKDevice, window, m_Surface);
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
+
+        m_VKDevice.Init(m_Instance, m_Surface);
+        m_Swapchain.Init(window, m_Surface);
+
+        Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
+        m_Pipeline.Init(myShader);
     }
 
     void VulkanContext::SwapBuffers()
@@ -39,7 +51,7 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
-        
+        m_Pipeline.Shutdown();
         m_Swapchain.Shutdown();
         m_VKDevice.Shutdown();
 
