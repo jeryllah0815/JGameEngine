@@ -12,8 +12,7 @@ namespace Core
         case RendererAPI::Vulkan:
             return CreateUnique<VulkanContext>();
         default:
-            ENGINE_LOG_ERROR("Unsupported Renderer API!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "Unsupported Renderer API!");
         }
     }
 }

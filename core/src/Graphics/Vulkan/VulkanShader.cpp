@@ -66,8 +66,7 @@ namespace Core
                 kind = shaderc_glsl_fragment_shader;
             else
             {
-                ENGINE_LOG_ERROR("Unknown shader type: {0}", type); 
-                exit(-1); 
+                ENGINE_CORE_ASSERT(false, std::format("Unknown shader type: {0}", type));
             }
 
             size_t nextLinePos = source.find_first_not_of("\r\n", eol);
@@ -94,8 +93,7 @@ namespace Core
 
             if (module.GetCompilationStatus() != shaderc_compilation_status_success)
             {
-                ENGINE_LOG_ERROR("Shader Compilation Error in {0}:\n{1}", m_FilePath, module.GetErrorMessage());
-                exit(-1);
+                ENGINE_CORE_ASSERT(false, std::format("Shader Compilation Error in {0}:\n{1}", m_FilePath, module.GetErrorMessage()));
             }
 
             spirvData[kind] = std::vector<uint32_t>(module.cbegin(), module.cend());
@@ -119,8 +117,7 @@ namespace Core
             VkShaderModule shaderModule;
             if (vkCreateShaderModule(logicalDevice, &createInfo, nullptr, &shaderModule) != VK_SUCCESS) 
             {
-                ENGINE_LOG_ERROR("failed to create shader module!");
-                exit(-1);
+                ENGINE_CORE_ASSERT(false, "Failed to create shader module!");
             }
 
             m_ShaderModules[kind] = shaderModule;

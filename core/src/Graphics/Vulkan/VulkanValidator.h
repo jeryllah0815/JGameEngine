@@ -1,6 +1,7 @@
 #pragma once
 #include <volk.h>
 #include <vector>
+#include "core/base.h"
 
 namespace Core
 {

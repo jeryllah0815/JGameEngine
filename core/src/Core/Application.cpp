@@ -37,8 +37,7 @@ namespace Core {
 
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
-            ENGINE_LOG_ERROR("Failed to initialize SDL: {0}", SDL_GetError());
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, std::format("Failed to initialize SDL: {0}", SDL_GetError()).c_str());
         }
 
         m_EventDispatcher = CreateUnique<EventDispatcher>();

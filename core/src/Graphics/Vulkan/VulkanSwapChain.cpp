@@ -83,8 +83,7 @@ namespace Core
 
         if (vkCreateSwapchainKHR(logicalDevice, &createInfo, nullptr, &m_Swapchain) != VK_SUCCESS) 
         {
-            ENGINE_LOG_CRITICAL("Failed to create swap chain!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "Failed to create swap chain!");
         }
 
         m_SwapchainImageFormat = surfaceFormat.format;
@@ -179,8 +178,7 @@ namespace Core
             
             if (vkCreateImageView(logicalDevice, &createInfo, nullptr, &m_SwapchainImageViews[i]) != VK_SUCCESS) 
             {
-                ENGINE_LOG_ERROR("failed to create image views!");
-                exit(-1);
+                ENGINE_CORE_ASSERT(false, "Failed to create image views!");
             }
         }
     }

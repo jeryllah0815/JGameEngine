@@ -57,7 +57,7 @@ namespace Core
         pipelineInfo.basePipelineIndex = -1; 
 
         if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &m_Pipeline) != VK_SUCCESS)
-            ENGINE_CORE_ASSERT("Failed to create graphics pipeline!");
+            ENGINE_CORE_ASSERT(false, "Failed to create graphics pipeline!");
     }
 
     void VulkanPipeline::Shutdown()
@@ -80,7 +80,7 @@ namespace Core
 
         VkPipelineLayout layout = VK_NULL_HANDLE;
         if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &layout) != VK_SUCCESS) 
-            ENGINE_CORE_ASSERT("Failed to create pipeline layout!");
+            ENGINE_CORE_ASSERT(false, "Failed to create pipeline layout!");
 
         return layout;
     }
@@ -115,7 +115,7 @@ namespace Core
 
         VkRenderPass renderPass = VK_NULL_HANDLE;
         if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) 
-            ENGINE_CORE_ASSERT("Failed to create render pass!");
+            ENGINE_CORE_ASSERT(false, "Failed to create render pass!");
 
         return renderPass;
     }

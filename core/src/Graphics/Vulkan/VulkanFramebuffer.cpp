@@ -52,7 +52,7 @@ namespace Core
         framebufferInfo.layers = 1;
 
         if (vkCreateFramebuffer(VulkanContext::GetDevice()->GetLogicalDevice(), &framebufferInfo, nullptr, &m_Framebuffer) != VK_SUCCESS)
-            ENGINE_CORE_ASSERT("Failed to create framebuffer!");
+            ENGINE_CORE_ASSERT(false, "Failed to create framebuffer!");
     }
 
     void VulkanFramebuffer::CleanUp()

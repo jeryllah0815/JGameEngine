@@ -25,8 +25,7 @@ namespace Core
 
         if (deviceCount <= 0)
         {
-            ENGINE_LOG_ERROR("Failed to find GPUs with Vulkan Support!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "Failed to find GPUs with Vulkan Support!");
         }
 
         std::vector<VkPhysicalDevice> devices(deviceCount);
@@ -43,8 +42,7 @@ namespace Core
 
         if (m_PhysicalDevice == VK_NULL_HANDLE) 
         {
-            ENGINE_LOG_ERROR("Failed to find a suitable GPU!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "Failed to find a suitable GPU!");
         }
     }
 
@@ -70,8 +68,7 @@ namespace Core
 
         if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_LogicalDevice) != VK_SUCCESS) 
         {
-           ENGINE_LOG_ERROR("failed to create logical device!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "failed to create logical device!");
         }
         volkLoadDevice(m_LogicalDevice);
         

@@ -15,7 +15,7 @@ namespace Core
             case RendererAPI::None:
             default:
             {
-                ENGINE_CORE_ASSERT("Invalid RendererAPI!");
+                ENGINE_CORE_ASSERT(false, "Invalid RendererAPI!");
                 return nullptr;
             }
         }

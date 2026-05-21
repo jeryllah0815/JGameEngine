@@ -2,6 +2,8 @@
 
 #include "Debug/Logger.h" // Points to your custom spdlog wrapper
 #include <filesystem>
+#include <type_traits> // Make sure to add this include
+
 
 #define ENGINE_ENABLE_ASSERTS
 
@@ -10,9 +12,20 @@
 	#define ENGINE_EXPAND_MACRO(x) x
 	#define ENGINE_STRINGIFY_MACRO(x) #x
 
-	// Core implementation: Dynamically glues 'ENGINE_LOG_' or 'LOG_' onto the front of the macro token
-	#define ENGINE_INTERNAL_ASSERT_IMPL(prefix, check, msg, ...) { if(!(check)) { prefix##ERROR(msg, __VA_ARGS__); __debugbreak(); } }
 	
+	// Core implementation: Dynamically glues 'ENGINE_LOG_' or 'LOG_' onto the front of the macro token
+	#define ENGINE_INTERNAL_ASSERT_IMPL(prefix, check, msg, ...) \
+    { \
+        /* 'std::decay_t' strips references/const/volatile, allowing std::is_array_v to correctly detect string literals */ \
+        using CleanType = std::decay_t<decltype(check)>; \
+        static_assert(!std::is_pointer_v<CleanType> && !std::is_array_v<CleanType>, \
+            "ENGINE_ASSERT Error: The first argument must be a boolean expression, not a string or pointer!"); \
+        \
+        if(!(check)) { \
+            prefix##ERROR(msg, __VA_ARGS__); \
+            __debugbreak(); \
+        } \
+    }
 	// Variant A: Handled when a custom error message is provided
 	#define ENGINE_INTERNAL_ASSERT_WITH_MSG(prefix, check, ...) ENGINE_INTERNAL_ASSERT_IMPL(prefix, check, "Assertion failed: {0}", __VA_ARGS__)
 	

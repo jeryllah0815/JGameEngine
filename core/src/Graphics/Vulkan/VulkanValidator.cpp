@@ -7,8 +7,7 @@ namespace Core
     {
         if (enableValidationLayers && !CheckValidationLayerSupport()) 
         {
-            ENGINE_LOG_ERROR("Validation layers requested, but not available!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "Validation layers requested, but not available!");
         }
 
         if (enableValidationLayers) 

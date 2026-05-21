@@ -34,8 +34,7 @@ namespace Core
     {
         if(volkInitialize() != VK_SUCCESS)
         {
-            ENGINE_LOG_ERROR("Failed to initialize Volk!");
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, "Failed to initialize Volk!");
         }
 
         CreateInstance();
@@ -43,8 +42,7 @@ namespace Core
         m_Validator.InitializeDebugMessenger(m_Instance);
         if (!SDL_Vulkan_CreateSurface(window->GetSDLWindow(), m_Instance, nullptr, &m_Surface))
         {
-            ENGINE_LOG_ERROR("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError());
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, std::format("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError()));
         }
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
@@ -105,8 +103,7 @@ namespace Core
         const char* const* sdlExtensions = SDL_Vulkan_GetInstanceExtensions(&sdlExtensionCount);
         if (!sdlExtensions) 
         {
-            ENGINE_LOG_ERROR("Failed to get Vulkan extensions from SDL: {0}", SDL_GetError());
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, std::format("Failed to get Vulkan extensions from SDL: {0}", SDL_GetError()));
         }
         
         std::vector<const char*> instanceExts(sdlExtensions, sdlExtensions + sdlExtensionCount);
@@ -128,8 +125,7 @@ namespace Core
         VkResult result = vkCreateInstance(&createInfo, nullptr, &m_Instance);
         if (result != VK_SUCCESS) 
         {
-            ENGINE_LOG_ERROR("Failed to create Vulkan instance: {0}", static_cast<int>(result));
-            exit(-1);
+            ENGINE_CORE_ASSERT(false, std::format("Failed to create Vulkan instance: {0}", static_cast<int>(result)));
         }
     }
 }

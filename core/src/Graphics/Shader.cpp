@@ -12,8 +12,7 @@ namespace Core
             case RendererAPI::None:
             default:
             {
-                ENGINE_LOG_ERROR("Shader: Invalid RendererAPI!");
-                exit(-1);   
+                ENGINE_CORE_ASSERT(false, "Shader: Invalid RendererAPI!");
             }
         }
     }
