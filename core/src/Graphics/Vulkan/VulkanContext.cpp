@@ -4,6 +4,19 @@
 
 namespace Core
 {
+    int VulkanContext::GetFramebufferIndex(const Framebuffer* framebufferInstance)
+    {
+        if (!s_ActiveContext) return -1;
+        
+        for (size_t i = 0; i < s_ActiveContext->m_Framebuffers.size(); i++)
+        {
+            // If the raw pointer matches, we found our swapchain slice index!
+            if (s_ActiveContext->m_Framebuffers[i].get() == framebufferInstance)
+                return static_cast<int>(i);
+        }
+        return -1;
+    }
+
     VulkanContext::VulkanContext() 
     {
         ENGINE_CORE_ASSERT(s_ActiveContext == nullptr, "VulkanContext already exists!");
@@ -40,6 +53,18 @@ namespace Core
 
         Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
         m_Pipeline.Init(myShader);
+
+        auto& imageViews = m_Swapchain.GetImageViews(); 
+        m_Framebuffers.resize(imageViews.size());
+        for (size_t i = 0; i < imageViews.size(); i++)
+        {
+            FramebufferSpecification spec;
+            spec.Width = m_Swapchain.GetExtent().width;
+            spec.Height = m_Swapchain.GetExtent().height;
+            spec.IsSwapChainTarget = true;
+
+            m_Framebuffers[i] = Framebuffer::Create(spec);
+        }
     }
 
     void VulkanContext::SwapBuffers()
@@ -51,6 +76,8 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
+        m_Framebuffers.clear();
+        
         m_Pipeline.Shutdown();
         m_Swapchain.Shutdown();
         m_VKDevice.Shutdown();

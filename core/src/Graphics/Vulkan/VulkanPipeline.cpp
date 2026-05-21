@@ -80,7 +80,7 @@ namespace Core
 
         VkPipelineLayout layout = VK_NULL_HANDLE;
         if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &layout) != VK_SUCCESS) 
-            ENGINE_ASSERT("Failed to create pipeline layout!");
+            ENGINE_CORE_ASSERT("Failed to create pipeline layout!");
 
         return layout;
     }

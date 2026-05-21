@@ -22,6 +22,8 @@ namespace Core
 
         VkExtent2D GetExtent() const { return m_SwapchainExtent; }
         VkFormat GetFormat() const { return m_SwapchainImageFormat; }
+        std::vector<VkImage> GetImages() const { return m_SwapchainImages; }
+        std::vector<VkImageView>& GetImageViews() { return m_SwapchainImageViews; }
     private:
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);

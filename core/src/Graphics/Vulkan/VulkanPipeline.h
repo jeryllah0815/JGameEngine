@@ -3,6 +3,7 @@
 #include "core/base.h"
 #include "VulkanDevice.h"
 #include "VulkanShader.h"
+
 namespace Core
 {
     class VulkanPipeline
@@ -13,6 +14,8 @@ namespace Core
 
         void Init(const std::shared_ptr<VulkanShader>& shaders);
         void Shutdown();
+
+        VkRenderPass GetRenderPass() const { return m_RenderPass; }
     private:
         VkPipelineLayout CreatePipelineLayout(VkDevice device);
         VkRenderPass CreateRenderPass(VkDevice device, VkFormat format);
@@ -31,8 +34,9 @@ namespace Core
         VkPipeline m_Pipeline = VK_NULL_HANDLE;
         VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
         VkRenderPass m_RenderPass = VK_NULL_HANDLE;
-        bool m_blendEnabled = false;
 
+        bool m_blendEnabled = false;
         std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+        
     };
 }

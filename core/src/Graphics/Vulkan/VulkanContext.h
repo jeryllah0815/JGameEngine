@@ -6,6 +6,7 @@
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
 #include "VulkanPipeline.h"
+#include "VulkanFramebuffer.h"
 
 namespace Core
 {
@@ -21,7 +22,8 @@ namespace Core
 
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
         static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }
-    
+        static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
+        static int GetFramebufferIndex(const Framebuffer* fbInst);
     private:
         void CreateInstance();
     private:
@@ -31,7 +33,9 @@ namespace Core
         VkSurfaceKHR m_Surface;
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
-        
+
+        std::vector<Shared<Framebuffer>> m_Framebuffers;
+
         Window* m_Window;
 
         inline static VulkanContext* s_ActiveContext = nullptr;
