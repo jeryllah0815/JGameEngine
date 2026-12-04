@@ -34,21 +34,24 @@ namespace Core
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
         m_VKDevice.Init(m_Instance, m_Surface);
+        
         m_Swapchain.Init(window, m_Surface);
 
         Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
         m_Pipeline.Init(myShader);
 
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
         const auto& imageViews = m_Swapchain.GetImageViews(); 
         const VkExtent2D extent = m_Swapchain.GetExtent();
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
         const VkRenderPass renderPass = m_Pipeline.GetRenderPass();
 
         m_Framebuffers.reserve(imageViews.size());
         for (VkImageView imageView : imageViews)
-        {
             m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(device, renderPass, imageView, extent));
-        }
+        
+        const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
+        m_CommandBuffer = CreateUnique<VulkanCommandBuffer>(device, queueFamilies.graphicsFamily.value());
+        ENGINE_LOG_INFO("CommandPool and Buffer Created!");
     }
 
     void VulkanContext::SwapBuffers()
@@ -60,6 +63,7 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
+        m_CommandBuffer.reset();
         m_Framebuffers.clear();
         
         m_Pipeline.Shutdown();
