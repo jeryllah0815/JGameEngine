@@ -31,12 +31,37 @@ namespace Core
         std::vector<VkPhysicalDevice> devices(deviceCount);
         vkEnumeratePhysicalDevices(m_Instance, &deviceCount, devices.data());
 
+        int bestscore = -1;
         for (const auto& device : devices) 
         {
-            if (IsDeviceSuitable(device)) 
+            if (!IsDeviceSuitable(device)) 
+                continue;
+            
+            VkPhysicalDeviceProperties properties{};
+            vkGetPhysicalDeviceProperties(device, &properties);
+
+            int score = 0;
+
+            switch (properties.deviceType)
             {
-                m_PhysicalDevice = device;
+            case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU:
+                score = 300;
                 break;
+            case VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU:
+                score = 200;
+                break;
+            case VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU:
+                score = 100;
+                break;
+            default:
+                score = 0;
+                break;
+            }
+
+            if (score > bestscore)
+            {
+                bestscore = score;
+                m_PhysicalDevice = device;
             }
         }
 
@@ -78,27 +103,18 @@ namespace Core
 
     bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device)
     {
-        VkPhysicalDeviceProperties deviceProperties;
-        vkGetPhysicalDeviceProperties(device, &deviceProperties);
-
-        VkPhysicalDeviceFeatures deviceFeatures;
-        vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
+        const auto indices = FindQueueFamilies(device);
 
         QueueFamilyIndices indices = FindQueueFamilies(device);
+        if (!indices.IsComplete())
+            return false;
 
-        bool isGpuValid = (deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ||
-                           deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU);
+        if (!CheckDeviceExtensionSupport(device))
+            return false;
         
-        bool isExtensionsSupported = CheckDeviceExtensionSupport(device);
+        const auto support = VulkanSwapChain::QuerySwapChainSupport(device, m_Surface);
 
-        bool isSwapChainAdequate = false;
-        if (isExtensionsSupported) 
-        {
-            SwapChainSupportDetails swapChainSupport = VulkanSwapChain::QuerySwapChainSupport(device, m_Surface);
-            isSwapChainAdequate = !swapChainSupport.formats.empty() && !swapChainSupport.presentModes.empty();
-        }
-
-        return isGpuValid && isExtensionsSupported && isSwapChainAdequate && indices.IsComplete();
+        return !support.formats.empty() && !support.presentModes.empty();
     }
 
     bool VulkanDevice::CheckDeviceExtensionSupport(VkPhysicalDevice device)
