@@ -75,7 +75,8 @@ namespace Core
     {
         QueueFamilyIndices indices = FindQueueFamilies(m_PhysicalDevice);
 
-        auto queueCreateInfos = ConfigureQueueCreateInfo(indices);
+        const float queuePriority = 1.0f;
+        auto queueCreateInfos = ConfigureQueueCreateInfo(indices, queuePriority);
         
         VkDeviceCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -83,7 +84,7 @@ namespace Core
         createInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
 
         VkPhysicalDeviceFeatures deviceFeatures{};
-        deviceFeatures.geometryShader = VK_TRUE;
+        //deviceFeatures.geometryShader = VK_TRUE;
         
         createInfo.pEnabledFeatures = &deviceFeatures;
         createInfo.enabledExtensionCount = static_cast<uint32_t>(m_DeviceExtensions.size());
@@ -105,7 +106,6 @@ namespace Core
     {
         const auto indices = FindQueueFamilies(device);
 
-        QueueFamilyIndices indices = FindQueueFamilies(device);
         if (!indices.IsComplete())
             return false;
 
@@ -165,10 +165,9 @@ namespace Core
         return indices;
     }
 
-    std::vector<VkDeviceQueueCreateInfo> VulkanDevice::ConfigureQueueCreateInfo(QueueFamilyIndices indices)
+    std::vector<VkDeviceQueueCreateInfo> VulkanDevice::ConfigureQueueCreateInfo(QueueFamilyIndices indices, const float& queuePriority)
     {
         std::vector<VkDeviceQueueCreateInfo> queueCreateInfos{};
-        float queuePriority = 1.0f;
 
         std::set<uint32_t> uniqueQueueFamilies = 
         { 

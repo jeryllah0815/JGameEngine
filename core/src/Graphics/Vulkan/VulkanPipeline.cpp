@@ -231,7 +231,7 @@ namespace Core
         return colorBlendAttachment;
     }
 
-    VkPipelineColorBlendStateCreateInfo VulkanPipeline::ConfigureColorBlendStateInfo(VkPipelineColorBlendAttachmentState colorblendAttachment)
+    VkPipelineColorBlendStateCreateInfo VulkanPipeline::ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorblendAttachment)
     {
         VkPipelineColorBlendStateCreateInfo colorBlending{};
         colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;

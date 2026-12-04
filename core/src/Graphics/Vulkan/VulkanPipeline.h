@@ -28,7 +28,7 @@ namespace Core
         VkPipelineMultisampleStateCreateInfo ConfigureMultiSamplingInfo();
         VkPipelineDepthStencilStateCreateInfo ConfigureDepthStencilInfo();
         VkPipelineColorBlendAttachmentState ConfigureColorBlendAttachmentState();
-        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(VkPipelineColorBlendAttachmentState colorblendAttachment);
+        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorblendAttachment);
         
     private:
         VkPipeline m_Pipeline = VK_NULL_HANDLE;

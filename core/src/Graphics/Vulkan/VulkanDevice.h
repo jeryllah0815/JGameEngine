@@ -24,7 +24,7 @@ namespace Core
         bool CheckDeviceExtensionSupport(VkPhysicalDevice device);
         
 
-        std::vector<VkDeviceQueueCreateInfo> ConfigureQueueCreateInfo(QueueFamilyIndices indices);
+        std::vector<VkDeviceQueueCreateInfo> ConfigureQueueCreateInfo(QueueFamilyIndices indices, const float& queuePriority);
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;
