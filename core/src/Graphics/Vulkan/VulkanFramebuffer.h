@@ -7,21 +7,19 @@ namespace Core
     class VulkanFramebuffer : public Framebuffer
     {
     public:
-        VulkanFramebuffer(const FramebufferSpecification& spec);
-        virtual ~VulkanFramebuffer();
+        VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, VkImageView attachment, VkExtent2D extent);
+        ~VulkanFramebuffer() override;
 
-        virtual void Bind() override { }
-        virtual void Unbind() override { }
-        virtual void Resize(uint32_t width, uint32_t height) override { }
-        virtual void* GetNativeHandle() const override { return (void*)m_Framebuffer; }
+        // Prevents copying
+        VulkanFramebuffer(const VulkanFramebuffer&) = delete;
+        VulkanFramebuffer& operator=(const VulkanFramebuffer&) = delete;
 
+        uint32_t GetWidth() const override { return m_Extent.width; }
+        uint32_t GetHeight() const override { return m_Extent.height; }
+        VkFramebuffer GetHandle() const { return m_Framebuffer; }
     private:
-        void Invalidate();
-        void CleanUp();
-
-    private:
+        VkDevice m_Device = VK_NULL_HANDLE;
         VkFramebuffer m_Framebuffer = VK_NULL_HANDLE;
-        VkRenderPass m_RenderPass = VK_NULL_HANDLE; 
-        std::vector<VkImageView> m_Attachments;
+        VkExtent2D m_Extent{}; 
     };
 }

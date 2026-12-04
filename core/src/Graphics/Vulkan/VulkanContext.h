@@ -1,5 +1,6 @@
 #pragma once
 #include <volk.h>
+#include <vector>
 #include "Core/base.h"
 #include "Graphics/GraphicsContext.h"
 #include "VulkanValidator.h"
@@ -23,7 +24,6 @@ namespace Core
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
         static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }
         static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
-        static int GetFramebufferIndex(const Framebuffer* fbInst);
     private:
         void CreateInstance();
     private:
@@ -34,7 +34,7 @@ namespace Core
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
 
-        std::vector<Shared<Framebuffer>> m_Framebuffers;
+        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
 
         Window* m_Window;
 

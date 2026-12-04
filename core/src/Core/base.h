@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
+#include <utility>
 
 // A simple macro setup for DLL exports
 #if defined(_WIN32)

@@ -4,19 +4,6 @@
 
 namespace Core
 {
-    int VulkanContext::GetFramebufferIndex(const Framebuffer* framebufferInstance)
-    {
-        if (!s_ActiveContext) return -1;
-        
-        for (size_t i = 0; i < s_ActiveContext->m_Framebuffers.size(); i++)
-        {
-            // If the raw pointer matches, we found our swapchain slice index!
-            if (s_ActiveContext->m_Framebuffers[i].get() == framebufferInstance)
-                return static_cast<int>(i);
-        }
-        return -1;
-    }
-
     VulkanContext::VulkanContext() 
     {
         ENGINE_CORE_ASSERT(s_ActiveContext == nullptr, "VulkanContext already exists!");
@@ -52,16 +39,15 @@ namespace Core
         Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
         m_Pipeline.Init(myShader);
 
-        auto& imageViews = m_Swapchain.GetImageViews(); 
-        m_Framebuffers.resize(imageViews.size());
-        for (size_t i = 0; i < imageViews.size(); i++)
-        {
-            FramebufferSpecification spec;
-            spec.Width = m_Swapchain.GetExtent().width;
-            spec.Height = m_Swapchain.GetExtent().height;
-            spec.IsSwapChainTarget = true;
+        const auto& imageViews = m_Swapchain.GetImageViews(); 
+        const VkExtent2D extent = m_Swapchain.GetExtent();
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        const VkRenderPass renderPass = m_Pipeline.GetRenderPass();
 
-            m_Framebuffers[i] = Framebuffer::Create(spec);
+        m_Framebuffers.reserve(imageViews.size());
+        for (VkImageView imageView : imageViews)
+        {
+            m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(device, renderPass, imageView, extent));
         }
     }
 
