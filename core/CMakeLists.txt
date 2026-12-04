@@ -29,8 +29,8 @@ target_include_directories(core_lib
         ${Vulkan_INCLUDE_DIRS}
 )
 
-find_library(SHADERC_LIB 
-    NAMES shaderc_shared 
+find_library(SHADERC_LIB
+    NAMES shaderc_shared shaderc
     HINTS "$ENV{VULKAN_SDK}/lib"
 )
 

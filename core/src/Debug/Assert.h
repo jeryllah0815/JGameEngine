@@ -4,7 +4,6 @@
 #include <filesystem>
 #include <type_traits> // Make sure to add this include
 
-
 #define ENGINE_ENABLE_ASSERTS
 
 #ifdef ENGINE_ENABLE_ASSERTS
@@ -12,6 +11,15 @@
 	#define ENGINE_EXPAND_MACRO(x) x
 	#define ENGINE_STRINGIFY_MACRO(x) #x
 
+	#if defined(_MSC_VER)
+	    #include <intrin.h>
+    	#define ENGINE_DEBUG_BREAK() __debugbreak()
+	#elif defined(__clang__) || defined(__GNUC__)
+    	#define ENGINE_DEBUG_BREAK() __builtin_trap()
+	#else
+		#include <cstdlib>
+		#define ENGINE_DEBUG_BREAK() std::abort()
+	#endif
 	
 	// Core implementation: Dynamically glues 'ENGINE_LOG_' or 'LOG_' onto the front of the macro token
 	#define ENGINE_INTERNAL_ASSERT_IMPL(prefix, check, msg, ...) \
@@ -23,7 +31,7 @@
         \
         if(!(check)) { \
             prefix##ERROR(msg, __VA_ARGS__); \
-            __debugbreak(); \
+            ENGINE_DEBUG_BREAK(); \
         } \
     }
 	// Variant A: Handled when a custom error message is provided
