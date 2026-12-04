@@ -1,6 +1,6 @@
 #pragma once
 #include <volk.h>
-#include "core/base.h"
+#include "Core/base.h"
 #include "VulkanDevice.h"
 #include "VulkanShader.h"
 

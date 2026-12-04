@@ -1,6 +1,6 @@
 #pragma once
-#include "core/base.h"
-#include "core/Window.h"
+#include "Core/base.h"
+#include "Core/Window.h"
 #include "VulkanDevice.h"
 #include "VulkanStructs.h"
 #include <volk.h>
