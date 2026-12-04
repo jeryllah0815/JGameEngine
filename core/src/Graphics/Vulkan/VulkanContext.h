@@ -8,6 +8,7 @@
 #include "VulkanSwapChain.h"
 #include "VulkanPipeline.h"
 #include "VulkanFramebuffer.h"
+#include "VulkanCommandBuffer.h"
 
 namespace Core
 {
@@ -35,7 +36,8 @@ namespace Core
         VulkanPipeline m_Pipeline;
 
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
-
+        Unique<VulkanCommandBuffer> m_CommandBuffer;
+        
         Window* m_Window;
 
         inline static VulkanContext* s_ActiveContext = nullptr;
