@@ -2,6 +2,7 @@
 #include "GraphicsContext.h"
 #include "Renderer.h"
 #include "Vulkan/VulkanContext.h"
+#include <stdexcept>
 
 namespace Core
 {
@@ -12,7 +13,7 @@ namespace Core
         case RendererAPI::Vulkan:
             return CreateUnique<VulkanContext>();
         default:
-            ENGINE_CORE_ASSERT(false, "Unsupported Renderer API!");
+            throw std::runtime_error("Unsupported Renderer API!");
         }
     }
 }

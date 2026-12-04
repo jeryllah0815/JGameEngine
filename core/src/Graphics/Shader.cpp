@@ -1,6 +1,7 @@
 #include "Shader.h"
 #include "Renderer.h"
 #include "Vulkan/VulkanShader.h"
+#include <stdexcept>
 namespace Core
 {
     Shared<Shader> Shader::Create(const std::string& filepath)
@@ -11,9 +12,7 @@ namespace Core
                 return CreateShared<VulkanShader>(filepath);
             case RendererAPI::None:
             default:
-            {
-                ENGINE_CORE_ASSERT(false, "Shader: Invalid RendererAPI!");
-            }
+                throw std::runtime_error("Shader: Invalid RendererAPI!");
         }
     }
 }
