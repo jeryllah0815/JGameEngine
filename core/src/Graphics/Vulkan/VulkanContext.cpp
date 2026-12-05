@@ -307,15 +307,25 @@ namespace Core
         res = vkResetCommandBuffer(m_FrameResource->GetCommandBuffer(), 0);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
 
-        m_Framebuffers.clear();
-        m_Pipeline.Shutdown();
-        m_Swapchain.Shutdown();
+        const VkFormat oldFormat = m_Swapchain.GetFormat();
 
+        m_Framebuffers.clear();
+
+        m_Swapchain.Shutdown();
         m_Swapchain.Init(m_Window, m_Surface);
-        CreatePipeline();
+
+        const VkFormat newFormat = m_Swapchain.GetFormat();
+
+        if (newFormat != oldFormat)
+        {
+            m_Pipeline.Shutdown();
+            CreatePipeline();
+        }
+
         CreateFramebuffers();
 
         m_SwapchainNeedsRebuild = false;
+        
         ENGINE_LOG_INFO("Swapchain recreated!");
 
         return true;

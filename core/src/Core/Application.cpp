@@ -114,7 +114,7 @@ namespace Core {
                     Input::UpdateMousePosition(event.motion.x, event.motion.y);    
                     break;
                 } 
-                case SDL_EVENT_WINDOW_RESIZED:
+                case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
                 {
                     if (m_GraphicsContext)
                         m_GraphicsContext->RequestResize();
