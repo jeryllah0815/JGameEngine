@@ -136,7 +136,7 @@ namespace Core {
     {
         
     }
-    
+
     void Application::OnWindowClose(Event& event) 
     {
         isRunning = false;

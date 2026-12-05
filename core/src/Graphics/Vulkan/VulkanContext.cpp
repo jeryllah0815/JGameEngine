@@ -50,8 +50,7 @@ namespace Core
             m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(device, renderPass, imageView, extent));
         
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
-        m_CommandBuffer = CreateUnique<VulkanCommandBuffer>(device, queueFamilies.graphicsFamily.value());
-        ENGINE_LOG_INFO("CommandPool and Buffer Created!");
+        m_FrameResource = CreateUnique<VulkanFrameResource>(device, queueFamilies.graphicsFamily.value());
     }
 
     void VulkanContext::SwapBuffers()
@@ -63,7 +62,7 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
-        m_CommandBuffer.reset();
+        m_FrameResource.reset();
         m_Framebuffers.clear();
         
         m_Pipeline.Shutdown();
@@ -122,7 +121,7 @@ namespace Core
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
-        const VkCommandBuffer commandBuffer = m_CommandBuffer->GetHandle();
+        const VkCommandBuffer commandBuffer = m_FrameResource->GetCommandBuffer();
 
         VkResult res = vkResetCommandBuffer(commandBuffer, 0);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset Command Buffer!");
