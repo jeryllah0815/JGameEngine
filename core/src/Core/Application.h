@@ -29,6 +29,7 @@ namespace Core {
 
     private:
         void HandleEvent();
+        void DrawFrame();
         void OnWindowClose(Event& event);
         
         template <typename T, typename... Args>

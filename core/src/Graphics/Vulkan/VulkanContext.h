@@ -27,6 +27,7 @@ namespace Core
         static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
     private:
         void CreateInstance();
+        void RecordCommandBuffer(uint32_t imageIndex);
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  

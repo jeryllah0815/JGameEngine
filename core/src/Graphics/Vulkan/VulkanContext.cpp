@@ -118,4 +118,42 @@ namespace Core
             ENGINE_CORE_ASSERT(false, std::format("Failed to create Vulkan instance: {0}", static_cast<int>(result)));
         }
     }
+
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex)
+    {
+        ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
+        const VkCommandBuffer commandBuffer = m_CommandBuffer->GetHandle();
+
+        VkResult res = vkResetCommandBuffer(commandBuffer, 0);
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset Command Buffer!");
+
+        VkCommandBufferBeginInfo beginInfo{};
+        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        
+        res = vkBeginCommandBuffer(commandBuffer, &beginInfo);
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to begin Command Buffer!");
+        
+        VkClearValue clearColor{};
+        clearColor.color.float32[0] = 0.0f;
+        clearColor.color.float32[1] = 0.2f;
+        clearColor.color.float32[2] = 0.8f;
+        clearColor.color.float32[3] = 1.0f;
+
+        VkRenderPassBeginInfo passInfo{};
+        passInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        passInfo.renderPass = m_Pipeline.GetRenderPass();
+        passInfo.framebuffer = m_Framebuffers[imageIndex]->GetHandle();
+        passInfo.renderArea.offset = {0, 0};
+        passInfo.renderArea.extent = m_Swapchain.GetExtent();
+        passInfo.pClearValues = &clearColor;
+
+        vkCmdBeginRenderPass(commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
+
+
+        vkCmdEndRenderPass(commandBuffer);
+        
+        res = vkEndCommandBuffer(commandBuffer);
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
+    }
 }

@@ -132,6 +132,11 @@ namespace Core {
         }    
     }
 
+    void Application::DrawFrame()
+    {
+
+    }
+    
     void Application::OnWindowClose(Event& event) 
     {
         isRunning = false;
