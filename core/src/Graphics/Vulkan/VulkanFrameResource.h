@@ -3,7 +3,6 @@
 #include <volk.h>
 #include "Core/base.h"
 #include "VulkanCommandBuffer.h"
-#include "VulkanFramebuffer.h"
 
 namespace Core
 {
