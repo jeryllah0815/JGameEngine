@@ -146,6 +146,7 @@ namespace Core
         passInfo.framebuffer = m_Framebuffers[imageIndex]->GetHandle();
         passInfo.renderArea.offset = {0, 0};
         passInfo.renderArea.extent = m_Swapchain.GetExtent();
+        passInfo.clearValueCount = 1;
         passInfo.pClearValues = &clearColor;
 
         vkCmdBeginRenderPass(commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);

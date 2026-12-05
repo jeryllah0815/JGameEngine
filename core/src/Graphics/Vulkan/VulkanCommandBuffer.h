@@ -11,8 +11,6 @@ namespace Core
         VulkanCommandBuffer(VkDevice device, uint32_t queueFamilyIndex);
         ~VulkanCommandBuffer();
 
-        void RecordCommandBuffer();
-        
         VkCommandBuffer GetHandle() const { return m_CommandBuffer; }
         //Prevent copying
         VulkanCommandBuffer(const VulkanCommandBuffer&) = delete;
