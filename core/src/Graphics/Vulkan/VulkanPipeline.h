@@ -16,6 +16,7 @@ namespace Core
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
+        VkPipeline GetHandle() const { return m_Pipeline; }
     private:
         VkPipelineLayout CreatePipelineLayout(VkDevice device);
         VkRenderPass CreateRenderPass(VkDevice device, VkFormat format);
