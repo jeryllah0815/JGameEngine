@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "VulkanSwapChain.h"
+#include <limits>
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include "VulkanContext.h"
@@ -106,6 +107,28 @@ namespace Core
 
             ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to create render-finished semaphore");
         }
+    }
+
+    
+    VkResult VulkanSwapChain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
+    {
+        return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(), m_Swapchain, std::numeric_limits<uint32_t>::max(), imageAvailable, VK_NULL_HANDLE, &imageIndex);
+    }
+
+    VkResult VulkanSwapChain::Present(VkQueue presentQueue, uint32_t imageIndex) const
+    {
+        const VkSemaphore renderFinished = m_RenderFinishedSemaphores.at(imageIndex);
+
+        VkPresentInfoKHR presentInfo{};
+
+        presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+        presentInfo.waitSemaphoreCount = 1;
+        presentInfo.pWaitSemaphores = &renderFinished;
+        presentInfo.swapchainCount = 1;
+        presentInfo.pSwapchains = &m_Swapchain;
+        presentInfo.pImageIndices = &imageIndex;
+
+        return vkQueuePresentKHR(presentQueue, &presentInfo);
     }
 
     VkSurfaceFormatKHR VulkanSwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)

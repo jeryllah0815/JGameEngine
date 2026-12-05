@@ -55,6 +55,62 @@ namespace Core
 
     void VulkanContext::SwapBuffers()
     {
+        if (m_SwapchainNeedsRebuild)
+            return;
+
+        m_FrameResource->WaitUntilAvailable();
+
+        const VkSemaphore imageAvailable = m_FrameResource->GetImageAvailableSemaphore();
+
+        uint32_t imageIndex = 0;
+
+        VkResult res = m_Swapchain.AcquireNextImage(imageAvailable, imageIndex);
+        if (res == VK_ERROR_OUT_OF_DATE_KHR)
+        {
+            m_SwapchainNeedsRebuild = true;
+            ENGINE_LOG_WARN("Swapchain requires rebuild! Rendering paused.");
+            return;
+        }
+
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS || res == VK_SUBOPTIMAL_KHR, "Failed to acquire swapchain image"); 
+
+        const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
+
+        RecordCommandBuffer(imageIndex);
+
+        const VkCommandBuffer commandbuffer = m_FrameResource->GetCommandBuffer();
+        const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
+        const VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+
+
+        VkSubmitInfo submitInfo{};
+        submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+        submitInfo.waitSemaphoreCount = 1;
+        submitInfo.pWaitSemaphores = &imageAvailable;
+        submitInfo.pWaitDstStageMask = &waitStage;
+
+        submitInfo.commandBufferCount = 1;
+        submitInfo.pCommandBuffers = &commandbuffer;
+
+        submitInfo.signalSemaphoreCount =1;
+        submitInfo.pSignalSemaphores = &renderFinished;
+
+        m_FrameResource->ResetFence();
+        res = vkQueueSubmit(m_VKDevice.GetGraphicsQueue(), 1, &submitInfo, m_FrameResource->GetFrameFence());
+        
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to submit graphics commands!");
+
+        res = m_Swapchain.Present(m_VKDevice.GetPresentQueue(), imageIndex);
+        if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR)
+            m_SwapchainNeedsRebuild = true;
+        else
+            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
+
+        if (isSuboptimal)
+            m_SwapchainNeedsRebuild = true;
+
+        if (m_SwapchainNeedsRebuild)
+            ENGINE_LOG_WARN("Swapchain requires rebuild! Rendering paused.");
     }
     
     void VulkanContext::Shutdown()

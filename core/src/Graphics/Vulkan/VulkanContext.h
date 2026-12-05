@@ -40,6 +40,7 @@ namespace Core
         Unique<VulkanFrameResource> m_FrameResource;
 
         Window* m_Window;
+        bool m_SwapchainNeedsRebuild = false;
 
         inline static VulkanContext* s_ActiveContext = nullptr;
     };

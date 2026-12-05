@@ -59,30 +59,16 @@ namespace Core {
         while (isRunning) 
         {
             HandleEvent();
-        
-            // Test: Detect if 'W' is currently held down
-            // if (Input::IsKeyPressed(Key::W)) 
-            // {
-            //     ENGINE_LOG_TRACE("Polling: 'W' is being held!");
-            // }
-            // // Test: Detect a key combination (e.g., Ctrl + S)
-            // if (Input::IsKeyPressed(Key::LeftControl) && Input::IsKeyPressed(Key::S))
-            // {
-            //     ENGINE_LOG_INFO("Polling: Saving progress (Ctrl+S detected)");
-            // }
-            // Test: Detect mouse button state
-            // if(Input::IsMouseButtonPressed(Mouse::Left))
-            // {
-            //     auto [x, y] = Input::GetMousePosition();
-            //     ENGINE_LOG_TRACE("Polling: Left mouse button is held at position ({0}, {1})", x, y);
-            // }
-            // if(Input::IsMouseButtonPressed(Mouse::Right))
-            // {
-            //     auto [x, y] = Input::GetMousePosition();
-            //     ENGINE_LOG_TRACE("Polling: Right mouse button is held at position ({0}, {1})", x, y);
-            // }
+            
+            if (!isRunning)
+                break;
+            
+            DrawFrame();
         }
         
+
+        m_GraphicsContext.reset();
+        m_Window.reset();
         SDL_Quit();
     }
 
@@ -134,7 +120,7 @@ namespace Core {
 
     void Application::DrawFrame()
     {
-        
+        m_GraphicsContext->SwapBuffers();
     }
 
     void Application::OnWindowClose(Event& event) 

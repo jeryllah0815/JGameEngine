@@ -20,12 +20,14 @@ namespace Core
         
         static SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);
 
+        VkResult AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const;
+        VkResult Present(VkQueue presentQueue, uint32_t imageIndex) const;
+
         VkSemaphore GetRenderFinishedSemaphore(uint32_t imageIndex) const { return m_RenderFinishedSemaphores[imageIndex]; }
         VkExtent2D GetExtent() const { return m_SwapchainExtent; }
         VkFormat GetFormat() const { return m_SwapchainImageFormat; }
         std::vector<VkImage> GetImages() const { return m_SwapchainImages; }
         std::vector<VkImageView>& GetImageViews() { return m_SwapchainImageViews; }
-
         VkSwapchainKHR GetHandle() const { return m_Swapchain; }
     private:
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
