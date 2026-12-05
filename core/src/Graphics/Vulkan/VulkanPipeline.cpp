@@ -67,6 +67,10 @@ namespace Core
         vkDestroyPipeline(device, m_Pipeline, nullptr);
         vkDestroyPipelineLayout(device, m_PipelineLayout, nullptr);
         vkDestroyRenderPass(device, m_RenderPass, nullptr);
+
+        m_Pipeline = VK_NULL_HANDLE;
+        m_PipelineLayout = VK_NULL_HANDLE;
+        m_RenderPass = VK_NULL_HANDLE;
     }
 
     VkPipelineLayout VulkanPipeline::CreatePipelineLayout(VkDevice device)

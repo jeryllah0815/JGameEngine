@@ -19,6 +19,7 @@ namespace Core
 
     void VulkanContext::Init(Window* window)
     {
+        m_Window = window;
         if(volkInitialize() != VK_SUCCESS)
         {
             ENGINE_CORE_ASSERT(false, "Failed to initialize Volk!");
@@ -27,6 +28,7 @@ namespace Core
         CreateInstance();
         volkLoadInstance(m_Instance);
         m_Validator.InitializeDebugMessenger(m_Instance);
+
         if (!SDL_Vulkan_CreateSurface(window->GetSDLWindow(), m_Instance, nullptr, &m_Surface))
         {
             ENGINE_CORE_ASSERT(false, std::format("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError()));
@@ -37,27 +39,46 @@ namespace Core
         
         m_Swapchain.Init(window, m_Surface);
 
-        Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
-        m_Pipeline.Init(myShader);
+        CreatePipeline();
+        CreateFramebuffers();
 
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-        const auto& imageViews = m_Swapchain.GetImageViews(); 
-        const VkExtent2D extent = m_Swapchain.GetExtent();
-        const VkRenderPass renderPass = m_Pipeline.GetRenderPass();
-
-        m_Framebuffers.reserve(imageViews.size());
-        for (VkImageView imageView : imageViews)
-            m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(device, renderPass, imageView, extent));
-        
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
-        m_FrameResource = CreateUnique<VulkanFrameResource>(device, queueFamilies.graphicsFamily.value());
+        m_FrameResource = CreateUnique<VulkanFrameResource>(m_VKDevice.GetLogicalDevice(), queueFamilies.graphicsFamily.value());
     }
 
     void VulkanContext::SwapBuffers()
     {
-        if (m_SwapchainNeedsRebuild)
-            return;
+        SDL_Window* window = m_Window->GetSDLWindow();
 
+        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+        {
+            m_SwapchainNeedsRebuild = true;
+            return;
+        }
+
+        int width = 0;
+        int height = 0;
+
+        const bool gotSize = SDL_GetWindowSizeInPixels(
+            window,
+            &width,
+            &height);
+
+        ENGINE_CORE_ASSERT(
+            gotSize,
+            "Failed to query window pixel size!");
+
+        if (width <= 0 || height <= 0)
+        {
+            m_SwapchainNeedsRebuild = true;
+            return;
+        }
+
+        if (m_SwapchainNeedsRebuild)
+        {
+            RecreateSwapchain();
+            return;
+        }
         m_FrameResource->WaitUntilAvailable();
 
         const VkSemaphore imageAvailable = m_FrameResource->GetImageAvailableSemaphore();
@@ -239,4 +260,64 @@ namespace Core
         res = vkEndCommandBuffer(commandBuffer);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
     }
+
+    void VulkanContext::CreatePipeline()
+    {
+        Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
+        m_Pipeline.Init(myShader);
+    }
+
+    void VulkanContext::CreateFramebuffers()
+    {
+        ENGINE_CORE_ASSERT(m_Framebuffers.empty(), "Destroy old framebuffers before creating new ones");
+
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        const auto& imageViews = m_Swapchain.GetImageViews(); 
+        const VkExtent2D extent = m_Swapchain.GetExtent();
+        const VkRenderPass renderPass = m_Pipeline.GetRenderPass();
+
+        m_Framebuffers.reserve(imageViews.size());
+        for (VkImageView imageView : imageViews)
+            m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(device, renderPass, imageView, extent));
+        
+    }   
+
+    bool VulkanContext::RecreateSwapchain()
+    {
+        SDL_Window* window = m_Window->GetSDLWindow();
+
+        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+            return false;
+
+        int width = 0;
+        int height = 0;
+
+        const bool gotSize = SDL_GetWindowSizeInPixels(window, &width, &height);
+
+        ENGINE_CORE_ASSERT(gotSize, "Failed to query window size!");
+
+        if (width <= 0 || height <= 0)
+            return false;
+
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+
+        VkResult res = vkDeviceWaitIdle(device);
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait before swapchain recreation!");
+
+        res = vkResetCommandBuffer(m_FrameResource->GetCommandBuffer(), 0);
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
+
+        m_Framebuffers.clear();
+        m_Pipeline.Shutdown();
+        m_Swapchain.Shutdown();
+
+        m_Swapchain.Init(m_Window, m_Surface);
+        CreatePipeline();
+        CreateFramebuffers();
+
+        m_SwapchainNeedsRebuild = false;
+        ENGINE_LOG_INFO("Swapchain recreated!");
+
+        return true;
+        }
 }

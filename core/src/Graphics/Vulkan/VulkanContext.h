@@ -21,6 +21,8 @@ namespace Core
         virtual void Init(Window* window) override;
         virtual void SwapBuffers() override;
         virtual void Shutdown() override;
+        
+        virtual void RequestResize() override { m_SwapchainNeedsRebuild = true; }
 
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
         static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }
@@ -28,6 +30,9 @@ namespace Core
     private:
         void CreateInstance();
         void RecordCommandBuffer(uint32_t imageIndex);
+        void CreatePipeline();
+        void CreateFramebuffers();
+        bool RecreateSwapchain();
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  
@@ -39,7 +44,7 @@ namespace Core
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         Unique<VulkanFrameResource> m_FrameResource;
 
-        Window* m_Window;
+        Window* m_Window = nullptr;
         bool m_SwapchainNeedsRebuild = false;
 
         inline static VulkanContext* s_ActiveContext = nullptr;
