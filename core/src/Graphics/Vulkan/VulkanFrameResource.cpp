@@ -19,12 +19,16 @@ namespace Core
 
     void VulkanFrameResource::WaitUntilAvailable() const
     {
+        VkResult res = vkWaitForFences(m_Device, 1, &m_FrameFence, VK_TRUE, UINT64_MAX);
 
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait for frame fence!");
     }
 
     void VulkanFrameResource::ResetFence()
     {
+        VkResult res = vkResetFences(m_Device, 1, &m_FrameFence);
 
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset frame fence!");
     }
 
     void VulkanFrameResource::CreateSyncObjects()
@@ -38,6 +42,7 @@ namespace Core
 
         VkFenceCreateInfo fenceInfo{};
         fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+        fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
         res = vkCreateFence(m_Device, &fenceInfo, nullptr, &m_FrameFence);
 
