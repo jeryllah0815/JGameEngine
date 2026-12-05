@@ -74,11 +74,9 @@ namespace Core
             return;
         }
 
-        if (m_SwapchainNeedsRebuild)
-        {
-            RecreateSwapchain();
+        if (m_SwapchainNeedsRebuild && !RecreateSwapchain())
             return;
-        }
+        
         m_FrameResource->WaitUntilAvailable();
 
         const VkSemaphore imageAvailable = m_FrameResource->GetImageAvailableSemaphore();
@@ -325,7 +323,7 @@ namespace Core
         CreateFramebuffers();
 
         m_SwapchainNeedsRebuild = false;
-        
+
         ENGINE_LOG_INFO("Swapchain recreated!");
 
         return true;
