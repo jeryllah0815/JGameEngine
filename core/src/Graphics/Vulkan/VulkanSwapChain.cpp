@@ -17,10 +17,12 @@ namespace Core
 
         VkDevice device = m_DeviceRef->GetLogicalDevice();
 
+        for (VkSemaphore semaphore : m_RenderFinishedSemaphores)
+            vkDestroySemaphore(device, semaphore, nullptr);
+        m_RenderFinishedSemaphores.clear();
+
         for (VkImageView imageView : m_SwapchainImageViews)
-        {
             vkDestroyImageView(device, imageView, nullptr);
-        }
         m_SwapchainImageViews.clear();
 
         // Safely destroy root swapchain mapping allocation
@@ -82,9 +84,7 @@ namespace Core
         createInfo.oldSwapchain = VK_NULL_HANDLE;
 
         if (vkCreateSwapchainKHR(logicalDevice, &createInfo, nullptr, &m_Swapchain) != VK_SUCCESS) 
-        {
             ENGINE_CORE_ASSERT(false, "Failed to create swap chain!");
-        }
 
         m_SwapchainImageFormat = surfaceFormat.format;
         m_SwapchainExtent = extent;
@@ -95,6 +95,17 @@ namespace Core
         vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, m_SwapchainImages.data());
 
         CreateImageViews();
+
+        m_RenderFinishedSemaphores.resize(m_SwapchainImages.size(), VK_NULL_HANDLE);
+        VkSemaphoreCreateInfo semaphoreInfo{};
+        semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+        for (auto& semaphore : m_RenderFinishedSemaphores)
+        {
+            const VkResult res = vkCreateSemaphore(logicalDevice, &semaphoreInfo, nullptr, &semaphore);
+
+            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to create render-finished semaphore");
+        }
     }
 
     VkSurfaceFormatKHR VulkanSwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)

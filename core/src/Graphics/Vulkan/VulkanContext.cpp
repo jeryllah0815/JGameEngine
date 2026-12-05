@@ -62,6 +62,14 @@ namespace Core
         if (m_Instance == VK_NULL_HANDLE) return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
+        
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        if(device != VK_NULL_HANDLE)
+        {
+            const VkResult res = vkDeviceWaitIdle(device);
+            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait for device shutdown!");
+        }
+
         m_FrameResource.reset();
         m_Framebuffers.clear();
         
