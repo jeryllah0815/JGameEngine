@@ -17,12 +17,13 @@ namespace Core
         VkPhysicalDevice GetPhysicalDevice() const { return m_PhysicalDevice; }
         VkDevice GetLogicalDevice() const { return m_LogicalDevice; }
         QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device);
+        VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
+        VkQueue GetPresentQueue() const { return m_PresentQueue; }
     private:
         void PickPhysicalDevice();
         void CreateLogicalDevice();
         bool IsDeviceSuitable(VkPhysicalDevice device);
         bool CheckDeviceExtensionSupport(VkPhysicalDevice device);
-        
 
         std::vector<VkDeviceQueueCreateInfo> ConfigureQueueCreateInfo(QueueFamilyIndices indices, const float& queuePriority);
     private:
