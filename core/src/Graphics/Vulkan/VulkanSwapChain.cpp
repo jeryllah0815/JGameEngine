@@ -112,7 +112,7 @@ namespace Core
     
     VkResult VulkanSwapChain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
     {
-        return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(), m_Swapchain, std::numeric_limits<uint32_t>::max(), imageAvailable, VK_NULL_HANDLE, &imageIndex);
+        return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(), m_Swapchain, std::numeric_limits<uint64_t>::max(), imageAvailable, VK_NULL_HANDLE, &imageIndex);
     }
 
     VkResult VulkanSwapChain::Present(VkQueue presentQueue, uint32_t imageIndex) const
