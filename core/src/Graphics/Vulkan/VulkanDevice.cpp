@@ -14,8 +14,12 @@ namespace Core
 
     void VulkanDevice::Shutdown()
     {
-        if(m_LogicalDevice != VK_NULL_HANDLE)
-            vkDestroyDevice(m_LogicalDevice, nullptr);
+        if(m_LogicalDevice == VK_NULL_HANDLE) return;
+
+        vkDestroyDevice(m_LogicalDevice, nullptr);
+        m_LogicalDevice = VK_NULL_HANDLE;
+        m_GraphicsQueue= VK_NULL_HANDLE;
+        m_PresentQueue = VK_NULL_HANDLE;
     }
 
     void VulkanDevice::PickPhysicalDevice()

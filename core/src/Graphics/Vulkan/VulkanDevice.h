@@ -19,6 +19,12 @@ namespace Core
         QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device);
         VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
         VkQueue GetPresentQueue() const { return m_PresentQueue; }
+
+        VulkanDevice(const VulkanDevice&) = delete;
+        VulkanDevice operator=(const VulkanDevice&) = delete;
+        VulkanDevice(VulkanDevice&&) = delete;
+        VulkanDevice operator=(VulkanDevice&&) = delete;
+        
     private:
         void PickPhysicalDevice();
         void CreateLogicalDevice();

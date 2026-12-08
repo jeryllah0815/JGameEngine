@@ -19,6 +19,11 @@ namespace Core
 
         virtual const std::string& GetName() const override { return m_Name; }
         const std::vector<VkPipelineShaderStageCreateInfo>& GetShaderStages() const { return m_ShaderStages; }
+
+        VulkanShader(const VulkanShader&) = delete;
+        VulkanShader operator=(const VulkanShader&) = delete;
+        VulkanShader(VulkanShader&&) = delete;
+        VulkanShader operator=(VulkanShader&&) = delete;
     private:
         std::string ReadFile(const std::string& filepath);
         std::unordered_map<shaderc_shader_kind, std::string> PreProcess(const std::string& source);

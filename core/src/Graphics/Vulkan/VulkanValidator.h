@@ -17,6 +17,10 @@ namespace Core
         void InitializeDebugMessenger(VkInstance instance);
         void ShutdownDebugMessenger(VkInstance instance);
 
+        VulkanValidator(const VulkanValidator&) = delete;
+        VulkanValidator operator=(const VulkanValidator&) = delete;
+        VulkanValidator(VulkanValidator&&) = delete;
+        VulkanValidator operator=(VulkanValidator&&) = delete;
     private:
         bool CheckValidationLayerSupport() const;
         

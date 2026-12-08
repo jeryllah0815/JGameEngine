@@ -37,9 +37,9 @@ namespace Core
         void CreateVertexBuffer();
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
+        VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  
         VulkanDevice m_VKDevice;  
-        VkSurfaceKHR m_Surface;
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
 
