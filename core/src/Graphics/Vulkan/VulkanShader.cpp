@@ -2,6 +2,7 @@
 #include <fstream>
 #include <format>
 #include <iterator>
+#include <utility>
 #include "VulkanShader.h"
 #include "VulkanContext.h"
 namespace Core
@@ -56,9 +57,12 @@ namespace Core
         const char* typeToken = "#type";
         size_t typeTokenLength = strlen(typeToken);
         size_t pos = source.find(typeToken, 0);
+        ENGINE_CORE_ASSERT(pos != std::string::npos, std::format("Shader '{}' contains no #type sections", m_FilePath));
+
         while (pos != std::string::npos)
         {
             size_t eol = source.find_first_of("\r\n", pos);
+            ENGINE_CORE_ASSERT(eol != std::string::npos, std::format("Incomplete #type directive in '{}'", m_FilePath));
             size_t begin = pos + typeTokenLength + 1;
             std::string type = source.substr(begin, eol - begin);
 
@@ -71,13 +75,33 @@ namespace Core
             {
                 ENGINE_CORE_ASSERT(false, std::format("Unknown shader type: {0}", type));
             }
+            ENGINE_CORE_ASSERT(!shaderSources.contains(kind), std::format("Duplicate shader stage '{}' in '{}'", type, m_FilePath));
 
             size_t nextLinePos = source.find_first_not_of("\r\n", eol);
+            ENGINE_CORE_ASSERT(nextLinePos != std::string::npos, std::format("Missing source for shader stage '{}' in '{}'", type, m_FilePath));
+            
             pos = source.find(typeToken, nextLinePos);
+            
+            const size_t length = pos == std::string::npos ? std::string::npos : pos - nextLinePos;
+            std::string stageSource = source.substr(nextLinePos, length);
+            ENGINE_CORE_ASSERT(stageSource.find_first_not_of(" \t\r\n") != std::string::npos,
+                std::format("Empty Shader Stage '{}' in '{}'", type, m_FilePath));
 
-            shaderSources[kind] = (pos == std::string::npos) ? source.substr(nextLinePos) : source.substr(nextLinePos, pos - nextLinePos);
+            shaderSources.emplace(kind, std::move(stageSource));
         }
+        
+        ENGINE_CORE_ASSERT(
+            shaderSources.contains(shaderc_glsl_vertex_shader),
+            std::format(
+                "Shader '{}' is missing its vertex stage",
+                m_FilePath));
 
+        ENGINE_CORE_ASSERT(
+            shaderSources.contains(shaderc_glsl_fragment_shader),
+            std::format(
+                "Shader '{}' is missing its fragment stage",
+                m_FilePath));
+        
         return shaderSources;
     }
 
