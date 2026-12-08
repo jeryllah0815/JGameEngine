@@ -16,6 +16,12 @@ namespace Core
             Button5 = 5
         };
         
-        inline uint32_t GetMask(MouseCode button) { return (1u << (static_cast<uint8_t>(button) - 1)); }
+        inline uint32_t GetMask(MouseCode button) 
+        { 
+            if (button == 0 || button > 32)
+                return 0;
+
+            return uint32_t{1} << (button - 1); 
+        }
     }
 }
