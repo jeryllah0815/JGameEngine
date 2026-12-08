@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "VulkanPipeline.h"
 #include "VulkanContext.h"
+#include "Graphics/Vertex.h"
+#include <cstddef> 
 #include <fstream>
 
 namespace Core
@@ -148,12 +150,26 @@ namespace Core
 
     VkPipelineVertexInputStateCreateInfo VulkanPipeline::ConfigureVertexInputInfo()
     {
+        m_VertexBindings.binding = 0;
+        m_VertexBindings.stride = static_cast<uint32_t>(sizeof(Vertex));
+        m_VertexBindings.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+        m_VertexAttributes[0].binding = 0;
+        m_VertexAttributes[0].location = 0;
+        m_VertexAttributes[0].format = VK_FORMAT_R32G32_SFLOAT;
+        m_VertexAttributes[0].offset = offsetof(Vertex, Position);
+        
+        m_VertexAttributes[1].binding = 0;
+        m_VertexAttributes[1].location = 1;
+        m_VertexAttributes[1].format = VK_FORMAT_R32G32B32_SFLOAT;
+        m_VertexAttributes[1].offset = offsetof(Vertex, Color);
+
         VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
         vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-        vertexInputInfo.vertexBindingDescriptionCount = 0;
-        vertexInputInfo.pVertexBindingDescriptions = nullptr;
-        vertexInputInfo.vertexAttributeDescriptionCount = 0;
-        vertexInputInfo.pVertexAttributeDescriptions = nullptr;
+        vertexInputInfo.vertexBindingDescriptionCount = 1;
+        vertexInputInfo.pVertexBindingDescriptions = &m_VertexBindings;
+        vertexInputInfo.vertexAttributeDescriptionCount = static_cast<uint32_t>(m_VertexAttributes.size());
+        vertexInputInfo.pVertexAttributeDescriptions = m_VertexAttributes.data();
         return vertexInputInfo;
     }
     

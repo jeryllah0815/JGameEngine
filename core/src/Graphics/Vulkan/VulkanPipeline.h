@@ -1,5 +1,6 @@
 #pragma once
 #include <volk.h>
+#include <array>
 #include "Core/base.h"
 #include "VulkanDevice.h"
 #include "VulkanShader.h"
@@ -38,6 +39,7 @@ namespace Core
 
         bool m_blendEnabled = false;
         std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
-        
+        VkVertexInputBindingDescription m_VertexBindings{};
+        std::array<VkVertexInputAttributeDescription, 2> m_VertexAttributes;       
     };
 }
