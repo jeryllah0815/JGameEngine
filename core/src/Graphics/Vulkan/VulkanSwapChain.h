@@ -31,9 +31,9 @@ namespace Core
         VkSwapchainKHR GetHandle() const { return m_Swapchain; }
 
         VulkanSwapChain(const VulkanSwapChain&) = delete;
-        VulkanSwapChain operator=(const VulkanSwapChain&) = delete;
+        VulkanSwapChain& operator=(const VulkanSwapChain&) = delete;
         VulkanSwapChain(VulkanSwapChain&&) = delete;
-        VulkanSwapChain operator=(VulkanSwapChain&&) = delete;
+        VulkanSwapChain& operator=(VulkanSwapChain&&) = delete;
     private:
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);

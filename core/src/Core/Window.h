@@ -25,9 +25,9 @@ namespace Core
         SDL_Window* GetSDLWindow() const { return m_Window; }
 
         Window(const Window&) = delete;
-        Window operator=(const Window&) = delete;
+        Window& operator=(const Window&) = delete;
         Window(Window&&) = delete;
-        Window operator=(Window&&) = delete;
+        Window& operator=(Window&&) = delete;
 
     private:
         SDL_Window* m_Window = nullptr;

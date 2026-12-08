@@ -20,9 +20,9 @@ namespace Core
         VkPipeline GetHandle() const { return m_Pipeline; }
 
         VulkanPipeline(const VulkanPipeline&) = delete;
-        VulkanPipeline operator=(const VulkanPipeline&) = delete;
+        VulkanPipeline& operator=(const VulkanPipeline&) = delete;
         VulkanPipeline(VulkanPipeline&&) = delete;
-        VulkanPipeline operator=(VulkanPipeline&&) = delete;
+        VulkanPipeline& operator=(VulkanPipeline&&) = delete;
 
     private:
         VkPipelineLayout CreatePipelineLayout(VkDevice device);

@@ -21,9 +21,9 @@ namespace Core
         VkQueue GetPresentQueue() const { return m_PresentQueue; }
 
         VulkanDevice(const VulkanDevice&) = delete;
-        VulkanDevice operator=(const VulkanDevice&) = delete;
+        VulkanDevice& operator=(const VulkanDevice&) = delete;
         VulkanDevice(VulkanDevice&&) = delete;
-        VulkanDevice operator=(VulkanDevice&&) = delete;
+        VulkanDevice& operator=(VulkanDevice&&) = delete;
         
     private:
         void PickPhysicalDevice();
