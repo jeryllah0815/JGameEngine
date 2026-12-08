@@ -1,5 +1,7 @@
 #include "pch.h"
 #include <fstream>
+#include <format>
+#include <iterator>
 #include "VulkanShader.h"
 #include "VulkanContext.h"
 namespace Core
@@ -15,6 +17,7 @@ namespace Core
     }
 
     VulkanShader::VulkanShader(const std::string& filepath)
+    : m_FilePath(filepath)
     {
         auto lastSlash = filepath.find_last_of("/\\");
         lastSlash = lastSlash == std::string::npos ? 0 : lastSlash + 1;
@@ -135,28 +138,13 @@ namespace Core
 
     std::string VulkanShader::ReadFile(const std::string& filepath)
     {
-        std::string res;
-        std::ifstream in(filepath, std::ios::in | std::ios::binary);
+        std::ifstream file(filepath, std::ios::binary);
+        ENGINE_CORE_ASSERT(file.is_open(), std::format("Could not open shader '{}'", filepath));
 
-        if (in)
-        {
-            in.seekg(0, std::ios::end);
-            size_t size = in.tellg();
-            if (size != -1)
-            {
-                res.resize(size);
-                in.seekg(0, std::ios::beg);
-                in.read(&res[0], size);
-            }
-            else
-            {
-                ENGINE_LOG_ERROR("Could not read from file '{0}'", filepath);
-            }
-        }
-        else
-        {
-            ENGINE_LOG_ERROR("Could not open file '{0}'", filepath);
-        }
-        return res;
+        std::string source((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        ENGINE_CORE_ASSERT(!file.bad(), std::format("Failed while reading shader file '{}'", filepath));
+
+        ENGINE_CORE_ASSERT(!source.empty(), std::format("Shader file '{}' is empty",filepath));
+        return source;
     }
 }
