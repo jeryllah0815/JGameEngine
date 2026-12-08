@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "VulkanContext.h"
 #include <SDL3/SDL_vulkan.h>
+#include "Graphics/Vertex.h"
 
 namespace Core
 {
@@ -21,22 +22,18 @@ namespace Core
     {
         m_Window = window;
         if(volkInitialize() != VK_SUCCESS)
-        {
             ENGINE_CORE_ASSERT(false, "Failed to initialize Volk!");
-        }
 
         CreateInstance();
         volkLoadInstance(m_Instance);
         m_Validator.InitializeDebugMessenger(m_Instance);
 
-        if (!SDL_Vulkan_CreateSurface(window->GetSDLWindow(), m_Instance, nullptr, &m_Surface))
-        {
+        if (!SDL_Vulkan_CreateSurface(window->GetSDLWindow(), m_Instance, nullptr, &m_Surface))        
             ENGINE_CORE_ASSERT(false, std::format("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError()));
-        }
+        
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
         m_VKDevice.Init(m_Instance, m_Surface);
-        
         m_Swapchain.Init(window, m_Surface);
 
         CreatePipeline();
@@ -44,6 +41,8 @@ namespace Core
 
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
         m_FrameResource = CreateUnique<VulkanFrameResource>(m_VKDevice.GetLogicalDevice(), queueFamilies.graphicsFamily.value());
+    
+        CreateVertexBuffer();
     }
 
     void VulkanContext::SwapBuffers()
@@ -146,6 +145,7 @@ namespace Core
         }
 
         m_FrameResource.reset();
+        m_VertexBuffer.reset();
         m_Framebuffers.clear();
         
         m_Pipeline.Shutdown();
@@ -251,6 +251,12 @@ namespace Core
         scissor.extent = extent;
 
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
+
+        const VkBuffer vertexBuffer = m_VertexBuffer->GetHandle();
+        const VkDeviceSize offset = 0;
+        
+        vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);
+
         vkCmdDraw(commandBuffer, 3, 1, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
@@ -327,5 +333,25 @@ namespace Core
         ENGINE_LOG_INFO("Swapchain recreated!");
 
         return true;
-        }
+    }
+
+    void VulkanContext::CreateVertexBuffer()
+    {
+        const std::array<Vertex, 3> vertices = {{
+            {{ 0.0f, -0.5f}, {1.0f, 0.0f, 0.0f}},
+            {{ 0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}},
+            {{-0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}}
+        }};
+    
+        const VkDeviceSize bufSize = sizeof(Vertex) * vertices.size();
+        
+        m_VertexBuffer = CreateUnique<VulkanBuffer>(
+            m_VKDevice.GetLogicalDevice(),
+            m_VKDevice.GetPhysicalDevice(),
+            bufSize,
+            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+        m_VertexBuffer->Upload(vertices.data(), bufSize);
+    }
 }

@@ -9,6 +9,7 @@
 #include "VulkanPipeline.h"
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
+#include "VulkanBuffer.h"
 
 namespace Core
 {
@@ -33,6 +34,7 @@ namespace Core
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();
+        void CreateVertexBuffer();
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  
@@ -43,6 +45,7 @@ namespace Core
 
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         Unique<VulkanFrameResource> m_FrameResource;
+        Unique<VulkanBuffer> m_VertexBuffer;
 
         Window* m_Window = nullptr;
         bool m_SwapchainNeedsRebuild = false;
