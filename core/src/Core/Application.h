@@ -6,6 +6,8 @@
 
 #include <string>
 
+union SDL_Event;
+
 namespace Core {
     struct CommandLineArgs
     {
@@ -29,6 +31,7 @@ namespace Core {
 
     private:
         void HandleEvent();
+        void HandleEvent(const SDL_Event& event);
         void DrawFrame();
         void OnWindowClose(Event& event);
         

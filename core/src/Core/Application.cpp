@@ -58,11 +58,24 @@ namespace Core {
         isRunning = true;
         while (isRunning) 
         {
+            SDL_Window* window = m_Window->GetSDLWindow();
+
+            if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+            {
+                SDL_Event event{};
+
+                if (SDL_WaitEventTimeout(&event, 100))
+                    HandleEvent(event);
+            }
+
             HandleEvent();
             
             if (!isRunning)
                 break;
             
+            if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+                continue;
+
             DrawFrame();
         }
         
@@ -77,57 +90,60 @@ namespace Core {
         SDL_Event event;
 
         while (SDL_PollEvent(&event))
+            HandleEvent(event);
+    }
+
+    void Application::HandleEvent(const SDL_Event& event)
+    {
+        switch (event.type)
         {
-            switch (event.type)
+            case SDL_EVENT_QUIT:
             {
-                case SDL_EVENT_QUIT:
-                {
-                    Application::DispatchEvent<Core::Event>(EventType::WindowClose);
-                    break;
-                }
-                case SDL_EVENT_KEY_DOWN:
-                {
-                    Input::UpdateKeyState(event.key.scancode, true);
-                    Application::DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
-                    break;
-                }
-                case SDL_EVENT_KEY_UP:
-                {
-                    Input::UpdateKeyState(event.key.scancode, false);
-                    Application::DispatchEvent<KeyReleasedEvent>(event.key.scancode);
-                    break;
-                }
-                case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                {
-                    Input::UpdateMouseButtonState(event.button.button, true);
-                    Application::DispatchEvent<MouseButtonPressedEvent>(event.button.button);
-                    break;
-                }
-                case SDL_EVENT_MOUSE_BUTTON_UP:
-                {
-                    Input::UpdateMouseButtonState(event.button.button, false);
-                    Application::DispatchEvent<MouseButtonReleasedEvent>(event.button.button); 
-                    break;
-                }
-                case SDL_EVENT_MOUSE_MOTION:
-                {
-                    Input::UpdateMousePosition(event.motion.x, event.motion.y);    
-                    break;
-                } 
-                case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-                {
-                    if (m_GraphicsContext)
-                        m_GraphicsContext->RequestResize();
-                    break;
-                }
-                case SDL_EVENT_WINDOW_FOCUS_LOST:
-                {
-                    Input::ResetPressedState();
-                    Application::DispatchEvent<Core::Event>(EventType::WindowLostFocus);
-                    break;
-                }
+                Application::DispatchEvent<Core::Event>(EventType::WindowClose);
+                break;
             }
-        }    
+            case SDL_EVENT_KEY_DOWN:
+            {
+                Input::UpdateKeyState(event.key.scancode, true);
+                Application::DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
+                break;
+            }
+            case SDL_EVENT_KEY_UP:
+            {
+                Input::UpdateKeyState(event.key.scancode, false);
+                Application::DispatchEvent<KeyReleasedEvent>(event.key.scancode);
+                break;
+            }
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            {
+                Input::UpdateMouseButtonState(event.button.button, true);
+                Application::DispatchEvent<MouseButtonPressedEvent>(event.button.button);
+                break;
+            }
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+            {
+                Input::UpdateMouseButtonState(event.button.button, false);
+                Application::DispatchEvent<MouseButtonReleasedEvent>(event.button.button); 
+                break;
+            }
+            case SDL_EVENT_MOUSE_MOTION:
+            {
+                Input::UpdateMousePosition(event.motion.x, event.motion.y);    
+                break;
+            } 
+            case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            {
+                if (m_GraphicsContext)
+                    m_GraphicsContext->RequestResize();
+                break;
+            }
+            case SDL_EVENT_WINDOW_FOCUS_LOST:
+            {
+                Input::ResetPressedState();
+                Application::DispatchEvent<Core::Event>(EventType::WindowLostFocus);
+                break;
+            }
+        }
     }
 
     void Application::DrawFrame()
