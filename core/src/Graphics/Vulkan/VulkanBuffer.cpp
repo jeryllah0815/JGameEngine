@@ -12,7 +12,7 @@ namespace Core
         VkBufferCreateInfo bufferInfo{};
         bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
         bufferInfo.size = m_Size;
-        bufferInfo.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+        bufferInfo.usage = usage;
         bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
         VkResult result = vkCreateBuffer(m_Device, &bufferInfo, nullptr, &m_Buffer);
@@ -47,7 +47,7 @@ namespace Core
         ENGINE_CORE_ASSERT((m_MemoryProperties & requiredProperties) == requiredProperties, "Upload requires host-visible, host-coherent memory!");
         
         ENGINE_CORE_ASSERT(offset <= m_Size, "Buffer upload offset is out of bounds!");
-        ENGINE_CORE_ASSERT(size <= size - offset, "Buffer upload exceeds buffer size!");
+        ENGINE_CORE_ASSERT(size <= m_Size - offset, "Buffer upload exceeds buffer size!");
         
         if (size == 0) return;
 
