@@ -39,4 +39,10 @@ namespace Core
 
         s_CurrentMouseButtons[button-1] = isPressed;
     }
+
+    void Input::ResetPressedState()
+    {
+        s_CurrentKeys.fill(false);
+        s_CurrentMouseButtons.fill(false);
+    }
 }

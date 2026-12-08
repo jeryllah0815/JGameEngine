@@ -120,6 +120,12 @@ namespace Core {
                         m_GraphicsContext->RequestResize();
                     break;
                 }
+                case SDL_EVENT_WINDOW_FOCUS_LOST:
+                {
+                    Input::ResetPressedState();
+                    Application::DispatchEvent<Core::Event>(EventType::WindowLostFocus);
+                    break;
+                }
             }
         }    
     }

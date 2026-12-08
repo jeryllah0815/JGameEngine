@@ -15,6 +15,8 @@ namespace Core
         static void UpdateKeyState(KeyCode key, bool isPressed);
         static void UpdateMouseButtonState(MouseCode button, bool isPressed);
         static void UpdateMousePosition(float x, float y) { s_MouseX = x; s_MouseY = y; }
+
+        static void ResetPressedState();
     private:
         static std::array<bool, Key::Count> s_CurrentKeys;
         static std::array<bool, 5> s_CurrentMouseButtons;
