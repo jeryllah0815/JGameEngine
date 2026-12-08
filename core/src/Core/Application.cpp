@@ -54,7 +54,6 @@ namespace Core {
      {
         ENGINE_LOG_INFO("Application is running!");
 
-        
         //Temporary event loop
         isRunning = true;
         while (isRunning) 

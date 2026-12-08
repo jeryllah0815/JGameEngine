@@ -3,6 +3,7 @@
 #include <vector>
 #include <map>
 #include "Events.h"
+#include "Core/base.h"
 
 namespace Core
 {
@@ -11,9 +12,11 @@ namespace Core
     {
     public:
         using EventCallback = std::function<void(Event&)>;
+        
         struct Listener {
             ListenerID id;
             EventCallback callback;
+            bool active = true;
         };
 
         ListenerID Subscribe(EventType type, EventCallback callback);
@@ -22,7 +25,7 @@ namespace Core
         void Dispatch(Event& event);
 
     private:
-        std::unordered_map<EventType, std::vector<Listener>> m_listeners;
+        std::unordered_map<EventType, std::vector<Shared<Listener>>> m_listeners;
         ListenerID m_nextID = 0;
     };
 }
