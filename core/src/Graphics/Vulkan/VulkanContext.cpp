@@ -41,7 +41,7 @@ namespace Core
         CreateFramebuffers();
 
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
-        m_FrameResource = CreateUnique<VulkanFrameResource>(m_VKDevice.GetLogicalDevice(), queueFamilies.graphicsFamily.value());
+        m_FrameResource = CreateUnique<VulkanFrameResource>(m_VKDevice.GetLogicalDevice(), m_VKDevice.GetPhysicalDevice(), queueFamilies.graphicsFamily.value());
     
         CreateVertexBuffer();
         CreateIndexBuffer();
@@ -96,12 +96,14 @@ namespace Core
 
         const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
 
+        UniformBufferObject uniforms{};
+        m_FrameResource->UpdateUniformBuffer(uniforms);
+        
         RecordCommandBuffer(imageIndex);
 
         const VkCommandBuffer commandbuffer = m_FrameResource->GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
         const VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-
 
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;

@@ -2,17 +2,26 @@
 
 namespace Core
 {
-    VulkanFrameResource::VulkanFrameResource(VkDevice device, uint32_t graphicsQueueFamily)
+    VulkanFrameResource::VulkanFrameResource(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicsQueueFamily)
     : m_Device(device)
     {
         m_CommandBuffer = CreateUnique<VulkanCommandBuffer>(device, graphicsQueueFamily);
         ENGINE_LOG_INFO("CommandPool and Buffer Created!");
         
         CreateSyncObjects();
+
+        m_UniformBuffer = CreateUnique<VulkanBuffer>(
+            device,
+            physicalDevice,
+            sizeof(UniformBufferObject),
+            VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+        );
     }
 
     VulkanFrameResource::~VulkanFrameResource()
     {
+        m_UniformBuffer.reset();
         DestroySyncObjects();
         m_CommandBuffer.reset();
     }
@@ -29,6 +38,11 @@ namespace Core
         VkResult res = vkResetFences(m_Device, 1, &m_FrameFence);
 
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset frame fence!");
+    }
+
+    void VulkanFrameResource::UpdateUniformBuffer(const UniformBufferObject& data)
+    {
+        m_UniformBuffer->Upload(&data, sizeof(data));
     }
 
     void VulkanFrameResource::CreateSyncObjects()
