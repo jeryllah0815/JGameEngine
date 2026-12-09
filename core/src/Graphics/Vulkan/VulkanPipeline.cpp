@@ -24,10 +24,25 @@ namespace Core
         ENGINE_CORE_ASSERT(
             m_Pipeline == VK_NULL_HANDLE &&
             m_PipelineLayout == VK_NULL_HANDLE &&
-            m_RenderPass == VK_NULL_HANDLE,
+            m_RenderPass == VK_NULL_HANDLE &&
+            m_DescriptorSetLayout == VK_NULL_HANDLE,
             "Shutdown the existing pipeline before initializing!");
         
         m_Device = device;
+
+        VkDescriptorSetLayoutBinding uniformBinding{};
+        uniformBinding.binding = 0;
+        uniformBinding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        uniformBinding.descriptorCount = 1;
+        uniformBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+
+        VkDescriptorSetLayoutCreateInfo descriptorLayoutInfo{};
+        descriptorLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+        descriptorLayoutInfo.bindingCount = 1;
+        descriptorLayoutInfo.pBindings = &uniformBinding;
+
+        VkResult result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_DescriptorSetLayout);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create descriptor set layout!");
 
         const auto& shaderStages = shaders.GetShaderStages();
 
@@ -63,8 +78,8 @@ namespace Core
         pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
         pipelineInfo.basePipelineIndex = -1; 
 
-        if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &m_Pipeline) != VK_SUCCESS)
-            ENGINE_CORE_ASSERT(false, "Failed to create graphics pipeline!");
+        result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &m_Pipeline);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create graphics pipeline!");
     }
 
     void VulkanPipeline::Shutdown()
@@ -74,10 +89,12 @@ namespace Core
         
         vkDestroyPipeline(m_Device, m_Pipeline, nullptr);
         vkDestroyPipelineLayout(m_Device, m_PipelineLayout, nullptr);
+        vkDestroyDescriptorSetLayout(m_Device, m_DescriptorSetLayout, nullptr);
         vkDestroyRenderPass(m_Device, m_RenderPass, nullptr);
 
         m_Pipeline = VK_NULL_HANDLE;
         m_PipelineLayout = VK_NULL_HANDLE;
+        m_DescriptorSetLayout = VK_NULL_HANDLE;
         m_RenderPass = VK_NULL_HANDLE;
         m_Device = VK_NULL_HANDLE;
     }
@@ -86,8 +103,8 @@ namespace Core
     {
         VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
         pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        pipelineLayoutInfo.setLayoutCount = 0; // Optional
-        pipelineLayoutInfo.pSetLayouts = nullptr; // Optional
+        pipelineLayoutInfo.setLayoutCount = 1; 
+        pipelineLayoutInfo.pSetLayouts = &m_DescriptorSetLayout;
         pipelineLayoutInfo.pushConstantRangeCount = 0; // Optional
         pipelineLayoutInfo.pPushConstantRanges = nullptr; // Optional
 

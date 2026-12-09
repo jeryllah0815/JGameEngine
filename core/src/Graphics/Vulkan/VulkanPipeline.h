@@ -17,6 +17,7 @@ namespace Core
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
         VkPipeline GetHandle() const { return m_Pipeline; }
+        VkDescriptorSetLayout GetDescriptorSetLayout() const { return m_DescriptorSetLayout; }
 
         VulkanPipeline(const VulkanPipeline&) = delete;
         VulkanPipeline& operator=(const VulkanPipeline&) = delete;
@@ -46,6 +47,7 @@ namespace Core
         bool m_blendEnabled = false;
         std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
         VkVertexInputBindingDescription m_VertexBindings{};
-        std::array<VkVertexInputAttributeDescription, 2> m_VertexAttributes;       
+        std::array<VkVertexInputAttributeDescription, 2> m_VertexAttributes;  
+        VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;     
     };
 }
