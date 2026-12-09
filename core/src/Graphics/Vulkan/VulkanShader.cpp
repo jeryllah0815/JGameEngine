@@ -4,7 +4,6 @@
 #include <iterator>
 #include <utility>
 #include "VulkanShader.h"
-#include "VulkanContext.h"
 namespace Core
 {
     static VkShaderStageFlagBits ShaderStageToVulkan(shaderc_shader_kind kind)
@@ -17,9 +16,12 @@ namespace Core
         }
     }
 
-    VulkanShader::VulkanShader(const std::string& filepath)
+    VulkanShader::VulkanShader(VkDevice device, const std::string& filepath)
     : m_FilePath(filepath)
+    , m_Device(device)
     {
+        ENGINE_CORE_ASSERT(m_Device != VK_NULL_HANDLE, "Cannot create a shader without a valid device!");
+        
         auto lastSlash = filepath.find_last_of("/\\");
         lastSlash = lastSlash == std::string::npos ? 0 : lastSlash + 1;
         auto lastDot = filepath.rfind('.');
@@ -33,10 +35,9 @@ namespace Core
 
     VulkanShader::~VulkanShader()
     {
-        VkDevice logicalDevice = VulkanContext::GetDevice()->GetLogicalDevice();
         for (auto&& [kind, module] : m_ShaderModules)
         {
-            vkDestroyShaderModule(logicalDevice, module, nullptr);
+            vkDestroyShaderModule(m_Device, module, nullptr);
         }
     }
     void VulkanShader::Bind() const
@@ -131,7 +132,6 @@ namespace Core
 
     void VulkanShader::CreateShaderModules(const std::unordered_map<shaderc_shader_kind, std::vector<uint32_t>>& spirvData)
     {
-        VkDevice logicalDevice = VulkanContext::GetDevice()->GetLogicalDevice();
         m_ShaderStages.clear();
         
         for (auto&& [kind, source] : spirvData)
@@ -142,7 +142,7 @@ namespace Core
             createInfo.pCode = source.data();
 
             VkShaderModule shaderModule;
-            if (vkCreateShaderModule(logicalDevice, &createInfo, nullptr, &shaderModule) != VK_SUCCESS) 
+            if (vkCreateShaderModule(m_Device, &createInfo, nullptr, &shaderModule) != VK_SUCCESS) 
             {
                 ENGINE_CORE_ASSERT(false, "Failed to create shader module!");
             }

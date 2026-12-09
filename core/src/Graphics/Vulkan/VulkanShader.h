@@ -12,7 +12,7 @@ namespace Core
     class VulkanShader : public Shader
     {   
     public:
-        VulkanShader(const std::string& filepath);
+        VulkanShader(VkDevice device, const std::string& filepath);
         virtual ~VulkanShader() override;
         virtual void Bind() const override;
         virtual void Unbind() const override;
@@ -30,6 +30,7 @@ namespace Core
         void CompileOrCacheSPIRV(const std::unordered_map<shaderc_shader_kind, std::string>& shaderSources);
         void CreateShaderModules(const std::unordered_map<shaderc_shader_kind, std::vector<uint32_t>>& spirvData);
     private:
+        VkDevice m_Device = VK_NULL_HANDLE;
         std::string m_Name;
         std::string m_FilePath;
 

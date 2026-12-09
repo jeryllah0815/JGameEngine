@@ -267,7 +267,7 @@ namespace Core
 
     void VulkanContext::CreatePipeline()
     {
-        Shared<VulkanShader> myShader = CreateShared<VulkanShader>("assets/shaders/Basic.glsl");
+        Shared<VulkanShader> myShader = CreateShared<VulkanShader>(m_VKDevice.GetLogicalDevice(), "assets/shaders/Basic.glsl");
         m_Pipeline.Init(myShader);
     }
 
