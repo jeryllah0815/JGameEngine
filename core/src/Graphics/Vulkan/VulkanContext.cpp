@@ -2,6 +2,7 @@
 #include "VulkanContext.h"
 #include <SDL3/SDL_vulkan.h>
 #include "Graphics/Vertex.h"
+#include "VulkanUtility.h"
 
 namespace Core
 {
@@ -346,13 +347,28 @@ namespace Core
     
         const VkDeviceSize bufSize = sizeof(Vertex) * vertices.size();
         
-        m_VertexBuffer = CreateUnique<VulkanBuffer>(
-            m_VKDevice.GetLogicalDevice(),
-            m_VKDevice.GetPhysicalDevice(),
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
+        
+        VulkanBuffer stagingBuffer(
+            device,
+            physicalDevice, 
             bufSize,
-            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        stagingBuffer.Upload(vertices.data(), bufSize);
 
-        m_VertexBuffer->Upload(vertices.data(), bufSize);
+        m_VertexBuffer = CreateUnique<VulkanBuffer>(
+            device,
+            physicalDevice,
+            bufSize,
+            VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+
+        Vulkan::Utility::CopyVertexBuffer(
+            m_VKDevice, 
+            stagingBuffer.GetHandle(),
+            m_VertexBuffer->GetHandle(),
+            bufSize);
     }
 }
