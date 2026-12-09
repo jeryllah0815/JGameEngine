@@ -2,7 +2,7 @@
 
 namespace Core
 {
-    VulkanFrameResource::VulkanFrameResource(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicsQueueFamily)
+    VulkanFrameResource::VulkanFrameResource(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicsQueueFamily, VkDescriptorSetLayout descriptorLayout)
     : m_Device(device)
     {
         m_CommandBuffer = CreateUnique<VulkanCommandBuffer>(device, graphicsQueueFamily);
@@ -17,10 +17,19 @@ namespace Core
             VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
         );
+
+        CreateDescriptor(descriptorLayout);
     }
 
     VulkanFrameResource::~VulkanFrameResource()
     {
+        if (m_DescriptorPool != VK_NULL_HANDLE)
+        {
+            vkDestroyDescriptorPool(m_Device, m_DescriptorPool, nullptr);
+            m_DescriptorPool = VK_NULL_HANDLE;
+            m_DescriptorSet = VK_NULL_HANDLE;
+        }
+
         m_UniformBuffer.reset();
         DestroySyncObjects();
         m_CommandBuffer.reset();
@@ -78,5 +87,48 @@ namespace Core
             vkDestroyFence(m_Device, m_FrameFence, nullptr);
             m_FrameFence = VK_NULL_HANDLE;
         }
+    }
+
+    void VulkanFrameResource::CreateDescriptor(VkDescriptorSetLayout layout)
+    {
+        ENGINE_CORE_ASSERT(layout != VK_NULL_HANDLE, "Frame descriptors require a valid layout");
+
+        VkDescriptorPoolSize poolSize{};
+        poolSize.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        poolSize.descriptorCount = 1;
+
+        VkDescriptorPoolCreateInfo poolInfo{};
+        poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        poolInfo.poolSizeCount = 1;
+        poolInfo.pPoolSizes = &poolSize;
+        poolInfo.maxSets = 1;
+
+        VkResult result = vkCreateDescriptorPool(m_Device, &poolInfo, nullptr, &m_DescriptorPool);  
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create frame descriptor pool!");
+
+        VkDescriptorSetAllocateInfo allocateInfo{};
+        allocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+        allocateInfo.descriptorPool = m_DescriptorPool;
+        allocateInfo.descriptorSetCount = 1;
+        allocateInfo.pSetLayouts = &layout;
+
+        result = vkAllocateDescriptorSets(m_Device, &allocateInfo, &m_DescriptorSet);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocte frame descriptor set!");
+
+        VkDescriptorBufferInfo bufferInfo{};
+        bufferInfo.buffer = m_UniformBuffer->GetHandle();
+        bufferInfo.offset = 0;
+        bufferInfo.range = sizeof(UniformBufferObject);
+
+        VkWriteDescriptorSet write{};
+        write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        write.dstSet = m_DescriptorSet;
+        write.dstBinding = 0;
+        write.dstArrayElement = 0;
+        write.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        write.descriptorCount = 1;
+        write.pBufferInfo = &bufferInfo;
+
+        vkUpdateDescriptorSets(m_Device, 1, &write, 0, nullptr);
     }
 }

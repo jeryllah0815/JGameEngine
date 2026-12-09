@@ -41,7 +41,11 @@ namespace Core
         CreateFramebuffers();
 
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
-        m_FrameResource = CreateUnique<VulkanFrameResource>(m_VKDevice.GetLogicalDevice(), m_VKDevice.GetPhysicalDevice(), queueFamilies.graphicsFamily.value());
+        m_FrameResource = CreateUnique<VulkanFrameResource>(
+            m_VKDevice.GetLogicalDevice(), 
+            m_VKDevice.GetPhysicalDevice(), 
+            queueFamilies.graphicsFamily.value(),
+            m_Pipeline.GetDescriptorSetLayout());
     
         CreateVertexBuffer();
         CreateIndexBuffer();
