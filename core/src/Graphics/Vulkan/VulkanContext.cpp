@@ -101,6 +101,8 @@ namespace Core
         const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
 
         UniformBufferObject uniforms{};
+        uniforms.Model[0][0] = 0.5f;
+        uniforms.Model[1][1] = 0.5f;
         m_FrameResource->UpdateUniformBuffer(uniforms);
         
         RecordCommandBuffer(imageIndex);
@@ -245,6 +247,17 @@ namespace Core
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline.GetHandle());
         
+        const VkDescriptorSet descriptorSet = m_FrameResource->GetDescriptorSet();
+        vkCmdBindDescriptorSets(
+            commandBuffer, 
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            m_Pipeline.GetPipelineLayout(),
+            0,
+            1, 
+            &descriptorSet,
+            0,
+            nullptr);
+
         const VkExtent2D extent = m_Swapchain.GetExtent();
         VkViewport viewport{};
         viewport.x = 0.0f;

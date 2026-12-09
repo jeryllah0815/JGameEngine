@@ -18,6 +18,7 @@ namespace Core
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
         VkPipeline GetHandle() const { return m_Pipeline; }
         VkDescriptorSetLayout GetDescriptorSetLayout() const { return m_DescriptorSetLayout; }
+        VkPipelineLayout GetPipelineLayout() const { return m_PipelineLayout; }
 
         VulkanPipeline(const VulkanPipeline&) = delete;
         VulkanPipeline& operator=(const VulkanPipeline&) = delete;
