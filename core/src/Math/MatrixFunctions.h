@@ -1,0 +1,18 @@
+#pragma once
+
+#include "Math.h"
+
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/trigonometric.hpp>
+
+namespace Core::Math
+{
+    inline float ToRadians(float degrees) { return glm::radians(degrees); }
+    inline Mat4 CreateRotationZ(float angleRadians) { return glm::rotate(Mat4{1.0f}, angleRadians, Vec3{0.0f, 0.0f, 1.0f}); }
+    inline Mat4 CreateLookAt(const Vec3& position, const Vec3& target, const Vec3& up) { return glm::lookAtRH(position, target, up); }
+    inline Mat4 CreatePerspectiveZeroToOne(float verticialFOVRadians, float aspectRatio, float nearPlane, float farPlane)
+    {
+        return glm::perspectiveRH_ZO(verticialFOVRadians, aspectRatio, nearPlane, farPlane);
+    }
+}

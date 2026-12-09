@@ -3,6 +3,7 @@
 #include <SDL3/SDL_vulkan.h>
 #include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
+#include "Math/MatrixFunctions.h"
 
 namespace Core
 {
@@ -100,9 +101,23 @@ namespace Core
 
         const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
 
+        const VkExtent2D extent = m_Swapchain.GetExtent();
+        const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);
+
         UniformBufferObject uniforms{};
-        uniforms.Model[0][0] = 0.5f;
-        uniforms.Model[1][1] = 0.5f;
+        uniforms.Model = Math::CreateRotationZ(Math::ToRadians(45.0f));
+        uniforms.View = Math::CreateLookAt(
+            Math::Vec3{0.0f, 0.0f, 2.0f},
+            Math::Vec3{0.0f, 0.0f, 0.0f},
+            Math::Vec3{0.0f, 1.0f, 0.0f}
+        );
+        uniforms.Projection = Math::CreatePerspectiveZeroToOne(
+            Math::ToRadians(45.0f),
+            aspectRatio,
+            0.1f,
+            10.f
+        );
+        uniforms.Projection[1][1] *= -1.0f;
         m_FrameResource->UpdateUniformBuffer(uniforms);
         
         RecordCommandBuffer(imageIndex);
