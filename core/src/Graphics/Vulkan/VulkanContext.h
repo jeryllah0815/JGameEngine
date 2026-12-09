@@ -35,17 +35,20 @@ namespace Core
         void CreateFramebuffers();
         bool RecreateSwapchain();
         void CreateVertexBuffer();
+        void CreateIndexBuffer();
     private:
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  
-        VulkanDevice m_VKDevice;  
+    VulkanDevice m_VKDevice;  
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
 
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         Unique<VulkanFrameResource> m_FrameResource;
         Unique<VulkanBuffer> m_VertexBuffer;
+        Unique<VulkanBuffer> m_IndexBuffer;
+        uint32_t m_IndexCount = 0;
 
         Window* m_Window = nullptr;
         bool m_SwapchainNeedsRebuild = false;

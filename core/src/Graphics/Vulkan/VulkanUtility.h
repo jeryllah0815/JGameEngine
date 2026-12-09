@@ -8,10 +8,12 @@ namespace Core
 
     namespace Vulkan::Utility
     {
-        void CopyVertexBuffer(
+        void CopyBuffer(
             VulkanDevice& device,
             VkBuffer source,
             VkBuffer destination,
-            VkDeviceSize size);
+            VkDeviceSize size,
+            VkPipelineStageFlags destinationStage,
+            VkAccessFlags destinationAccess);
     }
 }

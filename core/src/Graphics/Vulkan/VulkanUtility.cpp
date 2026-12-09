@@ -6,11 +6,13 @@
 
 namespace Core::Vulkan::Utility
 {
-    void CopyVertexBuffer(
+    void CopyBuffer(
         VulkanDevice& device,
         VkBuffer source,
         VkBuffer destination,
-        VkDeviceSize size)
+        VkDeviceSize size,
+        VkPipelineStageFlags destinationStage,
+        VkAccessFlags destinationAccess)
     {
         ENGINE_CORE_ASSERT(size > 0, "Copy size must be nonzero!");
         const auto families = device.FindQueueFamilies(device.GetPhysicalDevice());
@@ -35,7 +37,7 @@ namespace Core::Vulkan::Utility
         VkBufferMemoryBarrier barrier{};
         barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
         barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT;
+        barrier.dstAccessMask = destinationAccess;
         barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         barrier.buffer = destination;
@@ -45,7 +47,7 @@ namespace Core::Vulkan::Utility
         vkCmdPipelineBarrier(
             commandBuffer, 
             VK_PIPELINE_STAGE_TRANSFER_BIT,
-            VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+            destinationStage,
             0, 0, nullptr, 1, &barrier, 0, nullptr);
             
         result = vkEndCommandBuffer(commandBuffer);

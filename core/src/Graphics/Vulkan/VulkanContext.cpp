@@ -44,6 +44,7 @@ namespace Core
         m_FrameResource = CreateUnique<VulkanFrameResource>(m_VKDevice.GetLogicalDevice(), queueFamilies.graphicsFamily.value());
     
         CreateVertexBuffer();
+        CreateIndexBuffer();
     }
 
     void VulkanContext::SwapBuffers()
@@ -146,6 +147,8 @@ namespace Core
         }
 
         m_FrameResource.reset();
+        m_IndexBuffer.reset();
+        m_IndexCount = 0;
         m_VertexBuffer.reset();
         m_Framebuffers.clear();
         
@@ -258,7 +261,9 @@ namespace Core
         
         vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);
 
-        vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+        vkCmdBindIndexBuffer(commandBuffer, m_IndexBuffer->GetHandle(), 0, VK_INDEX_TYPE_UINT16);
+
+        vkCmdDrawIndexed(commandBuffer, m_IndexCount, 1, 0, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
         
@@ -339,13 +344,14 @@ namespace Core
 
     void VulkanContext::CreateVertexBuffer()
     {
-        const std::array<Vertex, 3> vertices = {{
-            {{ 0.0f, -0.5f}, {1.0f, 0.0f, 0.0f}},
-            {{ 0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}},
-            {{-0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}}
+        const std::array<Vertex, 4> vertices = {{
+            {{-0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}},
+            {{ 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}},
+            {{ 0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}},
+            {{-0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}}
         }};
     
-        const VkDeviceSize bufSize = sizeof(Vertex) * vertices.size();
+        const VkDeviceSize bufferSize = sizeof(Vertex) * vertices.size();
         
         const VkDevice device = m_VKDevice.GetLogicalDevice();
         const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
@@ -353,22 +359,63 @@ namespace Core
         VulkanBuffer stagingBuffer(
             device,
             physicalDevice, 
-            bufSize,
+            bufferSize,
             VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-        stagingBuffer.Upload(vertices.data(), bufSize);
+        stagingBuffer.Upload(vertices.data(), bufferSize);
 
         m_VertexBuffer = CreateUnique<VulkanBuffer>(
             device,
             physicalDevice,
-            bufSize,
+            bufferSize,
             VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
             VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
-        Vulkan::Utility::CopyVertexBuffer(
+        Vulkan::Utility::CopyBuffer(
             m_VKDevice, 
             stagingBuffer.GetHandle(),
             m_VertexBuffer->GetHandle(),
-            bufSize);
+            bufferSize,
+            VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+            VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT);
+    }
+
+    void VulkanContext::CreateIndexBuffer()
+    {
+        const std::array<uint16_t, 6> indices = {
+            0, 1, 2,
+            2, 3, 0
+        };
+
+        m_IndexCount = static_cast<uint32_t>(indices.size());
+
+        const VkDeviceSize bufferSize = sizeof(uint16_t) * indices.size();
+
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
+
+        VulkanBuffer stagingBuffer(
+            device,
+            physicalDevice, 
+            bufferSize,
+            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        stagingBuffer.Upload(indices.data(), bufferSize);
+        
+        m_IndexBuffer = CreateUnique<VulkanBuffer>(
+            device,
+            physicalDevice,
+            bufferSize,
+            VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
+        );
+
+         Vulkan::Utility::CopyBuffer(
+            m_VKDevice, 
+            stagingBuffer.GetHandle(),
+            m_IndexBuffer->GetHandle(),
+            bufferSize,
+            VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+            VK_ACCESS_INDEX_READ_BIT);
     }
 }
