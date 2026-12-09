@@ -34,13 +34,15 @@ find_library(SHADERC_LIB
     HINTS "$ENV{VULKAN_SDK}/lib"
 )
 
+add_subdirectory(external/SDL)
+add_subdirectory(external/glm)
+
 target_link_libraries(core_lib 
     PUBLIC 
         SDL3::SDL3
+        glm::glm
     PRIVATE
         Vulkan::Vulkan
         ${SHADERC_LIB}
 )
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
-
-add_subdirectory(external/SDL)
