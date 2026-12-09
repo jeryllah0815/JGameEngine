@@ -3,7 +3,7 @@
 #include <limits>
 #include <SDL3/SDL.h>
 #include <algorithm>
-#include "VulkanContext.h"
+
 namespace Core
 {
     VulkanSwapChain::~VulkanSwapChain()
@@ -34,11 +34,32 @@ namespace Core
         }
         
         m_SwapchainImages.clear();
+        m_SwapchainImageFormat = VK_FORMAT_UNDEFINED;
+        m_SwapchainExtent = {0, 0};
+
+        m_DeviceRef = nullptr;
+        m_Window = nullptr;
     }
     
-    void VulkanSwapChain::Init(Window* window, VkSurfaceKHR surface)
+    void VulkanSwapChain::Init(Window* window, VulkanDevice& device, VkSurfaceKHR surface)
     {
-        m_DeviceRef = VulkanContext::GetDevice();
+        ENGINE_CORE_ASSERT(
+            m_Swapchain == VK_NULL_HANDLE,
+            "Shutdown the existing swapchain before initializing!");
+
+        ENGINE_CORE_ASSERT(
+            device.GetLogicalDevice() != VK_NULL_HANDLE,
+            "Swapchain requires an initialized device!");
+
+        ENGINE_CORE_ASSERT(
+            window != nullptr,
+            "Swapchain requires a valid window!");
+
+        ENGINE_CORE_ASSERT(
+            surface != VK_NULL_HANDLE,
+            "Swapchain requires a valid surface!");
+
+        m_DeviceRef = &device;
         m_Window = window;
         
         VkPhysicalDevice physicalDevice = m_DeviceRef->GetPhysicalDevice();

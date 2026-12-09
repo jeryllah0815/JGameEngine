@@ -15,7 +15,7 @@ namespace Core
         VulkanSwapChain() = default;
         ~VulkanSwapChain();
 
-        void Init(Window* window, VkSurfaceKHR surface);
+        void Init(Window* window, VulkanDevice& device, VkSurfaceKHR surface);
         void Shutdown();
         
         static SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);

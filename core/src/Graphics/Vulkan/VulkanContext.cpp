@@ -34,7 +34,7 @@ namespace Core
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
         m_VKDevice.Init(m_Instance, m_Surface);
-        m_Swapchain.Init(window, m_Surface);
+        m_Swapchain.Init(window, m_VKDevice, m_Surface);
 
         CreatePipeline();
         CreateFramebuffers();
@@ -317,7 +317,7 @@ namespace Core
         m_Framebuffers.clear();
 
         m_Swapchain.Shutdown();
-        m_Swapchain.Init(m_Window, m_Surface);
+        m_Swapchain.Init(m_Window, m_VKDevice, m_Surface);
 
         const VkFormat newFormat = m_Swapchain.GetFormat();
 
