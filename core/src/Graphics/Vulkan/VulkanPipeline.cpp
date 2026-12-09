@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "VulkanPipeline.h"
-#include "VulkanContext.h"
 #include "Graphics/Vertex.h"
 #include <cstddef> 
 #include <fstream>
@@ -19,21 +18,27 @@ namespace Core
         VkPipelineDynamicStateCreateInfo dynamicState;
     };
     
-    void VulkanPipeline::Init(const std::shared_ptr<VulkanShader>& shaders)
+    void VulkanPipeline::Init(VkDevice device, VkFormat colorFormat, const VulkanShader& shaders)
     {
-        VkDevice device = VulkanContext::GetDevice()->GetLogicalDevice();
-        VulkanSwapChain* swapchain = VulkanContext::GetSwapchain();
-        VkExtent2D swapchainExtent = VulkanContext::GetSwapchain()->GetExtent();
-        const auto& shaderStages = shaders->GetShaderStages();
+        ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Pipeline requires a valid device!");
+        ENGINE_CORE_ASSERT(
+            m_Pipeline == VK_NULL_HANDLE &&
+            m_PipelineLayout == VK_NULL_HANDLE &&
+            m_RenderPass == VK_NULL_HANDLE,
+            "Shutdown the existing pipeline before initializing!");
+        
+        m_Device = device;
+
+        const auto& shaderStages = shaders.GetShaderStages();
 
         m_PipelineLayout = CreatePipelineLayout(device);
-        m_RenderPass = CreateRenderPass(device, swapchain->GetFormat());
+        m_RenderPass = CreateRenderPass(device, colorFormat);
         
         auto colorAttachment = ConfigureColorBlendAttachmentState();
         PipelineCreateConfig config{};
         config.vertexInput    = ConfigureVertexInputInfo();
         config.inputAssembly  = ConfigureInputAssemInfo();
-        config.viewport       = ConfigureViewportStateInfo(swapchainExtent);
+        config.viewport       = ConfigureViewportStateInfo();
         config.rasterizer     = ConfigureRasterizerInfo();
         config.multisampling  = ConfigureMultiSamplingInfo();
         config.depthStencil   = ConfigureDepthStencilInfo();
@@ -63,16 +68,18 @@ namespace Core
     }
 
     void VulkanPipeline::Shutdown()
-    {
-        VkDevice device = VulkanContext::GetDevice()->GetLogicalDevice();
+    {   
+        if (m_Device == VK_NULL_HANDLE)
+            return;
         
-        vkDestroyPipeline(device, m_Pipeline, nullptr);
-        vkDestroyPipelineLayout(device, m_PipelineLayout, nullptr);
-        vkDestroyRenderPass(device, m_RenderPass, nullptr);
+        vkDestroyPipeline(m_Device, m_Pipeline, nullptr);
+        vkDestroyPipelineLayout(m_Device, m_PipelineLayout, nullptr);
+        vkDestroyRenderPass(m_Device, m_RenderPass, nullptr);
 
         m_Pipeline = VK_NULL_HANDLE;
         m_PipelineLayout = VK_NULL_HANDLE;
         m_RenderPass = VK_NULL_HANDLE;
+        m_Device = VK_NULL_HANDLE;
     }
 
     VkPipelineLayout VulkanPipeline::CreatePipelineLayout(VkDevice device)
@@ -183,28 +190,12 @@ namespace Core
         return inputAssembly;
     }
 
-    VkPipelineViewportStateCreateInfo VulkanPipeline::ConfigureViewportStateInfo(const VkExtent2D& swapchainExtent)
+    VkPipelineViewportStateCreateInfo VulkanPipeline::ConfigureViewportStateInfo()
     {
-        // Define the viewport
-        static VkViewport viewport{};
-        viewport.x = 0.0f;
-        viewport.y = 0.0f;
-        viewport.width = (float)swapchainExtent.width;
-        viewport.height = (float)swapchainExtent.height;
-        viewport.minDepth = 0.0f;
-        viewport.maxDepth = 1.0f;
-
-        // Define the scissor
-        static VkRect2D scissor{};
-        scissor.offset = {0, 0};
-        scissor.extent = swapchainExtent;
-
         VkPipelineViewportStateCreateInfo viewportState{};
         viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
         viewportState.viewportCount = 1;
-        viewportState.pViewports = &viewport;
         viewportState.scissorCount = 1;
-        viewportState.pScissors = &scissor;
 
         return viewportState;
     }

@@ -2,7 +2,6 @@
 #include <volk.h>
 #include <array>
 #include "Core/base.h"
-#include "VulkanDevice.h"
 #include "VulkanShader.h"
 
 namespace Core
@@ -13,7 +12,7 @@ namespace Core
         VulkanPipeline() = default;
         ~VulkanPipeline() = default;
 
-        void Init(const std::shared_ptr<VulkanShader>& shaders);
+        void Init(VkDevice device, VkFormat colorFormat, const VulkanShader& shaders);
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
@@ -31,7 +30,7 @@ namespace Core
         VkPipelineDynamicStateCreateInfo ConfigureDynamicStateInfo();
         VkPipelineVertexInputStateCreateInfo ConfigureVertexInputInfo();
         VkPipelineInputAssemblyStateCreateInfo ConfigureInputAssemInfo();
-        VkPipelineViewportStateCreateInfo ConfigureViewportStateInfo(const VkExtent2D& swapchainExtent);
+        VkPipelineViewportStateCreateInfo ConfigureViewportStateInfo();
         VkPipelineRasterizationStateCreateInfo ConfigureRasterizerInfo();
         VkPipelineMultisampleStateCreateInfo ConfigureMultiSamplingInfo();
         VkPipelineDepthStencilStateCreateInfo ConfigureDepthStencilInfo();
@@ -39,6 +38,7 @@ namespace Core
         VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorblendAttachment);
         
     private:
+        VkDevice m_Device = VK_NULL_HANDLE;
         VkPipeline m_Pipeline = VK_NULL_HANDLE;
         VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
         VkRenderPass m_RenderPass = VK_NULL_HANDLE;
