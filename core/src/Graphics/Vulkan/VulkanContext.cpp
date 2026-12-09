@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "VulkanContext.h"
 #include <SDL3/SDL_vulkan.h>
+#include <cmath>
 #include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
 #include "Math/MatrixFunctions.h"
@@ -50,6 +51,8 @@ namespace Core
     
         CreateVertexBuffer();
         CreateIndexBuffer();
+
+        m_AnimationStartTime = std::chrono::steady_clock::now();
     }
 
     void VulkanContext::SwapBuffers()
@@ -103,9 +106,17 @@ namespace Core
 
         const VkExtent2D extent = m_Swapchain.GetExtent();
         const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);
+        
+        const auto now = std::chrono::steady_clock::now();
+        const double elapsedSeconds = std::chrono::duration<double>(now - m_AnimationStartTime).count();
+        constexpr double rotationDegreesPerSecond = 90.0;
+        const float angleDegrees = static_cast<float>(std::fmod(elapsedSeconds * rotationDegreesPerSecond, 360.0));
 
         UniformBufferObject uniforms{};
-        uniforms.Model = Math::CreateRotationZ(Math::ToRadians(45.0f));
+
+        uniforms.Model = Math::CreateRotationZ(
+        Math::ToRadians(angleDegrees));
+        
         uniforms.View = Math::CreateLookAt(
             Math::Vec3{0.0f, 0.0f, 2.0f},
             Math::Vec3{0.0f, 0.0f, 0.0f},

@@ -1,6 +1,7 @@
 #pragma once
 #include <volk.h>
 #include <vector>
+#include <chrono>
 #include "Core/base.h"
 #include "Graphics/GraphicsContext.h"
 #include "VulkanValidator.h"
@@ -40,7 +41,7 @@ namespace Core
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  
-    VulkanDevice m_VKDevice;  
+        VulkanDevice m_VKDevice;  
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
 
@@ -52,6 +53,8 @@ namespace Core
 
         Window* m_Window = nullptr;
         bool m_SwapchainNeedsRebuild = false;
+
+        std::chrono::steady_clock::time_point m_AnimationStartTime{};
 
         inline static VulkanContext* s_ActiveContext = nullptr;
     };
