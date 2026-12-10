@@ -116,7 +116,7 @@ namespace Core
 
         uniforms.Model = Math::CreateRotationZ(
         Math::ToRadians(angleDegrees));
-        
+
         uniforms.View = Math::CreateLookAt(
             Math::Vec3{0.0f, 0.0f, 2.0f},
             Math::Vec3{0.0f, 0.0f, 0.0f},
@@ -131,7 +131,7 @@ namespace Core
         uniforms.Projection[1][1] *= -1.0f;
         m_FrameResource->UpdateUniformBuffer(uniforms);
         
-        RecordCommandBuffer(imageIndex);
+        RecordCommandBuffer(imageIndex, *m_FrameResource);
 
         const VkCommandBuffer commandbuffer = m_FrameResource->GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
@@ -239,10 +239,10 @@ namespace Core
         }
     }
 
-    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex)
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
-        const VkCommandBuffer commandBuffer = m_FrameResource->GetCommandBuffer();
+        const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
 
         VkResult res = vkResetCommandBuffer(commandBuffer, 0);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset Command Buffer!");
@@ -273,7 +273,7 @@ namespace Core
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline.GetHandle());
         
-        const VkDescriptorSet descriptorSet = m_FrameResource->GetDescriptorSet();
+        const VkDescriptorSet descriptorSet = frame.GetDescriptorSet();
         vkCmdBindDescriptorSets(
             commandBuffer, 
             VK_PIPELINE_BIND_POINT_GRAPHICS,
