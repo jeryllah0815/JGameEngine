@@ -43,12 +43,16 @@ namespace Core
         CreateFramebuffers();
 
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
-        m_FrameResource = CreateUnique<VulkanFrameResource>(
-            m_VKDevice.GetLogicalDevice(), 
-            m_VKDevice.GetPhysicalDevice(), 
-            queueFamilies.graphicsFamily.value(),
-            m_Pipeline.GetDescriptorSetLayout());
-    
+        for (auto& frame : m_FrameResources)
+        {
+            frame = CreateUnique<VulkanFrameResource>(
+                m_VKDevice.GetLogicalDevice(), 
+                m_VKDevice.GetPhysicalDevice(), 
+                queueFamilies.graphicsFamily.value(),
+                m_Pipeline.GetDescriptorSetLayout());
+        }
+        m_CurrentFrame = 0;
+
         CreateVertexBuffer();
         CreateIndexBuffer();
 
@@ -86,9 +90,10 @@ namespace Core
         if (m_SwapchainNeedsRebuild && !RecreateSwapchain())
             return;
         
-        m_FrameResource->WaitUntilAvailable();
+        auto& frame = *m_FrameResources[m_CurrentFrame];
+        frame.WaitUntilAvailable();
 
-        const VkSemaphore imageAvailable = m_FrameResource->GetImageAvailableSemaphore();
+        const VkSemaphore imageAvailable = frame.GetImageAvailableSemaphore();
 
         uint32_t imageIndex = 0;
 
@@ -129,11 +134,11 @@ namespace Core
             10.f
         );
         uniforms.Projection[1][1] *= -1.0f;
-        m_FrameResource->UpdateUniformBuffer(uniforms);
+        frame.UpdateUniformBuffer(uniforms);
         
-        RecordCommandBuffer(imageIndex, *m_FrameResource);
+        RecordCommandBuffer(imageIndex, frame);
 
-        const VkCommandBuffer commandbuffer = m_FrameResource->GetCommandBuffer();
+        const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
         const VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
 
@@ -149,8 +154,8 @@ namespace Core
         submitInfo.signalSemaphoreCount =1;
         submitInfo.pSignalSemaphores = &renderFinished;
 
-        m_FrameResource->ResetFence();
-        res = vkQueueSubmit(m_VKDevice.GetGraphicsQueue(), 1, &submitInfo, m_FrameResource->GetFrameFence());
+        frame.ResetFence();
+        res = vkQueueSubmit(m_VKDevice.GetGraphicsQueue(), 1, &submitInfo, frame.GetFrameFence());
         
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to submit graphics commands!");
 
@@ -165,6 +170,8 @@ namespace Core
 
         if (m_SwapchainNeedsRebuild)
             ENGINE_LOG_WARN("Swapchain requires rebuild! Rendering paused.");
+    
+        m_CurrentFrame = (m_CurrentFrame + 1) % s_MaxFramesInFlight;
     }
     
     void VulkanContext::Shutdown()
@@ -180,7 +187,10 @@ namespace Core
             ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait for device shutdown!");
         }
 
-        m_FrameResource.reset();
+        for (auto& frame : m_FrameResources)
+            frame.reset();
+        m_CurrentFrame = 0;        
+        
         m_IndexBuffer.reset();
         m_IndexCount = 0;
         m_VertexBuffer.reset();
@@ -360,8 +370,11 @@ namespace Core
         VkResult res = vkDeviceWaitIdle(device);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait before swapchain recreation!");
 
-        res = vkResetCommandBuffer(m_FrameResource->GetCommandBuffer(), 0);
-        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
+        for (const auto& frame : m_FrameResources)
+        {
+            res = vkResetCommandBuffer(frame->GetCommandBuffer(), 0);
+            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
+        }
 
         const VkFormat oldFormat = m_Swapchain.GetFormat();
 

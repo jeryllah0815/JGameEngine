@@ -1,7 +1,10 @@
 #pragma once
-#include <volk.h>
 #include <vector>
 #include <chrono>
+#include <array>
+
+#include <volk.h>
+
 #include "Core/base.h"
 #include "Graphics/GraphicsContext.h"
 #include "VulkanValidator.h"
@@ -38,24 +41,30 @@ namespace Core
         void CreateVertexBuffer();
         void CreateIndexBuffer();
     private:
+        static constexpr uint32_t s_MaxFramesInFlight = 2;
+        inline static VulkanContext* s_ActiveContext = nullptr;
+
+        Window* m_Window = nullptr;
+
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
+
         VulkanValidator m_Validator;  
         VulkanDevice m_VKDevice;  
-        VulkanSwapChain m_Swapchain;
-        VulkanPipeline m_Pipeline;
-
-        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
-        Unique<VulkanFrameResource> m_FrameResource;
+        
         Unique<VulkanBuffer> m_VertexBuffer;
         Unique<VulkanBuffer> m_IndexBuffer;
         uint32_t m_IndexCount = 0;
-
-        Window* m_Window = nullptr;
+        
+        VulkanSwapChain m_Swapchain;
+        VulkanPipeline m_Pipeline;
+        
+        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         bool m_SwapchainNeedsRebuild = false;
 
-        std::chrono::steady_clock::time_point m_AnimationStartTime{};
+        std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
+        uint32_t m_CurrentFrame = 0;
 
-        inline static VulkanContext* s_ActiveContext = nullptr;
+        std::chrono::steady_clock::time_point m_AnimationStartTime{};
     };
 }
