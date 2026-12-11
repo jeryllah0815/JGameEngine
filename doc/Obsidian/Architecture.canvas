@@ -1,0 +1,258 @@
+{
+  "nodes": [
+    {
+      "id": "app",
+      "type": "file",
+      "file": "Classes/Application.md",
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "window",
+      "type": "file",
+      "file": "Classes/Window.md",
+      "x": -600,
+      "y": 250,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "input",
+      "type": "file",
+      "file": "Classes/Input.md",
+      "x": -600,
+      "y": 520,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "events",
+      "type": "file",
+      "file": "Classes/EventDispatcher.md",
+      "x": -600,
+      "y": 790,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "context",
+      "type": "file",
+      "file": "Classes/GraphicsContext.md",
+      "x": 0,
+      "y": 250,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "vulkan",
+      "type": "file",
+      "file": "Classes/VulkanContext.md",
+      "x": 0,
+      "y": 520,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "device",
+      "type": "file",
+      "file": "Classes/VulkanDevice.md",
+      "x": 600,
+      "y": 0,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "swapchain",
+      "type": "file",
+      "file": "Classes/VulkanSwapChain.md",
+      "x": 600,
+      "y": 270,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "framebuffer",
+      "type": "file",
+      "file": "Classes/VulkanFramebuffer.md",
+      "x": 1200,
+      "y": 270,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "pipeline",
+      "type": "file",
+      "file": "Classes/VulkanPipeline.md",
+      "x": 600,
+      "y": 540,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "shader",
+      "type": "file",
+      "file": "Classes/VulkanShader.md",
+      "x": 1200,
+      "y": 540,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "frame",
+      "type": "file",
+      "file": "Classes/VulkanFrameResource.md",
+      "x": 600,
+      "y": 810,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "commands",
+      "type": "file",
+      "file": "Classes/VulkanCommandBuffer.md",
+      "x": 1200,
+      "y": 810,
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "buffer",
+      "type": "file",
+      "file": "Classes/VulkanBuffer.md",
+      "x": 1200,
+      "y": 1080,
+      "width": 420,
+      "height": 200
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "fromNode": "app",
+      "fromSide": "right",
+      "toNode": "window",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns"
+    },
+    {
+      "id": "e1",
+      "fromNode": "app",
+      "fromSide": "right",
+      "toNode": "events",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns"
+    },
+    {
+      "id": "e2",
+      "fromNode": "app",
+      "fromSide": "right",
+      "toNode": "input",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "updates"
+    },
+    {
+      "id": "e3",
+      "fromNode": "app",
+      "fromSide": "right",
+      "toNode": "context",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns through interface"
+    },
+    {
+      "id": "e4",
+      "fromNode": "context",
+      "fromSide": "right",
+      "toNode": "vulkan",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "implemented by"
+    },
+    {
+      "id": "e5",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "device",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns wrapper"
+    },
+    {
+      "id": "e6",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "swapchain",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns wrapper"
+    },
+    {
+      "id": "e7",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "pipeline",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns wrapper"
+    },
+    {
+      "id": "e8",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "frame",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns two"
+    },
+    {
+      "id": "e9",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "framebuffer",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns per image"
+    },
+    {
+      "id": "e10",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "shader",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "creates temporarily"
+    },
+    {
+      "id": "e11",
+      "fromNode": "frame",
+      "fromSide": "right",
+      "toNode": "commands",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns"
+    },
+    {
+      "id": "e12",
+      "fromNode": "frame",
+      "fromSide": "right",
+      "toNode": "buffer",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns uniform buffer"
+    },
+    {
+      "id": "e13",
+      "fromNode": "vulkan",
+      "fromSide": "right",
+      "toNode": "buffer",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "owns vertex/index buffers"
+    }
+  ]
+}
