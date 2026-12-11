@@ -48,7 +48,7 @@ namespace Core
         bool m_blendEnabled = false;
         std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
         VkVertexInputBindingDescription m_VertexBindings{};
-        std::array<VkVertexInputAttributeDescription, 2> m_VertexAttributes;  
+        std::array<VkVertexInputAttributeDescription, 3> m_VertexAttributes;  
         VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;     
     };
 }

@@ -196,6 +196,11 @@ namespace Core
         m_VertexAttributes[1].format = VK_FORMAT_R32G32B32_SFLOAT;
         m_VertexAttributes[1].offset = offsetof(Vertex, Color);
 
+        m_VertexAttributes[2].binding = 0;
+        m_VertexAttributes[2].location = 2;
+        m_VertexAttributes[2].format = VK_FORMAT_R32G32_SFLOAT;
+        m_VertexAttributes[2].offset = offsetof(Vertex, TexCoord);
+
         VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
         vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
         vertexInputInfo.vertexBindingDescriptionCount = 1;
