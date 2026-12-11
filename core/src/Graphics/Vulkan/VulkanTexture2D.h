@@ -5,8 +5,14 @@
 
 namespace Core
 {
+    // Forward Declaration
+    class VulkanDevice;
+    struct ImageData;
+
     class VulkanTexture2D
     {
+    public:
+        static Unique<VulkanTexture2D> Create(VulkanDevice& device, const ImageData& imageData);
     public:
         VulkanTexture2D(VkDevice device, Unique<VulkanImage> image);
         ~VulkanTexture2D();

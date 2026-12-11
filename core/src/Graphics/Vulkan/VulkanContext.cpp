@@ -8,107 +8,11 @@
 #include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
 #include "Math/MatrixFunctions.h"
-#include "VulkanCommandBuffer.h"
 #include "VulkanImage.h"
 #include "Graphics/ImageLoader.h"
 
 namespace Core
-{
-    
-    Unique<VulkanImage> UploadImageRGBA8(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicFamily, VkQueue graphicQueue, const ImageData& imageData)
-    {
-        ENGINE_CORE_ASSERT(imageData.Width > 0 && imageData.Height > 0, "Image upload requires positive dimensions!");
-
-        const uint32_t width = imageData.Width, height = imageData.Height;
-        const VkDeviceSize imageSize = static_cast<uint32_t>(width) * height * 4;
-
-        ENGINE_CORE_ASSERT(!imageData.Pixels.empty() && imageData.Pixels.size() == imageSize, "RGBA8 pixel data does not match image dimensions!");
-
-        VulkanBuffer stagingBuffer(
-            device,
-            physicalDevice,
-            imageSize,
-            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-                VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-
-        stagingBuffer.Upload(imageData.Pixels.data(), imageSize);
-
-        auto testImage = CreateUnique<VulkanImage>(
-            device,
-            physicalDevice,
-            width,
-            height,
-            VK_FORMAT_R8G8B8A8_SRGB,
-            VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-            VK_IMAGE_ASPECT_COLOR_BIT);
-
-        VulkanCommandBuffer commands(
-            device,
-            graphicFamily);
-
-        const VkCommandBuffer commandBuffer = commands.GetHandle();
-
-        VkCommandBufferBeginInfo beginInfo{};
-        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-
-        VkResult result = vkBeginCommandBuffer(
-            commandBuffer,
-            &beginInfo);
-
-        ENGINE_CORE_ASSERT(
-            result == VK_SUCCESS,
-            "Failed to begin image-upload commands!");
-
-        testImage->TransitionLayout(
-            commandBuffer,
-            VK_IMAGE_LAYOUT_UNDEFINED,
-            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-
-        Vulkan::Utility::CopyBufferToImage(
-            commandBuffer,
-            stagingBuffer.GetHandle(),
-            testImage->GetHandle(),
-            width,
-            height);
-
-        testImage->TransitionLayout(
-            commandBuffer,
-            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-
-        result = vkEndCommandBuffer(commandBuffer);
-
-        ENGINE_CORE_ASSERT(
-            result == VK_SUCCESS,
-            "Failed to end image-upload commands!");
-
-        VkSubmitInfo submitInfo{};
-        submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-        submitInfo.commandBufferCount = 1;
-        submitInfo.pCommandBuffers = &commandBuffer;
-
-        result = vkQueueSubmit(
-            graphicQueue,
-            1,
-            &submitInfo,
-            VK_NULL_HANDLE);
-
-        ENGINE_CORE_ASSERT(
-            result == VK_SUCCESS,
-            "Failed to submit image-upload commands!");
-
-        result = vkQueueWaitIdle(graphicQueue);
-
-        ENGINE_CORE_ASSERT(
-            result == VK_SUCCESS,
-            "Failed to wait for image upload!");
-
-        return testImage;
-    }
-
-
+{   
     VulkanContext::VulkanContext() 
     {
         ENGINE_CORE_ASSERT(s_ActiveContext == nullptr, "VulkanContext already exists!");
@@ -161,15 +65,7 @@ namespace Core
 
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/conor.png");
 
-        auto image = UploadImageRGBA8(
-            m_VKDevice.GetLogicalDevice(),
-            m_VKDevice.GetPhysicalDevice(),
-            queueFamilies.graphicsFamily.value(),
-            m_VKDevice.GetGraphicsQueue(),
-            imageData
-        );
-
-        m_TestTexture = CreateUnique<VulkanTexture2D>(m_VKDevice.GetLogicalDevice(), std::move(image));
+        m_TestTexture = VulkanTexture2D::Create(m_VKDevice, imageData);
     
         for (auto& frame : m_FrameResources)
             frame->UpdateTextureDescriptor(m_TestTexture->GetImageView(), m_TestTexture->GetSampler());

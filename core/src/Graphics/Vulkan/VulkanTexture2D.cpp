@@ -3,8 +3,130 @@
 
 #include <utility>
 
+#include "VulkanDevice.h"
+#include "VulkanBuffer.h"
+#include "VulkanCommandBuffer.h"
+#include "VulkanUtility.h"
+#include "Graphics/ImageLoader.h"
+
 namespace Core
 {
+    namespace
+    {
+        Unique<VulkanImage> UploadImageRGBA8(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicFamily, VkQueue graphicQueue, const ImageData& imageData)
+        {
+            ENGINE_CORE_ASSERT(imageData.Width > 0 && imageData.Height > 0, "Image upload requires positive dimensions!");
+
+            const uint32_t width = imageData.Width, height = imageData.Height;
+            const VkDeviceSize imageSize = static_cast<VkDeviceSize>(width) * height * 4;
+
+            ENGINE_CORE_ASSERT(!imageData.Pixels.empty() && imageData.Pixels.size() == imageSize, "RGBA8 pixel data does not match image dimensions!");
+
+            VulkanBuffer stagingBuffer(
+                device,
+                physicalDevice,
+                imageSize,
+                VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                    VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+            stagingBuffer.Upload(imageData.Pixels.data(), imageSize);
+
+            auto image = CreateUnique<VulkanImage>(
+                device,
+                physicalDevice,
+                width,
+                height,
+                VK_FORMAT_R8G8B8A8_SRGB,
+                VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                VK_IMAGE_ASPECT_COLOR_BIT);
+
+            VulkanCommandBuffer commands(
+                device,
+                graphicFamily);
+
+            const VkCommandBuffer commandBuffer = commands.GetHandle();
+
+            VkCommandBufferBeginInfo beginInfo{};
+            beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+            beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+
+            VkResult result = vkBeginCommandBuffer(
+                commandBuffer,
+                &beginInfo);
+
+            ENGINE_CORE_ASSERT(
+                result == VK_SUCCESS,
+                "Failed to begin image-upload commands!");
+
+            image->TransitionLayout(
+                commandBuffer,
+                VK_IMAGE_LAYOUT_UNDEFINED,
+                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+
+            Vulkan::Utility::CopyBufferToImage(
+                commandBuffer,
+                stagingBuffer.GetHandle(),
+                image->GetHandle(),
+                width,
+                height);
+
+            image->TransitionLayout(
+                commandBuffer,
+                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+            result = vkEndCommandBuffer(commandBuffer);
+
+            ENGINE_CORE_ASSERT(
+                result == VK_SUCCESS,
+                "Failed to end image-upload commands!");
+
+            VkSubmitInfo submitInfo{};
+            submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+            submitInfo.commandBufferCount = 1;
+            submitInfo.pCommandBuffers = &commandBuffer;
+
+            result = vkQueueSubmit(
+                graphicQueue,
+                1,
+                &submitInfo,
+                VK_NULL_HANDLE);
+
+            ENGINE_CORE_ASSERT(
+                result == VK_SUCCESS,
+                "Failed to submit image-upload commands!");
+
+            result = vkQueueWaitIdle(graphicQueue);
+
+            ENGINE_CORE_ASSERT(
+                result == VK_SUCCESS,
+                "Failed to wait for image upload!");
+
+            return image;
+        }
+    }
+    
+    Unique<VulkanTexture2D> VulkanTexture2D::Create(VulkanDevice& device, const ImageData& imageData)
+    {
+        ENGINE_CORE_ASSERT(device.GetLogicalDevice() != VK_NULL_HANDLE && device.GetPhysicalDevice() != VK_NULL_HANDLE, "Texture Creation requires an initialized device!");
+
+        const VkPhysicalDevice physicalDevice = device.GetPhysicalDevice();
+
+        const auto queueFamilies = device.FindQueueFamilies(physicalDevice);
+
+        ENGINE_CORE_ASSERT(queueFamilies.graphicsFamily.has_value(), "Texture upload requires a graphics queue!");
+
+        auto image = UploadImageRGBA8(
+            device.GetLogicalDevice(),
+            physicalDevice,
+            queueFamilies.graphicsFamily.value(),
+            device.GetGraphicsQueue(),
+            imageData);
+
+        return CreateUnique<VulkanTexture2D>(device.GetLogicalDevice(), std::move(image));
+    }
+
     VulkanTexture2D::VulkanTexture2D(
         VkDevice device,
         Unique<VulkanImage> image)
@@ -55,6 +177,5 @@ namespace Core
 
         const VkResult result = vkCreateSampler(m_Device, &samplerInfo, nullptr, &m_Sampler);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create texture sampler!");
-
     }
 }
