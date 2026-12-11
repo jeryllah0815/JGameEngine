@@ -10,3 +10,6 @@
 [submodule "core/external/glm"]
 	path = core/external/glm
 	url = https://github.com/g-truc/glm.git
+[submodule "core/external/stb"]
+	path = core/external/stb
+	url = https://github.com/nothings/stb.git
