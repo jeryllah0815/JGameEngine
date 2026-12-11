@@ -1,14 +1,116 @@
 #include "pch.h"
 #include "VulkanContext.h"
-#include <SDL3/SDL_vulkan.h>
+
 #include <cmath>
+#include <array>
+#include <SDL3/SDL_vulkan.h>
+
 #include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
 #include "Math/MatrixFunctions.h"
 #include "VulkanImage.h"
+#include "VulkanCommandBuffer.h"
 
 namespace Core
 {
+    
+    void testImage(const VkDevice device, const VkPhysicalDevice physicalDevice, uint32_t graphicFamily, VkQueue graphicQueue)
+    {
+        constexpr uint32_t width = 2, height = 2;
+        constexpr std::array<uint8_t, 16> pixels = {
+            255,   0,   0, 255, // Red
+            0, 255,   0, 255, // Green
+            0,   0, 255, 255, // Blue
+            255, 255, 255, 255  // White
+        };
+
+        constexpr VkDeviceSize imageSize =
+            pixels.size() * sizeof(std::uint8_t);
+
+        VulkanBuffer stagingBuffer(
+            device,
+            physicalDevice,
+            imageSize,
+            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+        stagingBuffer.Upload(pixels.data(), imageSize);
+
+        VulkanImage testImage(
+            device,
+            physicalDevice,
+            width,
+            height,
+            VK_FORMAT_R8G8B8A8_SRGB,
+            VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                VK_IMAGE_USAGE_SAMPLED_BIT,
+            VK_IMAGE_ASPECT_COLOR_BIT);
+
+        VulkanCommandBuffer commands(
+            device,
+            graphicFamily);
+
+        const VkCommandBuffer commandBuffer = commands.GetHandle();
+
+        VkCommandBufferBeginInfo beginInfo{};
+        beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+
+        VkResult result = vkBeginCommandBuffer(
+            commandBuffer,
+            &beginInfo);
+
+        ENGINE_CORE_ASSERT(
+            result == VK_SUCCESS,
+            "Failed to begin image-upload commands!");
+
+        testImage.TransitionLayout(
+            commandBuffer,
+            VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+
+        Vulkan::Utility::CopyBufferToImage(
+            commandBuffer,
+            stagingBuffer.GetHandle(),
+            testImage.GetHandle(),
+            width,
+            height);
+
+        testImage.TransitionLayout(
+            commandBuffer,
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+        result = vkEndCommandBuffer(commandBuffer);
+
+        ENGINE_CORE_ASSERT(
+            result == VK_SUCCESS,
+            "Failed to end image-upload commands!");
+
+        VkSubmitInfo submitInfo{};
+        submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+        submitInfo.commandBufferCount = 1;
+        submitInfo.pCommandBuffers = &commandBuffer;
+
+        result = vkQueueSubmit(
+            graphicQueue,
+            1,
+            &submitInfo,
+            VK_NULL_HANDLE);
+
+        ENGINE_CORE_ASSERT(
+            result == VK_SUCCESS,
+            "Failed to submit image-upload commands!");
+
+        result = vkQueueWaitIdle(graphicQueue);
+
+        ENGINE_CORE_ASSERT(
+            result == VK_SUCCESS,
+            "Failed to wait for image upload!");
+    }
+
+    
     VulkanContext::VulkanContext() 
     {
         ENGINE_CORE_ASSERT(s_ActiveContext == nullptr, "VulkanContext already exists!");
@@ -59,17 +161,12 @@ namespace Core
 
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
-        {
-            VulkanImage testImage(
-                m_VKDevice.GetLogicalDevice(),
-                m_VKDevice.GetPhysicalDevice(),
-                2,
-                2,
-                VK_FORMAT_R8G8B8A8_SRGB,
-                VK_IMAGE_USAGE_TRANSFER_DST_BIT |
-                    VK_IMAGE_USAGE_SAMPLED_BIT,
-                VK_IMAGE_ASPECT_COLOR_BIT);
-        }
+        testImage(
+            m_VKDevice.GetLogicalDevice(),
+            m_VKDevice.GetPhysicalDevice(),
+            queueFamilies.graphicsFamily.value(),
+            m_VKDevice.GetGraphicsQueue()
+        );
     }
 
     void VulkanContext::SwapBuffers()

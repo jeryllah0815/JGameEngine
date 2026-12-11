@@ -67,7 +67,50 @@ namespace Core::Vulkan::Utility
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to wait for buffer copy!");
     }
 
-    uint32_t FindMemoryType(VkPhysicalDevice physicalDevice, uint32_t typeFilter, VkMemoryPropertyFlags properties)
+    
+        void CopyBufferToImage(
+            VkCommandBuffer commandBuffer,
+            VkBuffer source, 
+            VkImage destination, 
+            uint32_t width, 
+            uint32_t height)
+        {
+            ENGINE_CORE_ASSERT(
+                commandBuffer != VK_NULL_HANDLE &&
+                source != VK_NULL_HANDLE &&
+                destination != VK_NULL_HANDLE,
+                "Buffer-to-image copy requires valid handles!");
+
+            ENGINE_CORE_ASSERT(width > 0 && height > 0, "Image copy dimensions must be greater than zero!");
+
+            VkBufferImageCopy region{};
+            region.bufferOffset = 0;
+            region.bufferRowLength = 0;
+            region.bufferImageHeight = 0;
+
+            region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            region.imageSubresource.mipLevel = 0;
+            region.imageSubresource.baseArrayLayer = 0;
+            region.imageSubresource.layerCount = 1;
+
+            region.imageOffset = {0, 0 ,0};
+            region.imageExtent = {width, height, 1};
+
+            vkCmdCopyBufferToImage(
+                commandBuffer,
+                source,
+                destination,
+                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                1,
+                &region
+            );
+        }
+
+
+    uint32_t FindMemoryType(
+        VkPhysicalDevice physicalDevice, 
+        uint32_t typeFilter, 
+        VkMemoryPropertyFlags properties)
     {
         VkPhysicalDeviceMemoryProperties memProperties{};
         vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
