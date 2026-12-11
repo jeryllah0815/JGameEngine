@@ -1,0 +1,46 @@
+#pragma once
+
+#include <cstdint>
+#include <volk.h>
+
+namespace core
+{
+    class VulkanImage
+    {
+    public:
+        VulkanImage(
+            VkDevice device,
+            VkPhysicalDevice physicalDevice,
+            uint32_t width, 
+            uint32_t height,
+            VkFormat format,
+            VkImageUsageFlags usage,
+            VkImageAspectFlags aspect);
+
+        ~VulkanImage();
+
+        VulkanImage(const VulkanImage&) = delete;
+        VulkanImage& operator=(const VulkanImage&) = delete;
+        VulkanImage(const VulkanImage&&) = delete;
+        VulkanImage& operator=(const VulkanImage&&) = delete;
+
+        VkImage GetHandle() const { return m_Image; }
+        VkImageView GetView() const { return m_ImageView; }
+        uint32_t GetWidth() const { return m_Width; }
+        uint32_t GetHeight() const { return m_Height; }
+        VkFormat GetFormat() const { return m_Format; }
+
+    private:
+        uint32_t FindMemoryType(VkPhysicalde)
+    private:
+        VkDevice m_Device;
+
+        VkImage m_Image = VK_NULL_HANDLE;
+        VkDeviceMemory m_Memory = VK_NULL_HANDLE;
+        VkImageView m_ImageView = VK_NULL_HANDLE;
+
+        uint32_t m_Width = 0;
+        uint32_t m_Height = 0;
+        VkFormat m_Format = VK_FORMAT_UNDEFINED;
+    };
+}
