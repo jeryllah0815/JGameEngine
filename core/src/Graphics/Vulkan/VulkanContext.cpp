@@ -15,18 +15,14 @@
 namespace Core
 {
     
-    Unique<VulkanImage> CreateTestImage(const VkDevice device, const VkPhysicalDevice physicalDevice, uint32_t graphicFamily, VkQueue graphicQueue)
+    Unique<VulkanImage> UploadImageRGBA8(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicFamily, VkQueue graphicQueue, const ImageData& imageData)
     {
-        constexpr uint32_t width = 2, height = 2;
-        constexpr std::array<uint8_t, 16> pixels = {
-            255,   0,   0, 255, // Red
-            0, 255,   0, 255, // Green
-            0,   0, 255, 255, // Blue
-            255, 255, 255, 255  // White
-        };
+        ENGINE_CORE_ASSERT(imageData.Width > 0 && imageData.Height > 0, "Image upload requires positive dimensions!");
 
-        constexpr VkDeviceSize imageSize =
-            pixels.size() * sizeof(std::uint8_t);
+        const uint32_t width = imageData.Width, height = imageData.Height;
+        const VkDeviceSize imageSize = static_cast<uint32_t>(width) * height * 4;
+
+        ENGINE_CORE_ASSERT(!imageData.Pixels.empty() && imageData.Pixels.size() == imageSize, "RGBA8 pixel data does not match image dimensions!");
 
         VulkanBuffer stagingBuffer(
             device,
@@ -36,7 +32,7 @@ namespace Core
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
                 VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-        stagingBuffer.Upload(pixels.data(), imageSize);
+        stagingBuffer.Upload(imageData.Pixels.data(), imageSize);
 
         auto testImage = CreateUnique<VulkanImage>(
             device,
@@ -163,11 +159,14 @@ namespace Core
 
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
-        auto image = CreateTestImage(
+        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/conor.png");
+
+        auto image = UploadImageRGBA8(
             m_VKDevice.GetLogicalDevice(),
             m_VKDevice.GetPhysicalDevice(),
             queueFamilies.graphicsFamily.value(),
-            m_VKDevice.GetGraphicsQueue()
+            m_VKDevice.GetGraphicsQueue(),
+            imageData
         );
 
         m_TestTexture = CreateUnique<VulkanTexture2D>(m_VKDevice.GetLogicalDevice(), std::move(image));
@@ -175,11 +174,6 @@ namespace Core
         for (auto& frame : m_FrameResources)
             frame->UpdateTextureDescriptor(m_TestTexture->GetImageView(), m_TestTexture->GetSampler());
     
-        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/conor.png");
-        ENGINE_LOG_INFO(
-            "Decoded texture: {} x {}",
-            imageData.Width,
-            imageData.Height);
     }
 
     void VulkanContext::SwapBuffers()
@@ -528,9 +522,9 @@ namespace Core
     void VulkanContext::CreateVertexBuffer()
     {
         const std::array<Vertex, 4> vertices = {{
-            {{-0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-            {{ 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f}},
-            {{ 0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f}},
+            {{-0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
+            {{ 0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}},
+            {{ 0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f}},
             {{-0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}}
         }};
     

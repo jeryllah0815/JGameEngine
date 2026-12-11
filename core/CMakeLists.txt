@@ -47,3 +47,8 @@ target_link_libraries(core_lib
         ${SHADERC_LIB}
 )
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Graphics/ImageLoader.cpp"
+    PROPERTIES SKIP_PRECOMPILE_HEADERS ON
+)
