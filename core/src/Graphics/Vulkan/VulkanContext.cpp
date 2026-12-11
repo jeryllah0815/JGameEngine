@@ -10,6 +10,7 @@
 #include "Math/MatrixFunctions.h"
 #include "VulkanCommandBuffer.h"
 #include "VulkanImage.h"
+#include "Graphics/ImageLoader.h"
 
 namespace Core
 {
@@ -173,6 +174,12 @@ namespace Core
     
         for (auto& frame : m_FrameResources)
             frame->UpdateTextureDescriptor(m_TestTexture->GetImageView(), m_TestTexture->GetSampler());
+    
+        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/conor.png");
+        ENGINE_LOG_INFO(
+            "Decoded texture: {} x {}",
+            imageData.Width,
+            imageData.Height);
     }
 
     void VulkanContext::SwapBuffers()

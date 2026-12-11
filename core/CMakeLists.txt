@@ -26,6 +26,7 @@ target_include_directories(core_lib
         
     PRIVATE 
         external/volk
+        external/stb
         ${Vulkan_INCLUDE_DIRS}
 )
 
