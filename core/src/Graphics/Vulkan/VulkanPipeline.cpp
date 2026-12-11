@@ -35,11 +35,19 @@ namespace Core
         uniformBinding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
         uniformBinding.descriptorCount = 1;
         uniformBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+        
+        VkDescriptorSetLayoutBinding textureBinding{};
+        textureBinding.binding = 1;
+        textureBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        textureBinding.descriptorCount = 1;
+        textureBinding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+        const std::array<VkDescriptorSetLayoutBinding, 2> bindings = {uniformBinding, textureBinding};
 
         VkDescriptorSetLayoutCreateInfo descriptorLayoutInfo{};
         descriptorLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-        descriptorLayoutInfo.bindingCount = 1;
-        descriptorLayoutInfo.pBindings = &uniformBinding;
+        descriptorLayoutInfo.bindingCount = static_cast<uint32_t>(bindings.size());
+        descriptorLayoutInfo.pBindings = bindings.data();
 
         VkResult result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_DescriptorSetLayout);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create descriptor set layout!");

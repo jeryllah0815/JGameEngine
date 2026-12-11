@@ -17,6 +17,7 @@ namespace Core
         void WaitUntilAvailable() const;
         void ResetFence();
         void UpdateUniformBuffer(const UniformBufferObject& data);
+        void UpdateTextureDescriptor(VkImageView imageView, VkSampler sampler);
 
         VulkanFrameResource(const VulkanFrameResource&) = delete;
         VulkanFrameResource& operator=(const VulkanFrameResource&) = delete;

@@ -170,6 +170,9 @@ namespace Core
         );
 
         m_TestTexture = CreateUnique<VulkanTexture2D>(m_VKDevice.GetLogicalDevice(), std::move(image));
+    
+        for (auto& frame : m_FrameResources)
+            frame->UpdateTextureDescriptor(m_TestTexture->GetImageView(), m_TestTexture->GetSampler());
     }
 
     void VulkanContext::SwapBuffers()
@@ -305,7 +308,7 @@ namespace Core
         m_CurrentFrame = 0;        
         
         m_TestTexture.reset(); 
-        
+
         m_IndexBuffer.reset();
         m_IndexCount = 0;
         m_VertexBuffer.reset();
