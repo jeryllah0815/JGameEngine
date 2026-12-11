@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "VulkanBuffer.h"
 #include "Core/base.h"
+#include "VulkanUtility.h"
 
 namespace Core
 {
@@ -24,7 +25,7 @@ namespace Core
         VkMemoryAllocateInfo allocInfo{};
         allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
         allocInfo.allocationSize = requirements.size;
-        allocInfo.memoryTypeIndex = FindMemoryType(physicalDevice, requirements.memoryTypeBits, memoryProperties);
+        allocInfo.memoryTypeIndex = Vulkan::Utility::FindMemoryType(physicalDevice, requirements.memoryTypeBits, memoryProperties);
 
         result = vkAllocateMemory(m_Device, &allocInfo, nullptr, &m_Memory);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocate buffer memory!");
@@ -61,25 +62,5 @@ namespace Core
 
         std::memcpy(destination + static_cast<std::size_t>(offset), data, static_cast<std::size_t>(size));
         vkUnmapMemory(m_Device, m_Memory);
-    }
-
-    uint32_t VulkanBuffer::FindMemoryType(VkPhysicalDevice physicalDevice, uint32_t typeFilter, VkMemoryPropertyFlags properties)
-    {
-        VkPhysicalDeviceMemoryProperties memProperties{};
-        vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
-
-        for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++)
-        {
-            const bool compatibleType = (typeFilter & (1 << i)) != 0;
-
-            const bool hasRequiredProperties = (memProperties.memoryTypes[i].propertyFlags & properties) == properties;
-
-            if (compatibleType && hasRequiredProperties)
-                return i;
-
-        }
-
-        ENGINE_CORE_ASSERT(false, "failed to find suitable memory type");
-        std::abort();
     }
 }

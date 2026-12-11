@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <volk.h>
 
-namespace core
+namespace Core
 {
     class VulkanImage
     {
@@ -21,17 +21,14 @@ namespace core
 
         VulkanImage(const VulkanImage&) = delete;
         VulkanImage& operator=(const VulkanImage&) = delete;
-        VulkanImage(const VulkanImage&&) = delete;
-        VulkanImage& operator=(const VulkanImage&&) = delete;
+        VulkanImage(VulkanImage&&) = delete;
+        VulkanImage& operator=(VulkanImage&&) = delete;
 
         VkImage GetHandle() const { return m_Image; }
         VkImageView GetView() const { return m_ImageView; }
         uint32_t GetWidth() const { return m_Width; }
         uint32_t GetHeight() const { return m_Height; }
         VkFormat GetFormat() const { return m_Format; }
-
-    private:
-        uint32_t FindMemoryType(VkPhysicalde)
     private:
         VkDevice m_Device;
 

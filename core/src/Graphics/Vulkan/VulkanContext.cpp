@@ -5,6 +5,7 @@
 #include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
 #include "Math/MatrixFunctions.h"
+#include "VulkanImage.h"
 
 namespace Core
 {
@@ -57,6 +58,18 @@ namespace Core
         CreateIndexBuffer();
 
         m_AnimationStartTime = std::chrono::steady_clock::now();
+
+        {
+            VulkanImage testImage(
+                m_VKDevice.GetLogicalDevice(),
+                m_VKDevice.GetPhysicalDevice(),
+                2,
+                2,
+                VK_FORMAT_R8G8B8A8_SRGB,
+                VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                    VK_IMAGE_USAGE_SAMPLED_BIT,
+                VK_IMAGE_ASPECT_COLOR_BIT);
+        }
     }
 
     void VulkanContext::SwapBuffers()
