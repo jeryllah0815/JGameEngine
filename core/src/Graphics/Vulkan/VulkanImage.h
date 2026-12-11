@@ -19,6 +19,8 @@ namespace Core
 
         ~VulkanImage();
 
+        void TransitionLayout(VkCommandBuffer commandBuffer, VkImageLayout oldLayout, VkImageLayout newLayout);
+
         VulkanImage(const VulkanImage&) = delete;
         VulkanImage& operator=(const VulkanImage&) = delete;
         VulkanImage(VulkanImage&&) = delete;
