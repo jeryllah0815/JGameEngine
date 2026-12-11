@@ -1,0 +1,32 @@
+#pragma once
+
+#include "Core/base.h"
+#include "VulkanImage.h"
+
+namespace Core
+{
+    class VulkanTexture2D
+    {
+    public:
+        VulkanTexture2D(VkDevice device, Unique<VulkanImage> image);
+        ~VulkanTexture2D();
+
+        VulkanTexture2D(const VulkanTexture2D&) = delete;
+        VulkanTexture2D& operator=(const VulkanTexture2D&) = delete;
+
+        VulkanTexture2D(VulkanTexture2D&&) = delete;
+        VulkanTexture2D& operator=(VulkanTexture2D&&) = delete;
+    
+        VkImageView GetImageView() const { return m_Image->GetView(); }
+        VkSampler GetSampler() const { return m_Sampler; }
+        uint32_t GetWidth() const { return m_Image->GetWidth(); }
+        uint32_t GetHeight() const { return m_Image->GetHeight(); }
+    private:
+        void CreateSampler();
+    private:
+        VkDevice m_Device = VK_NULL_HANDLE;
+
+        Unique<VulkanImage> m_Image;
+        VkSampler m_Sampler = VK_NULL_HANDLE;
+    };
+}

@@ -14,6 +14,7 @@
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
 #include "VulkanBuffer.h"
+#include "VulkanTexture2D.h"
 
 namespace Core
 {
@@ -66,5 +67,6 @@ namespace Core
         uint32_t m_CurrentFrame = 0;
 
         std::chrono::steady_clock::time_point m_AnimationStartTime{};
+        Unique<VulkanTexture2D> m_TestTexture;
     };
 }
