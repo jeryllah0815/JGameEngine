@@ -162,7 +162,7 @@ namespace Core
             VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
             VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
             VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-            
+
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
         submitInfo.waitSemaphoreCount = 1;
@@ -443,11 +443,18 @@ namespace Core
 
     void VulkanContext::CreateVertexBuffer()
     {
-        const std::array<Vertex, 4> vertices = {{
-            {{-0.5f, -0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
-            {{ 0.5f, -0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}},
-            {{ 0.5f,  0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f}},
-            {{-0.5f,  0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}}
+        const std::array<Vertex, 8> vertices = {{
+            // Near quad: red tint, Z = +0.25
+            {{-0.45f, -0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {0.0f, 1.0f}},
+            {{ 0.25f, -0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {1.0f, 1.0f}},
+            {{ 0.25f,  0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {1.0f, 0.0f}},
+            {{-0.45f,  0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {0.0f, 0.0f}},
+
+            // Far quad: blue tint, Z = -0.25
+            {{-0.15f, -0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {0.0f, 1.0f}},
+            {{ 0.55f, -0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {1.0f, 1.0f}},
+            {{ 0.55f,  0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {1.0f, 0.0f}},
+            {{-0.15f,  0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {0.0f, 0.0f}}
         }};
     
         const VkDeviceSize bufferSize = sizeof(Vertex) * vertices.size();
@@ -481,9 +488,14 @@ namespace Core
 
     void VulkanContext::CreateIndexBuffer()
     {
-        const std::array<uint16_t, 6> indices = {
+        const std::array<uint16_t, 12> indices = {
+            // Draw the near quad first.
             0, 1, 2,
-            2, 3, 0
+            2, 3, 0,
+
+            // Draw the far quad afterward.
+            4, 5, 6,
+            6, 7, 4
         };
 
         m_IndexCount = static_cast<uint32_t>(indices.size());
