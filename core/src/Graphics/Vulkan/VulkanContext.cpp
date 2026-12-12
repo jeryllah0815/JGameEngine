@@ -64,7 +64,7 @@ namespace Core
 
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
-        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/conor.png");
+        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
 
         auto texture = VulkanTexture2D::Create(m_VKDevice, imageData);
     
@@ -424,10 +424,10 @@ namespace Core
     void VulkanContext::CreateVertexBuffer()
     {
         const std::array<Vertex, 4> vertices = {{
-            {{-0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
-            {{ 0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}},
-            {{ 0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f}},
-            {{-0.5f,  0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}}
+            {{-0.5f, -0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
+            {{ 0.5f, -0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}},
+            {{ 0.5f,  0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f}},
+            {{-0.5f,  0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f}}
         }};
     
         const VkDeviceSize bufferSize = sizeof(Vertex) * vertices.size();

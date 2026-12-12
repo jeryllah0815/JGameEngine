@@ -188,7 +188,7 @@ namespace Core
 
         m_VertexAttributes[0].binding = 0;
         m_VertexAttributes[0].location = 0;
-        m_VertexAttributes[0].format = VK_FORMAT_R32G32_SFLOAT;
+        m_VertexAttributes[0].format = VK_FORMAT_R32G32B32_SFLOAT;
         m_VertexAttributes[0].offset = offsetof(Vertex, Position);
         
         m_VertexAttributes[1].binding = 0;
