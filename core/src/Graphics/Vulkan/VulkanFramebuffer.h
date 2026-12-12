@@ -1,13 +1,15 @@
 #pragma once
-#include "Graphics/Framebuffer.h"
+#include <span>
 #include <volk.h>
+
+#include "Graphics/Framebuffer.h"
 
 namespace Core
 {
     class VulkanFramebuffer : public Framebuffer
     {
     public:
-        VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, VkImageView attachment, VkExtent2D extent);
+        VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, std::span<const VkImageView> attachments, VkExtent2D extent);
         ~VulkanFramebuffer() override;
 
         // Prevents copying

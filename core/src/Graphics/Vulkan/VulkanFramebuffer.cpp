@@ -3,15 +3,15 @@
 #include "VulkanContext.h"
 namespace Core
 {
-    VulkanFramebuffer::VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, VkImageView attachment, VkExtent2D extent)
+    VulkanFramebuffer::VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, std::span<const VkImageView> attachments, VkExtent2D extent)
         : m_Device(device)
         , m_Extent(extent)
     {
         VkFramebufferCreateInfo framebufferInfo{};
         framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
         framebufferInfo.renderPass = renderPass;
-        framebufferInfo.attachmentCount = 1;
-        framebufferInfo.pAttachments = &attachment;
+        framebufferInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
+        framebufferInfo.pAttachments = attachments.data();
         framebufferInfo.width = m_Extent.width;
         framebufferInfo.height = m_Extent.height;
         framebufferInfo.layers = 1;

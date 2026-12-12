@@ -12,7 +12,7 @@ namespace Core
         VulkanPipeline() = default;
         ~VulkanPipeline() = default;
 
-        void Init(VkDevice device, VkFormat colorFormat, const VulkanShader& shaders);
+        void Init(VkDevice device, VkFormat colorFormat, VkFormat depthFormat, const VulkanShader& shaders);
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
@@ -27,7 +27,7 @@ namespace Core
 
     private:
         VkPipelineLayout CreatePipelineLayout(VkDevice device);
-        VkRenderPass CreateRenderPass(VkDevice device, VkFormat format);
+        VkRenderPass CreateRenderPass(VkDevice device, VkFormat colorFormat, VkFormat depthFormat);
 
         VkPipelineDynamicStateCreateInfo ConfigureDynamicStateInfo();
         VkPipelineVertexInputStateCreateInfo ConfigureVertexInputInfo();

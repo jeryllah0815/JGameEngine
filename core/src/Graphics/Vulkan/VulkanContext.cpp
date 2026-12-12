@@ -158,8 +158,11 @@ namespace Core
 
         const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
-        const VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-
+        const VkPipelineStageFlags waitStage =
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+            VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+            
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
         submitInfo.waitSemaphoreCount = 1;
@@ -290,11 +293,9 @@ namespace Core
         res = vkBeginCommandBuffer(commandBuffer, &beginInfo);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to begin Command Buffer!");
         
-        VkClearValue clearColor{};
-        clearColor.color.float32[0] = 0.0f;
-        clearColor.color.float32[1] = 0.0f;
-        clearColor.color.float32[2] = 0.0f;
-        clearColor.color.float32[3] = 0.0f;
+        std::array<VkClearValue, 2> clearValues{};
+        clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        clearValues[1].depthStencil = {1.0f, 0};
 
         VkRenderPassBeginInfo passInfo{};
         passInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -302,8 +303,8 @@ namespace Core
         passInfo.framebuffer = m_Framebuffers[imageIndex]->GetHandle();
         passInfo.renderArea.offset = {0, 0};
         passInfo.renderArea.extent = m_Swapchain.GetExtent();
-        passInfo.clearValueCount = 1;
-        passInfo.pClearValues = &clearColor;
+        passInfo.clearValueCount = static_cast<uint32_t>(clearValues.size());
+        passInfo.pClearValues = clearValues.data();
 
         vkCmdBeginRenderPass(commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
 
@@ -356,21 +357,33 @@ namespace Core
     {
         const VkDevice device = m_VKDevice.GetLogicalDevice(); 
         auto shader = CreateShared<VulkanShader>(device, "assets/shaders/Basic.glsl");
-        m_Pipeline.Init(device, m_Swapchain.GetFormat(), *shader);
+        m_Pipeline.Init(device, m_Swapchain.GetFormat(), m_DepthFormat, *shader);
     }
 
     void VulkanContext::CreateFramebuffers()
     {
         ENGINE_CORE_ASSERT(m_Framebuffers.empty(), "Destroy old framebuffers before creating new ones");
-
+        
         const VkDevice device = m_VKDevice.GetLogicalDevice();
         const auto& imageViews = m_Swapchain.GetImageViews(); 
         const VkExtent2D extent = m_Swapchain.GetExtent();
         const VkRenderPass renderPass = m_Pipeline.GetRenderPass();
 
+        ENGINE_CORE_ASSERT(imageViews.size() == m_DepthImages.size(), "Colour and depth attachment counts must match!");
+
         m_Framebuffers.reserve(imageViews.size());
-        for (VkImageView imageView : imageViews)
-            m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(device, renderPass, imageView, extent));
+
+        for (size_t i = 0; i < imageViews.size(); i++)
+        {
+            const std::array<VkImageView, 2> attachments = { imageViews[i], m_DepthImages[i]->GetView() };
+            m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(
+                device,
+                renderPass,
+                attachments,
+                extent
+            ));
+
+        }
         
     }   
 

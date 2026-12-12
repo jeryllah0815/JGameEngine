@@ -18,7 +18,7 @@ namespace Core
         VkPipelineDynamicStateCreateInfo dynamicState;
     };
     
-    void VulkanPipeline::Init(VkDevice device, VkFormat colorFormat, const VulkanShader& shaders)
+    void VulkanPipeline::Init(VkDevice device, VkFormat colorFormat, VkFormat depthFormat, const VulkanShader& shaders)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Pipeline requires a valid device!");
         ENGINE_CORE_ASSERT(
@@ -55,7 +55,7 @@ namespace Core
         const auto& shaderStages = shaders.GetShaderStages();
 
         m_PipelineLayout = CreatePipelineLayout(device);
-        m_RenderPass = CreateRenderPass(device, colorFormat);
+        m_RenderPass = CreateRenderPass(device, colorFormat, depthFormat);
         
         auto colorAttachment = ConfigureColorBlendAttachmentState();
         PipelineCreateConfig config{};
@@ -123,10 +123,10 @@ namespace Core
         return layout;
     }
 
-    VkRenderPass VulkanPipeline::CreateRenderPass(VkDevice device, VkFormat format)
+    VkRenderPass VulkanPipeline::CreateRenderPass(VkDevice device, VkFormat colorFormat, VkFormat depthFormat)
     {
         VkAttachmentDescription colorAttachment{};
-        colorAttachment.format = format;
+        colorAttachment.format = colorFormat;
         colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
         colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
         colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -139,23 +139,54 @@ namespace Core
         colorAttachmentRef.attachment = 0;
         colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
+        VkAttachmentDescription depthAttachment{};
+        depthAttachment.format = depthFormat;
+        depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        depthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+        VkAttachmentReference depthAttachmentRef{};
+        depthAttachmentRef.attachment = 1;
+        depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
         VkSubpassDescription subpass{};
         subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
         subpass.colorAttachmentCount = 1;
         subpass.pColorAttachments = &colorAttachmentRef;
+        subpass.pDepthStencilAttachment = &depthAttachmentRef;
+
+        const VkPipelineStageFlags attachmentStages = 
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+            VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
 
         VkSubpassDependency dependency{};
         dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
         dependency.dstSubpass = 0;
-        dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-        dependency.srcAccessMask = 0;
-        dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-        dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT; 
+        dependency.srcStageMask = attachmentStages;
+        dependency.dstStageMask = attachmentStages;
+
+        dependency.srcAccessMask = 
+            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        dependency.dstAccessMask = 
+            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+
+        const std::array<VkAttachmentDescription, 2> attachments = {
+            colorAttachment,
+            depthAttachment
+        };
 
         VkRenderPassCreateInfo renderPassInfo{};
         renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-        renderPassInfo.attachmentCount = 1;
-        renderPassInfo.pAttachments = &colorAttachment;
+        renderPassInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
+        renderPassInfo.pAttachments = attachments.data();
         renderPassInfo.subpassCount = 1;
         renderPassInfo.pSubpasses = &subpass;
         renderPassInfo.dependencyCount = 1;
@@ -263,7 +294,20 @@ namespace Core
 
     VkPipelineDepthStencilStateCreateInfo VulkanPipeline::ConfigureDepthStencilInfo()
     {
-        return {};
+        VkPipelineDepthStencilStateCreateInfo info{};
+        info.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+
+        info.depthTestEnable = VK_TRUE;
+        info.depthWriteEnable = VK_TRUE;
+        info.depthCompareOp = VK_COMPARE_OP_LESS;
+
+        info.depthBoundsTestEnable = VK_FALSE;
+        info.stencilTestEnable = VK_FALSE;
+
+        info.minDepthBounds = 0.0f;
+        info.maxDepthBounds = 1.0f;
+
+        return info;
     }
     
     VkPipelineColorBlendAttachmentState VulkanPipeline::ConfigureColorBlendAttachmentState()
