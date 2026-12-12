@@ -15,4 +15,5 @@ namespace Core::Math
     {
         return glm::perspectiveRH_ZO(verticialFOVRadians, aspectRatio, nearPlane, farPlane);
     }
+    inline Mat4 CreateRotationY(float angleRadian) { return glm::rotate(Mat4{1.0f}, angleRadian, Vec3{0.0f, 1.0f, 0.0f}); }
 }

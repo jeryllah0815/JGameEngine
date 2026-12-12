@@ -137,11 +137,10 @@ namespace Core
 
         UniformBufferObject uniforms{};
 
-        uniforms.Model = Math::CreateRotationZ(
-        Math::ToRadians(angleDegrees));
+        uniforms.Model = Math::CreateRotationY(Math::ToRadians(angleDegrees));
 
         uniforms.View = Math::CreateLookAt(
-            Math::Vec3{0.0f, 0.0f, 2.0f},
+            Math::Vec3{1.5f, 1.0f, 2.0f},
             Math::Vec3{0.0f, 0.0f, 0.0f},
             Math::Vec3{0.0f, 1.0f, 0.0f}
         );
@@ -443,18 +442,42 @@ namespace Core
 
     void VulkanContext::CreateVertexBuffer()
     {
-        const std::array<Vertex, 8> vertices = {{
-            // Near quad: red tint, Z = +0.25
-            {{-0.45f, -0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {0.0f, 1.0f}},
-            {{ 0.25f, -0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {1.0f, 1.0f}},
-            {{ 0.25f,  0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {1.0f, 0.0f}},
-            {{-0.45f,  0.35f,  0.25f}, {1.0f, 0.25f, 0.25f}, {0.0f, 0.0f}},
+        const std::array<Vertex, 24> vertices = {{
+            // Front (+Z)
+            {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
+            {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
+            {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+            {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
 
-            // Far quad: blue tint, Z = -0.25
-            {{-0.15f, -0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {0.0f, 1.0f}},
-            {{ 0.55f, -0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {1.0f, 1.0f}},
-            {{ 0.55f,  0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {1.0f, 0.0f}},
-            {{-0.15f,  0.35f, -0.25f}, {0.25f, 0.25f, 1.0f}, {0.0f, 0.0f}}
+            // Back (-Z)
+            {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+            {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+            {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
+            {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}},
+
+            // Left (-X)
+            {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+            {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
+            {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+            {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}},
+
+            // Right (+X)
+            {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
+            {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+            {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
+            {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
+
+            // Top (+Y)
+            {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
+            {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
+            {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
+            {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}},
+
+            // Bottom (-Y)
+            {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
+            {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
+            {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
+            {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 0}}
         }};
     
         const VkDeviceSize bufferSize = sizeof(Vertex) * vertices.size();
@@ -488,14 +511,13 @@ namespace Core
 
     void VulkanContext::CreateIndexBuffer()
     {
-        const std::array<uint16_t, 12> indices = {
-            // Draw the near quad first.
-            0, 1, 2,
-            2, 3, 0,
-
-            // Draw the far quad afterward.
-            4, 5, 6,
-            6, 7, 4
+        const std::array<uint16_t, 36> indices = {
+            0,  1,  2,   2,  3,  0, // Front
+            4,  5,  6,   6,  7,  4, // Back
+            8,  9, 10,  10, 11,  8, // Left
+            12, 13, 14,  14, 15, 12, // Right
+            16, 17, 18,  18, 19, 16, // Top
+            20, 21, 22,  22, 23, 20  // Bottom
         };
 
         m_IndexCount = static_cast<uint32_t>(indices.size());
