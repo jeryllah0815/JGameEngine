@@ -7,6 +7,7 @@
 
 #include "Core/base.h"
 #include "Graphics/GraphicsContext.h"
+#include "Graphics/Texture2D.h"
 #include "VulkanValidator.h"
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
@@ -14,7 +15,6 @@
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
 #include "VulkanBuffer.h"
-#include "VulkanTexture2D.h"
 
 namespace Core
 {
@@ -22,13 +22,14 @@ namespace Core
     {
     public:
         VulkanContext();
-        virtual ~VulkanContext() override;
+        ~VulkanContext() override;
 
-        virtual void Init(Window* window) override;
-        virtual void SwapBuffers() override;
-        virtual void Shutdown() override;
+        void Init(Window* window) override;
+        void SwapBuffers() override;
+        void Shutdown() override;
         
-        virtual void RequestResize() override { m_SwapchainNeedsRebuild = true; }
+        void RequestResize() override { m_SwapchainNeedsRebuild = true; }
+        Unique<Texture2D> CreateTexture2D(const ImageData& imageData) override;
 
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
         static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }
@@ -67,6 +68,6 @@ namespace Core
         uint32_t m_CurrentFrame = 0;
 
         std::chrono::steady_clock::time_point m_AnimationStartTime{};
-        Unique<VulkanTexture2D> m_TestTexture;
+        Unique<Texture2D> m_TestTexture;
     };
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/base.h"
+#include "Graphics/Texture2D.h"
 #include "VulkanImage.h"
 
 namespace Core
@@ -9,13 +10,13 @@ namespace Core
     class VulkanDevice;
     struct ImageData;
 
-    class VulkanTexture2D
+    class VulkanTexture2D : public Texture2D
     {
     public:
         static Unique<VulkanTexture2D> Create(VulkanDevice& device, const ImageData& imageData);
     public:
         VulkanTexture2D(VkDevice device, Unique<VulkanImage> image);
-        ~VulkanTexture2D();
+        ~VulkanTexture2D() override;
 
         VulkanTexture2D(const VulkanTexture2D&) = delete;
         VulkanTexture2D& operator=(const VulkanTexture2D&) = delete;
@@ -25,8 +26,8 @@ namespace Core
     
         VkImageView GetImageView() const { return m_Image->GetView(); }
         VkSampler GetSampler() const { return m_Sampler; }
-        uint32_t GetWidth() const { return m_Image->GetWidth(); }
-        uint32_t GetHeight() const { return m_Image->GetHeight(); }
+        uint32_t GetWidth() const override { return m_Image->GetWidth(); }
+        uint32_t GetHeight() const override { return m_Image->GetHeight(); }
     private:
         void CreateSampler();
     private:

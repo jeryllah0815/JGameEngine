@@ -10,6 +10,7 @@
 #include "Math/MatrixFunctions.h"
 #include "VulkanImage.h"
 #include "Graphics/ImageLoader.h"
+#include "VulkanTexture2D.h"
 
 namespace Core
 {   
@@ -65,11 +66,11 @@ namespace Core
 
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/conor.png");
 
-        m_TestTexture = VulkanTexture2D::Create(m_VKDevice, imageData);
+        auto texture = VulkanTexture2D::Create(m_VKDevice, imageData);
     
         for (auto& frame : m_FrameResources)
-            frame->UpdateTextureDescriptor(m_TestTexture->GetImageView(), m_TestTexture->GetSampler());
-    
+            frame->UpdateTextureDescriptor(texture->GetImageView(), texture->GetSampler());
+        m_TestTexture = std::move(texture);
     }
 
     void VulkanContext::SwapBuffers()
@@ -262,6 +263,11 @@ namespace Core
         {
             ENGINE_CORE_ASSERT(false, std::format("Failed to create Vulkan instance: {0}", static_cast<int>(result)));
         }
+    }
+
+    Unique<Texture2D> VulkanContext::CreateTexture2D(const ImageData& imageData)
+    {
+        return VulkanTexture2D::Create(m_VKDevice, imageData);
     }
 
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame)
