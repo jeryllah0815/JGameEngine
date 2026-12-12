@@ -22,6 +22,31 @@ namespace Core
         m_PresentQueue = VK_NULL_HANDLE;
     }
 
+    VkFormat VulkanDevice::FindDepthFormat() const
+    {
+        ENGINE_CORE_ASSERT(m_PhysicalDevice != VK_NULL_HANDLE, "Depth format selection requires a physical device!");
+
+        constexpr std::array<VkFormat, 3> candidates = {
+            VK_FORMAT_D32_SFLOAT,
+            VK_FORMAT_D32_SFLOAT_S8_UINT,
+            VK_FORMAT_D24_UNORM_S8_UINT
+        };
+
+        constexpr VkFormatFeatureFlags requiredFeatures = VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT;
+
+        for (VkFormat format : candidates)
+        {
+            VkFormatProperties properties{};
+            vkGetPhysicalDeviceFormatProperties(m_PhysicalDevice, format, &properties);
+
+            if ((properties.optimalTilingFeatures & requiredFeatures) == requiredFeatures)
+                return format;
+        }
+
+        ENGINE_CORE_ASSERT(false, "Failed to find a supported depth attachment format!");
+        std::abort();
+    }
+
     void VulkanDevice::PickPhysicalDevice()
     {
         uint32_t deviceCount = 0;

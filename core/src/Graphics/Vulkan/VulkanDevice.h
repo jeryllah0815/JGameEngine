@@ -19,6 +19,7 @@ namespace Core
         QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device);
         VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
         VkQueue GetPresentQueue() const { return m_PresentQueue; }
+        VkFormat FindDepthFormat() const;
 
         VulkanDevice(const VulkanDevice&) = delete;
         VulkanDevice& operator=(const VulkanDevice&) = delete;

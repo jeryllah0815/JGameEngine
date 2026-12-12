@@ -434,7 +434,8 @@ namespace Core
         
         const VkDevice device = m_VKDevice.GetLogicalDevice();
         const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
-        
+        m_DepthFormat = m_VKDevice.FindDepthFormat();
+        ENGINE_LOG_INFO("Selected depth format: {}", static_cast<int>(m_DepthFormat));
         VulkanBuffer stagingBuffer(
             device,
             physicalDevice, 

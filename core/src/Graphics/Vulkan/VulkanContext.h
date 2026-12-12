@@ -63,6 +63,7 @@ namespace Core
         
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         bool m_SwapchainNeedsRebuild = false;
+        VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
 
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;
