@@ -15,6 +15,7 @@
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
 #include "VulkanBuffer.h"
+#include "VulkanImage.h"
 
 namespace Core
 {
@@ -42,6 +43,7 @@ namespace Core
         bool RecreateSwapchain();
         void CreateVertexBuffer();
         void CreateIndexBuffer();
+        void CreateDepthResources();
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
@@ -59,11 +61,13 @@ namespace Core
         uint32_t m_IndexCount = 0;
         
         VulkanSwapChain m_Swapchain;
+        bool m_SwapchainNeedsRebuild = false;
+
         VulkanPipeline m_Pipeline;
         
-        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
-        bool m_SwapchainNeedsRebuild = false;
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
+        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
+        std::vector<Unique<VulkanImage>> m_DepthImages;
 
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;

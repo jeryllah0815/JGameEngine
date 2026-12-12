@@ -43,12 +43,16 @@ namespace Core
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
         m_VKDevice.Init(m_Instance, m_Surface);
+
+        m_DepthFormat = m_VKDevice.FindDepthFormat();
+        const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
+
         m_Swapchain.Init(window, m_VKDevice, m_Surface);
 
         CreatePipeline();
+        CreateDepthResources();
         CreateFramebuffers();
 
-        const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
         for (auto& frame : m_FrameResources)
         {
             frame = CreateUnique<VulkanFrameResource>(
@@ -211,7 +215,8 @@ namespace Core
         m_IndexCount = 0;
         m_VertexBuffer.reset();
         m_Framebuffers.clear();
-        
+        m_DepthImages.clear();
+
         m_Pipeline.Shutdown();
         m_Swapchain.Shutdown();
         m_VKDevice.Shutdown();
@@ -400,6 +405,7 @@ namespace Core
         const VkFormat oldFormat = m_Swapchain.GetFormat();
 
         m_Framebuffers.clear();
+        m_DepthImages.clear();
 
         m_Swapchain.Shutdown();
         m_Swapchain.Init(m_Window, m_VKDevice, m_Surface);
@@ -412,6 +418,7 @@ namespace Core
             CreatePipeline();
         }
 
+        CreateDepthResources();
         CreateFramebuffers();
 
         m_SwapchainNeedsRebuild = false;
@@ -434,7 +441,6 @@ namespace Core
         
         const VkDevice device = m_VKDevice.GetLogicalDevice();
         const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
-        m_DepthFormat = m_VKDevice.FindDepthFormat();
         ENGINE_LOG_INFO("Selected depth format: {}", static_cast<int>(m_DepthFormat));
         VulkanBuffer stagingBuffer(
             device,
@@ -497,5 +503,31 @@ namespace Core
             bufferSize,
             VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
             VK_ACCESS_INDEX_READ_BIT);
+    }
+
+    void VulkanContext::CreateDepthResources()
+    {
+        ENGINE_CORE_ASSERT(m_DepthImages.empty(), "Destroy old depth images before creating new ones!");
+        ENGINE_CORE_ASSERT(m_DepthFormat != VK_FORMAT_UNDEFINED, "Select a depth format before creating depth images!");
+
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
+        const VkExtent2D extent = m_Swapchain.GetExtent();
+        const size_t imageCount = m_Swapchain.GetImageViews().size();
+
+        m_DepthImages.reserve(imageCount);
+
+        for (size_t i = 0; i < imageCount; i++)
+        {
+            m_DepthImages.push_back(CreateUnique<VulkanImage>(
+                device,
+                physicalDevice,
+                extent.width,
+                extent.height,
+                m_DepthFormat,
+                VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+                VK_IMAGE_ASPECT_DEPTH_BIT
+            ));
+        }
     }
 }
