@@ -15,7 +15,8 @@ namespace Core
             uint32_t height,
             VkFormat format,
             VkImageUsageFlags usage,
-            VkImageAspectFlags aspect);
+            VkImageAspectFlags aspect,
+            uint32_t mipLevels = 1);
 
         ~VulkanImage();
 
@@ -31,6 +32,7 @@ namespace Core
         uint32_t GetWidth() const { return m_Width; }
         uint32_t GetHeight() const { return m_Height; }
         VkFormat GetFormat() const { return m_Format; }
+        uint32_t GetMipLevels() const { return m_MipLevels; }
     private:
         VkDevice m_Device;
 
@@ -41,5 +43,6 @@ namespace Core
         uint32_t m_Width = 0;
         uint32_t m_Height = 0;
         VkFormat m_Format = VK_FORMAT_UNDEFINED;
+        uint32_t m_MipLevels = 1;
     };
 }

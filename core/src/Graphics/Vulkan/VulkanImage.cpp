@@ -2,6 +2,8 @@
 #include "VulkanImage.h"
 
 #include <cstdlib>
+#include <bit>
+
 #include "Core/base.h"
 #include "VulkanUtility.h"
 
@@ -14,20 +16,26 @@ namespace Core
         uint32_t height,
         VkFormat format,
         VkImageUsageFlags usage,
-        VkImageAspectFlags aspect)
+        VkImageAspectFlags aspect,
+        uint32_t mipLevels)
     : m_Device(device)
     , m_Width(width)
     , m_Height(height)
+    , m_MipLevels(mipLevels)
     , m_Format(format)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE && physicalDevice != VK_NULL_HANDLE, "Image creation requires valid devices!");
         ENGINE_CORE_ASSERT(width > 0 && height > 0, "Image dimensions must be greater than zero!");
-    
+
+        const uint32_t largestDimension = width > height ? width : height;
+        const uint32_t maxMipLevels = std::bit_width(largestDimension);
+        ENGINE_CORE_ASSERT(mipLevels > 0 && mipLevels <= maxMipLevels, "Invalid mip-level count for image dimensons!");
+
         VkImageCreateInfo imageInfo{};
         imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
         imageInfo.imageType = VK_IMAGE_TYPE_2D;
         imageInfo.extent = {m_Width, m_Height, 1};
-        imageInfo.mipLevels = 1;
+        imageInfo.mipLevels = m_MipLevels;
         imageInfo.arrayLayers = 1;
         imageInfo.format = m_Format;
         imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
@@ -61,7 +69,7 @@ namespace Core
         viewInfo.format = m_Format;
         viewInfo.subresourceRange.aspectMask = aspect;
         viewInfo.subresourceRange.baseMipLevel = 0;
-        viewInfo.subresourceRange.levelCount = 1;
+        viewInfo.subresourceRange.levelCount = m_MipLevels;
         viewInfo.subresourceRange.baseArrayLayer = 0;
         viewInfo.subresourceRange.layerCount = 1;
 
@@ -97,7 +105,7 @@ namespace Core
         barrier.image = m_Image;
         barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         barrier.subresourceRange.baseMipLevel = 0;
-        barrier.subresourceRange.levelCount = 1;
+        barrier.subresourceRange.levelCount = m_MipLevels;
         barrier.subresourceRange.baseArrayLayer = 0;
         barrier.subresourceRange.layerCount = 1;
 
