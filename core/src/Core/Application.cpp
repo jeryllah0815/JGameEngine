@@ -64,8 +64,12 @@ namespace Core {
 
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
-
         m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture);
+        
+        const auto imageData2 = ImageLoader::LoadRGBA8("assets/textures/cat2.jpg");
+        m_TestTexture2 = m_GraphicsContext->CreateTexture2D(imageData2);
+        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2);
+    
     }
 
     void Application::Run()
@@ -99,9 +103,12 @@ namespace Core {
         
         m_GraphicsContext->WaitIdle();
 
+        m_TestMaterial2.reset();
+        m_TestTexture2.reset();
         m_TestMaterial.reset();
-        m_TestMesh.reset();
         m_TestTexture.reset();
+        
+        m_TestMesh.reset();
         m_GraphicsContext.reset();
 
         m_Window.reset();
@@ -229,7 +236,7 @@ namespace Core {
             },
             {
                 m_TestMesh.get(),
-                m_TestMaterial.get(),
+                m_TestMaterial2.get(),
                 Math::CreateTranslation(
                     Math::Vec3{0.75f, 0.0f, 0.0f}) *
                     Math::CreateRotationY(-angle) *

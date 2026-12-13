@@ -54,6 +54,8 @@ namespace Core {
         Unique<Mesh> m_TestMesh;
         Unique<Texture2D> m_TestTexture;
         Unique<Material> m_TestMaterial;
+        Unique<Texture2D> m_TestTexture2;
+        Unique<Material> m_TestMaterial2;
 
         std::chrono::steady_clock::time_point m_AnimStartTime{};
     };
