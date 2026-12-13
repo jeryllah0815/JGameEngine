@@ -7,10 +7,14 @@ layout(location = 2) in vec2 inTexCoord;
 
 layout(std140, set = 0, binding = 0) uniform UniformBufferObject
 {
-    mat4 Model;
     mat4 View;
     mat4 Projection;
 } ubo;
+
+layout(push_constant) uniform ObjectPushConstants
+{
+    mat4 Model;
+} objectData;
 
 layout(location = 0) out vec3 fragColor;
 layout(location = 1) out vec2 fragTexCoord;
@@ -20,7 +24,7 @@ void main()
     gl_Position =
         ubo.Projection *
         ubo.View *
-        ubo.Model *
+        objectData.Model *
         vec4(inPosition, 1.0);
 
     fragColor = inColor;

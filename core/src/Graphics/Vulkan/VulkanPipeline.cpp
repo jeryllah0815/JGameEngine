@@ -1,8 +1,11 @@
 #include "pch.h"
 #include "VulkanPipeline.h"
-#include "Graphics/Vertex.h"
+
 #include <cstddef> 
 #include <fstream>
+
+#include "Graphics/Vertex.h"
+#include "Math/Math.h"
 
 namespace Core
 {
@@ -109,12 +112,19 @@ namespace Core
 
     VkPipelineLayout VulkanPipeline::CreatePipelineLayout(VkDevice device)
     {
+        static_assert(sizeof(Math::Mat4) == 64);
+
+        VkPushConstantRange modelRange{};
+        modelRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+        modelRange.offset = 0;
+        modelRange.size = static_cast<uint32_t>(sizeof(Math::Mat4));
+
         VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
         pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
         pipelineLayoutInfo.setLayoutCount = 1; 
         pipelineLayoutInfo.pSetLayouts = &m_DescriptorSetLayout;
-        pipelineLayoutInfo.pushConstantRangeCount = 0; // Optional
-        pipelineLayoutInfo.pPushConstantRanges = nullptr; // Optional
+        pipelineLayoutInfo.pushConstantRangeCount = 1;
+        pipelineLayoutInfo.pPushConstantRanges = &modelRange;
 
         VkPipelineLayout layout = VK_NULL_HANDLE;
         if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &layout) != VK_SUCCESS) 

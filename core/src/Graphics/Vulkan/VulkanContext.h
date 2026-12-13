@@ -39,7 +39,7 @@ namespace Core
         static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
     private:
         void CreateInstance();
-        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh);
+        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh, const Math::Mat4& model);
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();

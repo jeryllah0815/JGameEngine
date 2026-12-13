@@ -120,14 +120,13 @@ namespace Core
         frame.UpdateTextureDescriptor(vulkanTexture->GetImageView(), vulkanTexture->GetSampler());
 
         UniformBufferObject uniforms{};
-        uniforms.Model = frameData.Model;
         uniforms.View = frameData.View;
         uniforms.Projection = frameData.Projection;
 
         uniforms.Projection[1][1] *= -1.0f;
         frame.UpdateUniformBuffer(uniforms);
         
-        RecordCommandBuffer(imageIndex, frame, *vulkanMesh);
+        RecordCommandBuffer(imageIndex, frame, *vulkanMesh, frameData.Model);
 
         const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
@@ -257,7 +256,7 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
     }
     
-    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh)
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh, const Math::Mat4& model)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
@@ -318,6 +317,15 @@ namespace Core
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
         mesh.Bind(commandBuffer);
+
+        vkCmdPushConstants(
+            commandBuffer,
+            m_Pipeline.GetPipelineLayout(),
+            VK_SHADER_STAGE_VERTEX_BIT,
+            0,
+            static_cast<uint32_t>(sizeof(Math::Mat4)),
+            &model
+        );
 
         vkCmdDrawIndexed(commandBuffer, mesh.GetIndexCount(), 1, 0, 0, 0);
 
