@@ -1,6 +1,11 @@
 #pragma once
+#include <span>
+
 #include "Core/base.h"
 #include "Core/Window.h"
+
+#include "Graphics/DrawCommand.h"
+
 namespace Core
 {
     class Texture2D;
@@ -15,7 +20,7 @@ namespace Core
         virtual ~GraphicsContext() = default;
 
         virtual void Init(Window* window) = 0;
-        virtual void RenderFrame(const Mesh& mesh, const Texture2D& texture, const RenderFrameData& frameData) = 0;
+        virtual void RenderFrame(const std::span<const DrawCommand> draws, const Texture2D& texture, const RenderFrameData& frameData) = 0;
         virtual void WaitIdle() = 0;
         virtual void Shutdown() = 0;
 

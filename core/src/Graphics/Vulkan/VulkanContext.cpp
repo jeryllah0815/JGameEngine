@@ -61,11 +61,8 @@ namespace Core
         m_CurrentFrame = 0;
     }
 
-    void VulkanContext::RenderFrame(const Mesh& mesh, const Texture2D& texture, const RenderFrameData& frameData)
+    void VulkanContext::RenderFrame(const std::span<const DrawCommand> draws, const Texture2D& texture, const RenderFrameData& frameData)
     {
-        const auto* vulkanMesh = dynamic_cast<const VulkanMesh*>(&mesh);
-        ENGINE_CORE_ASSERT(vulkanMesh != nullptr, "VulkanContext requires a VulkanMesh!");
-        
         const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
         ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "VulkanContext requires a VulkanTexture2D!");
 
@@ -126,7 +123,7 @@ namespace Core
         uniforms.Projection[1][1] *= -1.0f;
         frame.UpdateUniformBuffer(uniforms);
         
-        RecordCommandBuffer(imageIndex, frame, *vulkanMesh, frameData.Model);
+        RecordCommandBuffer(imageIndex, frame, draws);
 
         const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
@@ -256,7 +253,7 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
     }
     
-    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh, const Math::Mat4& model)
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
@@ -316,18 +313,33 @@ namespace Core
 
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
-        mesh.Bind(commandBuffer);
+        for (const DrawCommand& draw : draws)
+        {
+            ENGINE_CORE_ASSERT(draw.Geometry != nullptr, "Draw commands requires geometry!");
+            
+            const auto* mesh = dynamic_cast<const VulkanMesh*>(draw.Geometry);
+            ENGINE_CORE_ASSERT(mesh != nullptr, "VulkanContext requires a VulkanMesh!");
 
-        vkCmdPushConstants(
-            commandBuffer,
-            m_Pipeline.GetPipelineLayout(),
-            VK_SHADER_STAGE_VERTEX_BIT,
-            0,
-            static_cast<uint32_t>(sizeof(Math::Mat4)),
-            &model
-        );
+            mesh->Bind(commandBuffer);
+    
+            vkCmdPushConstants(
+                commandBuffer,
+                m_Pipeline.GetPipelineLayout(),
+                VK_SHADER_STAGE_VERTEX_BIT,
+                0,
+                static_cast<uint32_t>(sizeof(Math::Mat4)),
+                &draw.Model
+            );
 
-        vkCmdDrawIndexed(commandBuffer, mesh.GetIndexCount(), 1, 0, 0, 0);
+            vkCmdDrawIndexed(
+                commandBuffer, 
+                mesh->GetIndexCount(), 
+                1, 
+                0, 
+                0, 
+                0);
+        }
+
 
         vkCmdEndRenderPass(commandBuffer);
         

@@ -26,7 +26,7 @@ namespace Core
         ~VulkanContext() override;
 
         void Init(Window* window) override;
-        void RenderFrame(const Mesh& mesh, const Texture2D& texture, const RenderFrameData& frameData) override;
+        void RenderFrame(const std::span<const DrawCommand> draws, const Texture2D& texture, const RenderFrameData& frameData) override;
         void WaitIdle() override;
         void Shutdown() override;
         
@@ -39,7 +39,7 @@ namespace Core
         static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
     private:
         void CreateInstance();
-        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh, const Math::Mat4& model);
+        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws);
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();

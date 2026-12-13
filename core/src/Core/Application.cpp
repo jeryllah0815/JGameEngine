@@ -3,17 +3,20 @@
 #include "SDL3/SDL.h"
 
 #include <cmath>
+#include <array>
 
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
 
 #include "Input.h"
 
+#include "Math/MatrixFunctions.h"
+
 #include "Graphics/Renderer.h"
 #include "Graphics/RenderFrameData.h"
 #include "Graphics/PrimitiveMeshes.h"
 #include "Graphics/ImageLoader.h"
-#include "Math/MatrixFunctions.h"
+#include "Graphics/DrawCommand.h"
 
 namespace Core {
     
@@ -191,18 +194,10 @@ namespace Core {
 
         constexpr double rotationDegreesPerSecond = 90.0;
 
-        const float angleDegrees = static_cast<float>(
-            std::fmod(
-                elapsedSeconds * rotationDegreesPerSecond,
-                360.0));
-
         RenderFrameData frameData{};
 
-        frameData.Model = Math::CreateRotationY(
-            Math::ToRadians(angleDegrees));
-
         frameData.View = Math::CreateLookAt(
-            Math::Vec3{1.5f, 1.0f, 2.0f},
+            Math::Vec3{1.5f, 1.0f, 3.5f},
             Math::Vec3{0.0f, 0.0f, 0.0f},
             Math::Vec3{0.0f, 1.0f, 0.0f});
 
@@ -211,7 +206,32 @@ namespace Core {
             aspectRatio,
             0.1f,
             10.0f);
-        m_GraphicsContext->RenderFrame(*m_TestMesh, *m_TestTexture, frameData);
+
+        const float angleDegrees = static_cast<float>(
+            std::fmod(
+                elapsedSeconds * rotationDegreesPerSecond,
+                360.0));
+        
+        const float angle = Math::ToRadians(angleDegrees);
+        const Math::Mat4 scale = Math::CreateScale(Math::Vec3{0.7f});
+        const std::array<DrawCommand, 2> draws = {{
+            {
+                m_TestMesh.get(),
+                Math::CreateTranslation(
+                    Math::Vec3{-0.75f, 0.0f, 0.0f}) *
+                    Math::CreateRotationY(angle) *
+                    scale
+            },
+            {
+                m_TestMesh.get(),
+                Math::CreateTranslation(
+                    Math::Vec3{0.75f, 0.0f, 0.0f}) *
+                    Math::CreateRotationY(-angle) *
+                    scale
+            }
+        }};
+
+        m_GraphicsContext->RenderFrame(draws, *m_TestTexture, frameData);
     }
 
     void Application::OnWindowClose(Event& event) 
