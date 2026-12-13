@@ -26,7 +26,8 @@ namespace Core
         ~VulkanContext() override;
 
         void Init(Window* window) override;
-        void SwapBuffers() override;
+        void RenderFrame(const Mesh& mesh) override;
+        void WaitIdle() override;
         void Shutdown() override;
         
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
@@ -38,7 +39,7 @@ namespace Core
         static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
     private:
         void CreateInstance();
-        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame);
+        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh);
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();
@@ -69,6 +70,5 @@ namespace Core
 
         std::chrono::steady_clock::time_point m_AnimationStartTime{};
         Unique<Texture2D> m_TestTexture;
-        Unique<VulkanMesh> m_TestMesh;
     };
 }

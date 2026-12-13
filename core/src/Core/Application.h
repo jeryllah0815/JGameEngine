@@ -3,6 +3,7 @@
 #include "Window.h"
 #include "Events/EventDispatcher.h"
 #include "Graphics/GraphicsContext.h"
+#include "Graphics/Mesh.h"
 
 #include <string>
 
@@ -46,5 +47,7 @@ namespace Core {
         Unique<Window> m_Window;
         Unique<EventDispatcher> m_EventDispatcher;
         Unique<GraphicsContext> m_GraphicsContext;
+        
+        Unique<Mesh> m_TestMesh;
     };
 }

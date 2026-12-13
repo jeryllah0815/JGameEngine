@@ -14,13 +14,14 @@ namespace Core
         virtual ~GraphicsContext() = default;
 
         virtual void Init(Window* window) = 0;
-        virtual void SwapBuffers() = 0;
+        virtual void RenderFrame(const Mesh& mesh) = 0;
+        virtual void WaitIdle() = 0;
         virtual void Shutdown() = 0;
 
         virtual void RequestResize() = 0;
         virtual Unique<Texture2D> CreateTexture2D(const ImageData& imageData) = 0;
         virtual Unique<Mesh> CreateMesh(const MeshData& meshData) = 0;
-        
+
         static Unique<GraphicsContext> Create();
     };
 }

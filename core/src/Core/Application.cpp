@@ -8,6 +8,7 @@
 #include "Input.h"
 
 #include "Graphics/Renderer.h"
+#include "Graphics/PrimitiveMeshes.h"
 
 namespace Core {
     
@@ -48,6 +49,9 @@ namespace Core {
             m_GraphicsContext->Init(m_Window.get());
 
         m_EventDispatcher->Subscribe(EventType::WindowClose, [this](Event& e) { OnWindowClose(e); });
+
+        const MeshData cube = PrimitiveMeshes::CreateCube();
+        m_TestMesh = m_GraphicsContext->CreateMesh(cube);
     }
 
     void Application::Run()
@@ -79,8 +83,10 @@ namespace Core {
             DrawFrame();
         }
         
-
+        m_GraphicsContext->WaitIdle();
+        m_TestMesh.reset();
         m_GraphicsContext.reset();
+
         m_Window.reset();
         SDL_Quit();
     }
@@ -148,7 +154,7 @@ namespace Core {
 
     void Application::DrawFrame()
     {
-        m_GraphicsContext->SwapBuffers();
+        m_GraphicsContext->RenderFrame(*m_TestMesh);
     }
 
     void Application::OnWindowClose(Event& event) 

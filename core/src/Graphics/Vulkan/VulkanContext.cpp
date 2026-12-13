@@ -64,9 +64,6 @@ namespace Core
         }
         m_CurrentFrame = 0;
 
-        const MeshData cube = PrimitiveMeshes::CreateCube();
-        m_TestMesh = CreateUnique<VulkanMesh>(m_VKDevice, cube);
-
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
@@ -78,8 +75,11 @@ namespace Core
         m_TestTexture = std::move(texture);
     }
 
-    void VulkanContext::SwapBuffers()
+    void VulkanContext::RenderFrame(const Mesh& mesh)
     {
+        const auto* vulkanMesh = dynamic_cast<const VulkanMesh*>(&mesh);
+        ENGINE_CORE_ASSERT(vulkanMesh != nullptr, "VulkanContext requires a VulkanMesh!");
+        
         SDL_Window* window = m_Window->GetSDLWindow();
 
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
@@ -154,7 +154,7 @@ namespace Core
         uniforms.Projection[1][1] *= -1.0f;
         frame.UpdateUniformBuffer(uniforms);
         
-        RecordCommandBuffer(imageIndex, frame);
+        RecordCommandBuffer(imageIndex, frame, *vulkanMesh);
 
         const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
         const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
@@ -194,6 +194,17 @@ namespace Core
     
         m_CurrentFrame = (m_CurrentFrame + 1) % s_MaxFramesInFlight;
     }
+
+    void VulkanContext::WaitIdle()
+    {
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        if (device == VK_NULL_HANDLE) 
+            return;
+
+        const VkResult result = vkDeviceWaitIdle(device);
+
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to wait for device idle!");
+    }
     
     void VulkanContext::Shutdown()
     {
@@ -201,19 +212,13 @@ namespace Core
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
         
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-        if(device != VK_NULL_HANDLE)
-        {
-            const VkResult res = vkDeviceWaitIdle(device);
-            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait for device shutdown!");
-        }
-
+        WaitIdle();
+        
         for (auto& frame : m_FrameResources)
             frame.reset();
         m_CurrentFrame = 0;        
         
         m_TestTexture.reset(); 
-        m_TestMesh.reset();
 
         m_Framebuffers.clear();
         m_DepthImages.clear();
@@ -281,7 +286,7 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
     }
     
-    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame)
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, const VulkanMesh& mesh)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
@@ -341,9 +346,9 @@ namespace Core
 
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
-        m_TestMesh->Bind(commandBuffer);
+        mesh.Bind(commandBuffer);
 
-        vkCmdDrawIndexed(commandBuffer, m_TestMesh->GetIndexCount(), 1, 0, 0, 0);
+        vkCmdDrawIndexed(commandBuffer, mesh.GetIndexCount(), 1, 0, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
         
