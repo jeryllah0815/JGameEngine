@@ -31,7 +31,7 @@ namespace Core
 
     private:
         void CreateVertexBuffer(VulkanDevice& vkDevice, std::span<const Vertex> vertices);
-        void CreateIndexBuffer(VulkanDevice& vkDevice, std::span<const uint16_t> indices);
+        void CreateIndexBuffer(VulkanDevice& vkDevice, std::span<const uint32_t> indices);
     private:
         Unique<VulkanBuffer> m_VertexBuffer;
         Unique<VulkanBuffer> m_IndexBuffer;

@@ -16,7 +16,7 @@ namespace Core
         ENGINE_CORE_ASSERT(!data.Indices.empty(), "Mesh indices cannot be empty!");
         ENGINE_CORE_ASSERT(data.Indices.size() <= std::numeric_limits<uint32_t>::max(), "Mesh has too many indices!");
 
-        for (const uint16_t index : data.Indices)
+        for (const auto index : data.Indices)
         {
             ENGINE_CORE_ASSERT(index < data.Vertices.size(), "Mesh Index references a missing vertex!");
         }
@@ -33,7 +33,7 @@ namespace Core
         const VkDeviceSize offset = 0;
 
         vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);
-        vkCmdBindIndexBuffer(commandBuffer, m_IndexBuffer->GetHandle(), 0, VK_INDEX_TYPE_UINT16);
+        vkCmdBindIndexBuffer(commandBuffer, m_IndexBuffer->GetHandle(), 0, VK_INDEX_TYPE_UINT32);
     }
 
     void VulkanMesh::CreateVertexBuffer(VulkanDevice& vkDevice, std::span<const Vertex> vertices)
@@ -68,7 +68,7 @@ namespace Core
             VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT);
     }
 
-    void VulkanMesh::CreateIndexBuffer(VulkanDevice& vkDevice, std::span<const uint16_t> indices)
+    void VulkanMesh::CreateIndexBuffer(VulkanDevice& vkDevice, std::span<const uint32_t> indices)
     {
         ENGINE_CORE_ASSERT(!indices.empty(), "Index data cannot be empty!");
         
