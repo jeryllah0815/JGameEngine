@@ -56,7 +56,8 @@ namespace Core
                 m_VKDevice.GetLogicalDevice(), 
                 m_VKDevice.GetPhysicalDevice(), 
                 queueFamilies.graphicsFamily.value(),
-                m_Pipeline.GetDescriptorSetLayout());
+                m_Pipeline.GetDescriptorSetLayout(),
+                m_Pipeline.GetTextureDescriptorSetLayout());
         }
         m_CurrentFrame = 0;
     }
@@ -285,14 +286,17 @@ namespace Core
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline.GetHandle());
         
-        const VkDescriptorSet descriptorSet = frame.GetDescriptorSet();
+        const std::array<VkDescriptorSet, 2> descriptorSets = {
+            frame.GetDescriptorSet(),
+            frame.GetTextureDescriptorSet()
+        };
         vkCmdBindDescriptorSets(
             commandBuffer, 
             VK_PIPELINE_BIND_POINT_GRAPHICS,
             m_Pipeline.GetPipelineLayout(),
             0,
-            1, 
-            &descriptorSet,
+            static_cast<uint32_t>(descriptorSets.size()), 
+            descriptorSets.data(),
             0,
             nullptr);
 

@@ -28,7 +28,8 @@ namespace Core
             m_Pipeline == VK_NULL_HANDLE &&
             m_PipelineLayout == VK_NULL_HANDLE &&
             m_RenderPass == VK_NULL_HANDLE &&
-            m_DescriptorSetLayout == VK_NULL_HANDLE,
+            m_DescriptorSetLayout == VK_NULL_HANDLE &&
+            m_TextureDescriptorSetLayout == VK_NULL_HANDLE,
             "Shutdown the existing pipeline before initializing!");
         
         m_Device = device;
@@ -40,20 +41,22 @@ namespace Core
         uniformBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
         
         VkDescriptorSetLayoutBinding textureBinding{};
-        textureBinding.binding = 1;
+        textureBinding.binding = 0;
         textureBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
         textureBinding.descriptorCount = 1;
         textureBinding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
-        const std::array<VkDescriptorSetLayoutBinding, 2> bindings = {uniformBinding, textureBinding};
-
         VkDescriptorSetLayoutCreateInfo descriptorLayoutInfo{};
         descriptorLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-        descriptorLayoutInfo.bindingCount = static_cast<uint32_t>(bindings.size());
-        descriptorLayoutInfo.pBindings = bindings.data();
-
+        descriptorLayoutInfo.bindingCount = 1;
+        
+        descriptorLayoutInfo.pBindings = &uniformBinding;
         VkResult result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_DescriptorSetLayout);
-        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create descriptor set layout!");
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create camera descriptor set layout!");
+        
+        descriptorLayoutInfo.pBindings = &textureBinding;
+        result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_TextureDescriptorSetLayout);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create texture descriptor set layout!");
 
         const auto& shaderStages = shaders.GetShaderStages();
 
@@ -101,11 +104,13 @@ namespace Core
         vkDestroyPipeline(m_Device, m_Pipeline, nullptr);
         vkDestroyPipelineLayout(m_Device, m_PipelineLayout, nullptr);
         vkDestroyDescriptorSetLayout(m_Device, m_DescriptorSetLayout, nullptr);
+        vkDestroyDescriptorSetLayout(m_Device, m_TextureDescriptorSetLayout, nullptr);
         vkDestroyRenderPass(m_Device, m_RenderPass, nullptr);
 
         m_Pipeline = VK_NULL_HANDLE;
         m_PipelineLayout = VK_NULL_HANDLE;
         m_DescriptorSetLayout = VK_NULL_HANDLE;
+        m_TextureDescriptorSetLayout = VK_NULL_HANDLE;
         m_RenderPass = VK_NULL_HANDLE;
         m_Device = VK_NULL_HANDLE;
     }
@@ -119,10 +124,15 @@ namespace Core
         modelRange.offset = 0;
         modelRange.size = static_cast<uint32_t>(sizeof(Math::Mat4));
 
+        const std::array<VkDescriptorSetLayout, 2> setLayouts = {
+            m_DescriptorSetLayout,
+            m_TextureDescriptorSetLayout
+        };
+
         VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
         pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        pipelineLayoutInfo.setLayoutCount = 1; 
-        pipelineLayoutInfo.pSetLayouts = &m_DescriptorSetLayout;
+        pipelineLayoutInfo.setLayoutCount = static_cast<uint32_t>(setLayouts.size()); 
+        pipelineLayoutInfo.pSetLayouts = setLayouts.data();
         pipelineLayoutInfo.pushConstantRangeCount = 1;
         pipelineLayoutInfo.pPushConstantRanges = &modelRange;
 

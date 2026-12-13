@@ -11,7 +11,12 @@ namespace Core
     class VulkanFrameResource
     {
     public:
-        VulkanFrameResource(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicsQueueFamily, VkDescriptorSetLayout descriptorLayout);
+        VulkanFrameResource(
+            VkDevice device, 
+            VkPhysicalDevice physicalDevice, 
+            uint32_t graphicsQueueFamily, 
+            VkDescriptorSetLayout descriptorLayout,
+            VkDescriptorSetLayout textureLayout);
         ~VulkanFrameResource();
 
         void WaitUntilAvailable() const;
@@ -27,10 +32,11 @@ namespace Core
         VkSemaphore GetImageAvailableSemaphore() const { return m_imageAvailableSemaphore; }
         VkBuffer GetUniformBuffer() const { return m_UniformBuffer->GetHandle(); }
         VkDescriptorSet GetDescriptorSet() const { return m_DescriptorSet; }
+        VkDescriptorSet GetTextureDescriptorSet() const { return m_TextureDescriptorSet; }
     private:
         void CreateSyncObjects();
         void DestroySyncObjects();
-        void CreateDescriptor(VkDescriptorSetLayout layout);
+        void CreateDescriptor(VkDescriptorSetLayout layout, VkDescriptorSetLayout textureLayout);
     private:
         VkDevice m_Device;
 
@@ -41,5 +47,6 @@ namespace Core
 
         VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;
         VkDescriptorSet m_DescriptorSet = VK_NULL_HANDLE;
+        VkDescriptorSet m_TextureDescriptorSet = VK_NULL_HANDLE;
     };
 }
