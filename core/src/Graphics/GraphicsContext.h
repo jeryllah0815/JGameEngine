@@ -15,7 +15,7 @@ namespace Core
         virtual ~GraphicsContext() = default;
 
         virtual void Init(Window* window) = 0;
-        virtual void RenderFrame(const Mesh& mesh, const RenderFrameData& frameData) = 0;
+        virtual void RenderFrame(const Mesh& mesh, const Texture2D& texture, const RenderFrameData& frameData) = 0;
         virtual void WaitIdle() = 0;
         virtual void Shutdown() = 0;
 

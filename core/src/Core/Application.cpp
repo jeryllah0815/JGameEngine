@@ -12,6 +12,7 @@
 #include "Graphics/Renderer.h"
 #include "Graphics/RenderFrameData.h"
 #include "Graphics/PrimitiveMeshes.h"
+#include "Graphics/ImageLoader.h"
 #include "Math/MatrixFunctions.h"
 
 namespace Core {
@@ -57,6 +58,9 @@ namespace Core {
         const MeshData cube = PrimitiveMeshes::CreateCube();
         m_TestMesh = m_GraphicsContext->CreateMesh(cube);
         m_AnimStartTime = std::chrono::steady_clock::now();
+
+        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
+        m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
     }
 
     void Application::Run()
@@ -90,6 +94,7 @@ namespace Core {
         
         m_GraphicsContext->WaitIdle();
         m_TestMesh.reset();
+        m_TestTexture.reset();
         m_GraphicsContext.reset();
 
         m_Window.reset();
@@ -206,7 +211,7 @@ namespace Core {
             aspectRatio,
             0.1f,
             10.0f);
-        m_GraphicsContext->RenderFrame(*m_TestMesh, frameData);
+        m_GraphicsContext->RenderFrame(*m_TestMesh, *m_TestTexture, frameData);
     }
 
     void Application::OnWindowClose(Event& event) 

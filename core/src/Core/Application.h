@@ -4,6 +4,7 @@
 #include "Events/EventDispatcher.h"
 #include "Graphics/GraphicsContext.h"
 #include "Graphics/Mesh.h"
+#include "Graphics/Texture2D.h"
 
 #include <string>
 #include <chrono>
@@ -50,6 +51,7 @@ namespace Core {
         Unique<GraphicsContext> m_GraphicsContext;
         
         Unique<Mesh> m_TestMesh;
+        Unique<Texture2D> m_TestTexture;
 
         std::chrono::steady_clock::time_point m_AnimStartTime{};
     };

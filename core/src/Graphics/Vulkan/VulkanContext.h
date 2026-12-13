@@ -26,7 +26,7 @@ namespace Core
         ~VulkanContext() override;
 
         void Init(Window* window) override;
-        void RenderFrame(const Mesh& mesh, const RenderFrameData& frameData) override;
+        void RenderFrame(const Mesh& mesh, const Texture2D& texture, const RenderFrameData& frameData) override;
         void WaitIdle() override;
         void Shutdown() override;
         
@@ -67,7 +67,5 @@ namespace Core
 
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;
-
-        Unique<Texture2D> m_TestTexture;
     };
 }

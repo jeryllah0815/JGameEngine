@@ -4,10 +4,8 @@
 #include <array>
 #include <SDL3/SDL_vulkan.h>
 
-#include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
 #include "VulkanImage.h"
-#include "Graphics/ImageLoader.h"
 #include "VulkanTexture2D.h"
 #include "Graphics/PrimitiveMeshes.h"
 
@@ -61,21 +59,16 @@ namespace Core
                 m_Pipeline.GetDescriptorSetLayout());
         }
         m_CurrentFrame = 0;
-
-        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
-
-        auto texture = VulkanTexture2D::Create(m_VKDevice, imageData);
-    
-        for (auto& frame : m_FrameResources)
-            frame->UpdateTextureDescriptor(texture->GetImageView(), texture->GetSampler());
-        m_TestTexture = std::move(texture);
     }
 
-    void VulkanContext::RenderFrame(const Mesh& mesh, const RenderFrameData& frameData)
+    void VulkanContext::RenderFrame(const Mesh& mesh, const Texture2D& texture, const RenderFrameData& frameData)
     {
         const auto* vulkanMesh = dynamic_cast<const VulkanMesh*>(&mesh);
         ENGINE_CORE_ASSERT(vulkanMesh != nullptr, "VulkanContext requires a VulkanMesh!");
         
+        const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "VulkanContext requires a VulkanTexture2D!");
+
         SDL_Window* window = m_Window->GetSDLWindow();
 
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
@@ -123,6 +116,8 @@ namespace Core
         ENGINE_CORE_ASSERT(res == VK_SUCCESS || res == VK_SUBOPTIMAL_KHR, "Failed to acquire swapchain image"); 
 
         const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
+
+        frame.UpdateTextureDescriptor(vulkanTexture->GetImageView(), vulkanTexture->GetSampler());
 
         UniformBufferObject uniforms{};
         uniforms.Model = frameData.Model;
@@ -196,8 +191,6 @@ namespace Core
             frame.reset();
         m_CurrentFrame = 0;        
         
-        m_TestTexture.reset(); 
-
         m_Framebuffers.clear();
         m_DepthImages.clear();
 
