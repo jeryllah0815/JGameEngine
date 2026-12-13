@@ -2,7 +2,6 @@
 #include <vector>
 #include <chrono>
 #include <array>
-#include <span>
 
 #include <volk.h>
 
@@ -15,9 +14,8 @@
 #include "VulkanPipeline.h"
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
-#include "VulkanBuffer.h"
 #include "VulkanImage.h"
-#include "Graphics/Vertex.h"
+#include "VulkanMesh.h"
 
 namespace Core
 {
@@ -43,8 +41,6 @@ namespace Core
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();
-        void CreateVertexBuffer(std::span<const Vertex> vertices);
-        void CreateIndexBuffer(std::span<const uint16_t> indices);
         void CreateDepthResources();
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
@@ -57,10 +53,6 @@ namespace Core
 
         VulkanValidator m_Validator;  
         VulkanDevice m_VKDevice;  
-        
-        Unique<VulkanBuffer> m_VertexBuffer;
-        Unique<VulkanBuffer> m_IndexBuffer;
-        uint32_t m_IndexCount = 0;
         
         VulkanSwapChain m_Swapchain;
         bool m_SwapchainNeedsRebuild = false;
@@ -76,5 +68,6 @@ namespace Core
 
         std::chrono::steady_clock::time_point m_AnimationStartTime{};
         Unique<Texture2D> m_TestTexture;
+        Unique<VulkanMesh> m_TestMesh;
     };
 }

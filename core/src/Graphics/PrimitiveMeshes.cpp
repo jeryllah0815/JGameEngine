@@ -7,7 +7,7 @@ namespace Core::PrimitiveMeshes
     {
         MeshData mesh;
 
-        mesh.Vertices = {{
+        mesh.Vertices = {
             // Front (+Z)
             {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
             {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
@@ -43,7 +43,7 @@ namespace Core::PrimitiveMeshes
             {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
             {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
             {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 0}}
-        }};
+        };
         mesh.Indices = {
              0,  1,  2,   2,  3,  0,
              4,  5,  6,   6,  7,  4,

@@ -65,9 +65,8 @@ namespace Core
         m_CurrentFrame = 0;
 
         const MeshData cube = PrimitiveMeshes::CreateCube();
-        CreateVertexBuffer(cube.Vertices);
-        CreateIndexBuffer(cube.Indices);
-
+        m_TestMesh = CreateUnique<VulkanMesh>(m_VKDevice, cube);
+        
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
@@ -214,10 +213,8 @@ namespace Core
         m_CurrentFrame = 0;        
         
         m_TestTexture.reset(); 
+        m_TestMesh.reset();
 
-        m_IndexBuffer.reset();
-        m_IndexCount = 0;
-        m_VertexBuffer.reset();
         m_Framebuffers.clear();
         m_DepthImages.clear();
 
@@ -339,14 +336,9 @@ namespace Core
 
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
-        const VkBuffer vertexBuffer = m_VertexBuffer->GetHandle();
-        const VkDeviceSize offset = 0;
-        
-        vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);
+        m_TestMesh->Bind(commandBuffer);
 
-        vkCmdBindIndexBuffer(commandBuffer, m_IndexBuffer->GetHandle(), 0, VK_INDEX_TYPE_UINT16);
-
-        vkCmdDrawIndexed(commandBuffer, m_IndexCount, 1, 0, 0, 0);
+        vkCmdDrawIndexed(commandBuffer, m_TestMesh->GetIndexCount(), 1, 0, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
         
@@ -440,75 +432,6 @@ namespace Core
         ENGINE_LOG_INFO("Swapchain recreated!");
 
         return true;
-    }
-
-    void VulkanContext::CreateVertexBuffer(std::span<const Vertex> vertices)
-    {
-        ENGINE_CORE_ASSERT(!vertices.empty(), "Vertex data cannot be empty!");
-    
-        const VkDeviceSize bufferSize = static_cast<VkDeviceSize>(vertices.size_bytes());
-        
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-        const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
-        ENGINE_LOG_INFO("Selected depth format: {}", static_cast<int>(m_DepthFormat));
-        VulkanBuffer stagingBuffer(
-            device,
-            physicalDevice, 
-            bufferSize,
-            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-        stagingBuffer.Upload(vertices.data(), bufferSize);
-
-        m_VertexBuffer = CreateUnique<VulkanBuffer>(
-            device,
-            physicalDevice,
-            bufferSize,
-            VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-
-        Vulkan::Utility::CopyBuffer(
-            m_VKDevice, 
-            stagingBuffer.GetHandle(),
-            m_VertexBuffer->GetHandle(),
-            bufferSize,
-            VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
-            VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT);
-    }
-
-    void VulkanContext::CreateIndexBuffer(std::span<const uint16_t> indices)
-    {
-        ENGINE_CORE_ASSERT(!indices.empty(), "Index data cannot be empty!");
-        
-        m_IndexCount = static_cast<uint32_t>(indices.size());
-
-        const VkDeviceSize bufferSize = static_cast<VkDeviceSize>(indices.size_bytes());
-
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-        const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
-
-        VulkanBuffer stagingBuffer(
-            device,
-            physicalDevice, 
-            bufferSize,
-            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-        stagingBuffer.Upload(indices.data(), bufferSize);
-        
-        m_IndexBuffer = CreateUnique<VulkanBuffer>(
-            device,
-            physicalDevice,
-            bufferSize,
-            VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
-            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-        );
-
-         Vulkan::Utility::CopyBuffer(
-            m_VKDevice, 
-            stagingBuffer.GetHandle(),
-            m_IndexBuffer->GetHandle(),
-            bufferSize,
-            VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
-            VK_ACCESS_INDEX_READ_BIT);
     }
 
     void VulkanContext::CreateDepthResources()
