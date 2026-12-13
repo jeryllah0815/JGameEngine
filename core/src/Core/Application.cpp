@@ -17,6 +17,7 @@
 #include "Graphics/PrimitiveMeshes.h"
 #include "Graphics/ImageLoader.h"
 #include "Graphics/DrawCommand.h"
+#include "Graphics/MeshLoader.h"
 
 namespace Core {
     
@@ -58,11 +59,12 @@ namespace Core {
 
         m_EventDispatcher->Subscribe(EventType::WindowClose, [this](Event& e) { OnWindowClose(e); });
 
-        const MeshData cube = PrimitiveMeshes::CreateCube();
-        m_TestMesh = m_GraphicsContext->CreateMesh(cube);
         m_AnimStartTime = std::chrono::steady_clock::now();
+        
+        const MeshData meshData = MeshLoader::LoadOBJ("assets/models/horse.obj");
+        m_TestMesh = m_GraphicsContext->CreateMesh(meshData);
 
-        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
+        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
         m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture);
         
@@ -107,7 +109,7 @@ namespace Core {
         m_TestTexture2.reset();
         m_TestMaterial.reset();
         m_TestTexture.reset();
-        
+
         m_TestMesh.reset();
         m_GraphicsContext.reset();
 
@@ -224,23 +226,18 @@ namespace Core {
                 360.0));
         
         const float angle = Math::ToRadians(angleDegrees);
-        const Math::Mat4 scale = Math::CreateScale(Math::Vec3{0.7f});
-        const std::array<DrawCommand, 2> draws = {{
+        const Math::Mat4 centerToOrigin =
+        Math::CreateTranslation(
+            Math::Vec3{0.0f, -121.3844f, -2.9554f});
+
+        const Math::Mat4 scale =
+            Math::CreateScale(Math::Vec3{0.005f});
+
+        const std::array<DrawCommand, 1> draws = {{
             {
                 m_TestMesh.get(),
                 m_TestMaterial.get(),
-                Math::CreateTranslation(
-                    Math::Vec3{-0.75f, 0.0f, 0.0f}) *
-                    Math::CreateRotationY(angle) *
-                    scale
-            },
-            {
-                m_TestMesh.get(),
-                m_TestMaterial2.get(),
-                Math::CreateTranslation(
-                    Math::Vec3{0.75f, 0.0f, 0.0f}) *
-                    Math::CreateRotationY(-angle) *
-                    scale
+                Math::CreateRotationY(angle) * scale * centerToOrigin
             }
         }};
 
