@@ -6,6 +6,7 @@
 #include "Graphics/Mesh.h"
 
 #include <string>
+#include <chrono>
 
 union SDL_Event;
 
@@ -49,5 +50,7 @@ namespace Core {
         Unique<GraphicsContext> m_GraphicsContext;
         
         Unique<Mesh> m_TestMesh;
+
+        std::chrono::steady_clock::time_point m_AnimStartTime{};
     };
 }

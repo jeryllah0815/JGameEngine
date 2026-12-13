@@ -2,13 +2,17 @@
 #include "Application.h"
 #include "SDL3/SDL.h"
 
+#include <cmath>
+
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
 
 #include "Input.h"
 
 #include "Graphics/Renderer.h"
+#include "Graphics/RenderFrameData.h"
 #include "Graphics/PrimitiveMeshes.h"
+#include "Math/MatrixFunctions.h"
 
 namespace Core {
     
@@ -52,6 +56,7 @@ namespace Core {
 
         const MeshData cube = PrimitiveMeshes::CreateCube();
         m_TestMesh = m_GraphicsContext->CreateMesh(cube);
+        m_AnimStartTime = std::chrono::steady_clock::now();
     }
 
     void Application::Run()
@@ -154,7 +159,54 @@ namespace Core {
 
     void Application::DrawFrame()
     {
-        m_GraphicsContext->RenderFrame(*m_TestMesh);
+        int width = 0;
+        int height = 0;
+
+        const bool gotSize = SDL_GetWindowSizeInPixels(
+            m_Window->GetSDLWindow(),
+            &width,
+            &height);
+
+        ENGINE_CORE_ASSERT(
+            gotSize,
+            "Failed to query window pixel size!");
+
+        if (width <= 0 || height <= 0)
+            return;
+
+        const float aspectRatio =
+            static_cast<float>(width) /
+            static_cast<float>(height);
+
+        const auto now = std::chrono::steady_clock::now();
+
+        const double elapsedSeconds =
+            std::chrono::duration<double>(
+                now - m_AnimStartTime).count();
+
+        constexpr double rotationDegreesPerSecond = 90.0;
+
+        const float angleDegrees = static_cast<float>(
+            std::fmod(
+                elapsedSeconds * rotationDegreesPerSecond,
+                360.0));
+
+        RenderFrameData frameData{};
+
+        frameData.Model = Math::CreateRotationY(
+            Math::ToRadians(angleDegrees));
+
+        frameData.View = Math::CreateLookAt(
+            Math::Vec3{1.5f, 1.0f, 2.0f},
+            Math::Vec3{0.0f, 0.0f, 0.0f},
+            Math::Vec3{0.0f, 1.0f, 0.0f});
+
+        frameData.Projection = Math::CreatePerspectiveZeroToOne(
+            Math::ToRadians(45.0f),
+            aspectRatio,
+            0.1f,
+            10.0f);
+        m_GraphicsContext->RenderFrame(*m_TestMesh, frameData);
     }
 
     void Application::OnWindowClose(Event& event) 

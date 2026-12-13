@@ -1,6 +1,5 @@
 #pragma once
 #include <vector>
-#include <chrono>
 #include <array>
 
 #include <volk.h>
@@ -8,6 +7,7 @@
 #include "Core/base.h"
 #include "Graphics/GraphicsContext.h"
 #include "Graphics/Texture2D.h"
+#include "Graphics/RenderFrameData.h"
 #include "VulkanValidator.h"
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
@@ -26,7 +26,7 @@ namespace Core
         ~VulkanContext() override;
 
         void Init(Window* window) override;
-        void RenderFrame(const Mesh& mesh) override;
+        void RenderFrame(const Mesh& mesh, const RenderFrameData& frameData) override;
         void WaitIdle() override;
         void Shutdown() override;
         
@@ -68,7 +68,6 @@ namespace Core
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;
 
-        std::chrono::steady_clock::time_point m_AnimationStartTime{};
         Unique<Texture2D> m_TestTexture;
     };
 }

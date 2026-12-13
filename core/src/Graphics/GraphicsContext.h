@@ -7,14 +7,15 @@ namespace Core
     struct ImageData;
     class Mesh;
     struct MeshData;
-    
+    struct RenderFrameData;
+
     class GraphicsContext
     {
     public:
         virtual ~GraphicsContext() = default;
 
         virtual void Init(Window* window) = 0;
-        virtual void RenderFrame(const Mesh& mesh) = 0;
+        virtual void RenderFrame(const Mesh& mesh, const RenderFrameData& frameData) = 0;
         virtual void WaitIdle() = 0;
         virtual void Shutdown() = 0;
 

@@ -1,13 +1,11 @@
 #include "pch.h"
 #include "VulkanContext.h"
 
-#include <cmath>
 #include <array>
 #include <SDL3/SDL_vulkan.h>
 
 #include "Graphics/Vertex.h"
 #include "VulkanUtility.h"
-#include "Math/MatrixFunctions.h"
 #include "VulkanImage.h"
 #include "Graphics/ImageLoader.h"
 #include "VulkanTexture2D.h"
@@ -64,8 +62,6 @@ namespace Core
         }
         m_CurrentFrame = 0;
 
-        m_AnimationStartTime = std::chrono::steady_clock::now();
-
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
 
         auto texture = VulkanTexture2D::Create(m_VKDevice, imageData);
@@ -75,7 +71,7 @@ namespace Core
         m_TestTexture = std::move(texture);
     }
 
-    void VulkanContext::RenderFrame(const Mesh& mesh)
+    void VulkanContext::RenderFrame(const Mesh& mesh, const RenderFrameData& frameData)
     {
         const auto* vulkanMesh = dynamic_cast<const VulkanMesh*>(&mesh);
         ENGINE_CORE_ASSERT(vulkanMesh != nullptr, "VulkanContext requires a VulkanMesh!");
@@ -128,29 +124,11 @@ namespace Core
 
         const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
 
-        const VkExtent2D extent = m_Swapchain.GetExtent();
-        const float aspectRatio = static_cast<float>(extent.width) / static_cast<float>(extent.height);
-        
-        const auto now = std::chrono::steady_clock::now();
-        const double elapsedSeconds = std::chrono::duration<double>(now - m_AnimationStartTime).count();
-        constexpr double rotationDegreesPerSecond = 90.0;
-        const float angleDegrees = static_cast<float>(std::fmod(elapsedSeconds * rotationDegreesPerSecond, 360.0));
-
         UniformBufferObject uniforms{};
+        uniforms.Model = frameData.Model;
+        uniforms.View = frameData.View;
+        uniforms.Projection = frameData.Projection;
 
-        uniforms.Model = Math::CreateRotationY(Math::ToRadians(angleDegrees));
-
-        uniforms.View = Math::CreateLookAt(
-            Math::Vec3{1.5f, 1.0f, 2.0f},
-            Math::Vec3{0.0f, 0.0f, 0.0f},
-            Math::Vec3{0.0f, 1.0f, 0.0f}
-        );
-        uniforms.Projection = Math::CreatePerspectiveZeroToOne(
-            Math::ToRadians(45.0f),
-            aspectRatio,
-            0.1f,
-            10.f
-        );
         uniforms.Projection[1][1] *= -1.0f;
         frame.UpdateUniformBuffer(uniforms);
         
@@ -213,7 +191,7 @@ namespace Core
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
         
         WaitIdle();
-        
+
         for (auto& frame : m_FrameResources)
             frame.reset();
         m_CurrentFrame = 0;        
