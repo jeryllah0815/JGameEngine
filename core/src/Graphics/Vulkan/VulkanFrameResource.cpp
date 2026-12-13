@@ -1,5 +1,4 @@
 #include "VulkanFrameResource.h"
-#include <array>
 
 namespace Core
 {
@@ -7,8 +6,7 @@ namespace Core
         VkDevice device, 
         VkPhysicalDevice physicalDevice, 
         uint32_t graphicsQueueFamily, 
-        VkDescriptorSetLayout descriptorLayout,
-        VkDescriptorSetLayout textureLayout)
+        VkDescriptorSetLayout descriptorLayout)
     : m_Device(device)
     {
         m_CommandBuffer = CreateUnique<VulkanCommandBuffer>(device, graphicsQueueFamily);
@@ -24,7 +22,7 @@ namespace Core
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
         );
 
-        CreateDescriptor(descriptorLayout, textureLayout);
+        CreateDescriptor(descriptorLayout);
     }
 
     VulkanFrameResource::~VulkanFrameResource()
@@ -34,7 +32,6 @@ namespace Core
             vkDestroyDescriptorPool(m_Device, m_DescriptorPool, nullptr);
             m_DescriptorPool = VK_NULL_HANDLE;
             m_DescriptorSet = VK_NULL_HANDLE;
-            m_TextureDescriptorSet = VK_NULL_HANDLE;
         }    
 
         m_UniformBuffer.reset();
@@ -59,30 +56,6 @@ namespace Core
     void VulkanFrameResource::UpdateUniformBuffer(const UniformBufferObject& data)
     {
         m_UniformBuffer->Upload(&data, sizeof(data));
-    }
-
-    void VulkanFrameResource::UpdateTextureDescriptor(VkImageView imageView, VkSampler sampler)
-    {
-        ENGINE_CORE_ASSERT(
-            imageView != VK_NULL_HANDLE &&
-            sampler != VK_NULL_HANDLE,
-            "Texture descriptor requires valid image and sampler!");
-
-        VkDescriptorImageInfo imageInfo{};
-        imageInfo.imageView = imageView;
-        imageInfo.sampler = sampler;
-        imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-
-        VkWriteDescriptorSet write{};
-        write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        write.dstSet = m_TextureDescriptorSet;
-        write.dstBinding = 0;
-        write.dstArrayElement = 0;
-        write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        write.descriptorCount = 1;
-        write.pImageInfo = &imageInfo;
-
-        vkUpdateDescriptorSets(m_Device, 1, &write, 0, nullptr);
     }
 
     void VulkanFrameResource::CreateSyncObjects()
@@ -120,42 +93,31 @@ namespace Core
         }
     }
 
-    void VulkanFrameResource::CreateDescriptor(VkDescriptorSetLayout layout, VkDescriptorSetLayout textureLayout)
+    void VulkanFrameResource::CreateDescriptor(VkDescriptorSetLayout layout)
     {
-        ENGINE_CORE_ASSERT(layout != VK_NULL_HANDLE && textureLayout != VK_NULL_HANDLE, "Frame descriptors require a valid layout");
+        ENGINE_CORE_ASSERT(layout != VK_NULL_HANDLE, "Frame descriptors require a valid layout");
 
-        std::array<VkDescriptorPoolSize, 2> poolSizes{};
-        poolSizes[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-        poolSizes[0].descriptorCount = 1;
-        poolSizes[1].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        poolSizes[1].descriptorCount = 1;
+        VkDescriptorPoolSize poolSize{};
+        poolSize.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        poolSize.descriptorCount = 1;
 
         VkDescriptorPoolCreateInfo poolInfo{};
         poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-        poolInfo.poolSizeCount = static_cast<uint32_t>(poolSizes.size());
-        poolInfo.pPoolSizes = poolSizes.data();
-        poolInfo.maxSets = 2;
+        poolInfo.poolSizeCount = 1;
+        poolInfo.pPoolSizes = &poolSize;
+        poolInfo.maxSets = 1;
 
         VkResult result = vkCreateDescriptorPool(m_Device, &poolInfo, nullptr, &m_DescriptorPool);  
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create frame descriptor pool!");
 
-        const std::array<VkDescriptorSetLayout, 2> layouts = {
-            layout,
-            textureLayout
-        };
-        std::array<VkDescriptorSet, 2> sets{};
-
         VkDescriptorSetAllocateInfo allocateInfo{};
         allocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
         allocateInfo.descriptorPool = m_DescriptorPool;
-        allocateInfo.descriptorSetCount = static_cast<uint32_t>(layouts.size());
-        allocateInfo.pSetLayouts = layouts.data();
+        allocateInfo.descriptorSetCount = 1;
+        allocateInfo.pSetLayouts = &layout;
 
-        result = vkAllocateDescriptorSets(m_Device, &allocateInfo, sets.data());
+        result = vkAllocateDescriptorSets(m_Device, &allocateInfo, &m_DescriptorSet);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocte frame descriptor set!");
-
-        m_DescriptorSet = sets[0];
-        m_TextureDescriptorSet = sets[1];
 
         VkDescriptorBufferInfo bufferInfo{};
         bufferInfo.buffer = m_UniformBuffer->GetHandle();

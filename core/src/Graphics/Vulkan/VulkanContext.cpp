@@ -4,10 +4,9 @@
 #include <array>
 #include <SDL3/SDL_vulkan.h>
 
-#include "VulkanUtility.h"
 #include "VulkanImage.h"
 #include "VulkanTexture2D.h"
-#include "Graphics/PrimitiveMeshes.h"
+#include "VulkanMaterial.h"
 
 namespace Core
 {   
@@ -56,17 +55,13 @@ namespace Core
                 m_VKDevice.GetLogicalDevice(), 
                 m_VKDevice.GetPhysicalDevice(), 
                 queueFamilies.graphicsFamily.value(),
-                m_Pipeline.GetDescriptorSetLayout(),
-                m_Pipeline.GetTextureDescriptorSetLayout());
+                m_Pipeline.GetCameraDescriptorSetLayout());
         }
         m_CurrentFrame = 0;
     }
 
-    void VulkanContext::RenderFrame(const std::span<const DrawCommand> draws, const Texture2D& texture, const RenderFrameData& frameData)
+    void VulkanContext::RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData)
     {
-        const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
-        ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "VulkanContext requires a VulkanTexture2D!");
-
         SDL_Window* window = m_Window->GetSDLWindow();
 
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
@@ -114,8 +109,6 @@ namespace Core
         ENGINE_CORE_ASSERT(res == VK_SUCCESS || res == VK_SUBOPTIMAL_KHR, "Failed to acquire swapchain image"); 
 
         const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
-
-        frame.UpdateTextureDescriptor(vulkanTexture->GetImageView(), vulkanTexture->GetSampler());
 
         UniformBufferObject uniforms{};
         uniforms.View = frameData.View;
@@ -254,6 +247,18 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
     }
     
+    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture)
+    {
+        const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "Vulkan material requires a VulkanTexture2D!");
+
+        return CreateUnique<VulkanMaterial>(
+            m_VKDevice.GetLogicalDevice(),
+            m_Pipeline.GetTextureDescriptorSetLayout(),
+            vulkanTexture->GetImageView(),
+            vulkanTexture->GetSampler());
+    }
+
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
@@ -286,17 +291,15 @@ namespace Core
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline.GetHandle());
         
-        const std::array<VkDescriptorSet, 2> descriptorSets = {
-            frame.GetDescriptorSet(),
-            frame.GetTextureDescriptorSet()
-        };
+        const VkDescriptorSet cameraSet = frame.GetDescriptorSet();
+
         vkCmdBindDescriptorSets(
             commandBuffer, 
             VK_PIPELINE_BIND_POINT_GRAPHICS,
             m_Pipeline.GetPipelineLayout(),
             0,
-            static_cast<uint32_t>(descriptorSets.size()), 
-            descriptorSets.data(),
+            1, 
+            &cameraSet,
             0,
             nullptr);
 
@@ -326,6 +329,20 @@ namespace Core
 
             mesh->Bind(commandBuffer);
     
+            const auto* material = dynamic_cast<const VulkanMaterial*>(draw.Surface);
+            ENGINE_CORE_ASSERT(material != nullptr, "Draw command requires a VulkanMaterial!");
+
+            const VkDescriptorSet materialSet = material->GetDescriptorSet();
+            vkCmdBindDescriptorSets(
+                commandBuffer,
+                VK_PIPELINE_BIND_POINT_GRAPHICS,
+                m_Pipeline.GetPipelineLayout(),
+                1,
+                1,
+                &materialSet,
+                0,
+                nullptr
+            );
             vkCmdPushConstants(
                 commandBuffer,
                 m_Pipeline.GetPipelineLayout(),

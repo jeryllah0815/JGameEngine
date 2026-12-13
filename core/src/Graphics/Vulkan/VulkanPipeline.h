@@ -17,7 +17,7 @@ namespace Core
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
         VkPipeline GetHandle() const { return m_Pipeline; }
-        VkDescriptorSetLayout GetDescriptorSetLayout() const { return m_DescriptorSetLayout; }
+        VkDescriptorSetLayout GetCameraDescriptorSetLayout() const { return m_DescriptorSetLayout; }
         VkDescriptorSetLayout GetTextureDescriptorSetLayout() const { return m_TextureDescriptorSetLayout; }
         VkPipelineLayout GetPipelineLayout() const { return m_PipelineLayout; }
 

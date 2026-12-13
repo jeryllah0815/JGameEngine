@@ -5,6 +5,7 @@
 #include "Graphics/GraphicsContext.h"
 #include "Graphics/Mesh.h"
 #include "Graphics/Texture2D.h"
+#include "Graphics/Material.h"
 
 #include <string>
 #include <chrono>
@@ -52,6 +53,7 @@ namespace Core {
         
         Unique<Mesh> m_TestMesh;
         Unique<Texture2D> m_TestTexture;
+        Unique<Material> m_TestMaterial;
 
         std::chrono::steady_clock::time_point m_AnimStartTime{};
     };

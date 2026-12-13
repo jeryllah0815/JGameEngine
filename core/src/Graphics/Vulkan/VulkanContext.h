@@ -26,17 +26,16 @@ namespace Core
         ~VulkanContext() override;
 
         void Init(Window* window) override;
-        void RenderFrame(const std::span<const DrawCommand> draws, const Texture2D& texture, const RenderFrameData& frameData) override;
+        void RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData) override;
         void WaitIdle() override;
         void Shutdown() override;
         
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
         Unique<Texture2D> CreateTexture2D(const ImageData& imageData) override;
         Unique<Mesh> CreateMesh(const MeshData& meshData) override;
-
+        Unique<Material> CreateMaterial(const Texture2D& texture) override;
+        
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
-        static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }
-        static VulkanPipeline* GetPipeline() { return s_ActiveContext ? &s_ActiveContext->m_Pipeline : nullptr; }
     private:
         void CreateInstance();
         void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws);
