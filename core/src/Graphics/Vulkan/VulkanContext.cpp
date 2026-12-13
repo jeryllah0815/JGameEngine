@@ -66,7 +66,7 @@ namespace Core
 
         const MeshData cube = PrimitiveMeshes::CreateCube();
         m_TestMesh = CreateUnique<VulkanMesh>(m_VKDevice, cube);
-        
+
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/cat.jpg");
@@ -276,6 +276,11 @@ namespace Core
         return VulkanTexture2D::Create(m_VKDevice, imageData);
     }
 
+    Unique<Mesh> VulkanContext::CreateMesh(const MeshData& meshData)
+    {
+        return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
+    }
+    
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");

@@ -31,6 +31,7 @@ namespace Core
         
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
         Unique<Texture2D> CreateTexture2D(const ImageData& imageData) override;
+        Unique<Mesh> CreateMesh(const MeshData& meshData) override;
 
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
         static VulkanSwapChain* GetSwapchain() { return s_ActiveContext ? &s_ActiveContext->m_Swapchain : nullptr; }

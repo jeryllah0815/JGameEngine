@@ -25,6 +25,8 @@ namespace Core
         CreateIndexBuffer(device, data.Indices);
     }
 
+    VulkanMesh::~VulkanMesh() = default;
+    
     void VulkanMesh::Bind(VkCommandBuffer commandBuffer) const
     {
         const VkBuffer vertexBuffer = m_VertexBuffer->GetHandle();

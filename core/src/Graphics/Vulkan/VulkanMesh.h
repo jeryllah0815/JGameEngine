@@ -17,7 +17,7 @@ namespace Core
     {
     public:
         VulkanMesh(VulkanDevice& device, const MeshData& data);
-        ~VulkanMesh() override = default;
+        ~VulkanMesh() override;
 
         VulkanMesh(const VulkanMesh&) = delete;
         VulkanMesh& operator=(const VulkanMesh&) = delete;
