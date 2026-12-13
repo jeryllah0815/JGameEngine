@@ -11,6 +11,7 @@
 #include "VulkanImage.h"
 #include "Graphics/ImageLoader.h"
 #include "VulkanTexture2D.h"
+#include "Graphics/PrimitiveMeshes.h"
 
 namespace Core
 {   
@@ -63,8 +64,9 @@ namespace Core
         }
         m_CurrentFrame = 0;
 
-        CreateVertexBuffer();
-        CreateIndexBuffer();
+        const MeshData cube = PrimitiveMeshes::CreateCube();
+        CreateVertexBuffer(cube.Vertices);
+        CreateIndexBuffer(cube.Indices);
 
         m_AnimationStartTime = std::chrono::steady_clock::now();
 
@@ -440,47 +442,11 @@ namespace Core
         return true;
     }
 
-    void VulkanContext::CreateVertexBuffer()
+    void VulkanContext::CreateVertexBuffer(std::span<const Vertex> vertices)
     {
-        const std::array<Vertex, 24> vertices = {{
-            // Front (+Z)
-            {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
-            {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
-            {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
-            {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
-
-            // Back (-Z)
-            {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
-            {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
-            {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
-            {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}},
-
-            // Left (-X)
-            {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
-            {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
-            {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
-            {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}},
-
-            // Right (+X)
-            {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
-            {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
-            {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
-            {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 0}},
-
-            // Top (+Y)
-            {{-0.5f,  0.5f,  0.5f}, {1, 1, 1}, {0, 1}},
-            {{ 0.5f,  0.5f,  0.5f}, {1, 1, 1}, {1, 1}},
-            {{ 0.5f,  0.5f, -0.5f}, {1, 1, 1}, {1, 0}},
-            {{-0.5f,  0.5f, -0.5f}, {1, 1, 1}, {0, 0}},
-
-            // Bottom (-Y)
-            {{-0.5f, -0.5f, -0.5f}, {1, 1, 1}, {0, 1}},
-            {{ 0.5f, -0.5f, -0.5f}, {1, 1, 1}, {1, 1}},
-            {{ 0.5f, -0.5f,  0.5f}, {1, 1, 1}, {1, 0}},
-            {{-0.5f, -0.5f,  0.5f}, {1, 1, 1}, {0, 0}}
-        }};
+        ENGINE_CORE_ASSERT(!vertices.empty(), "Vertex data cannot be empty!");
     
-        const VkDeviceSize bufferSize = sizeof(Vertex) * vertices.size();
+        const VkDeviceSize bufferSize = static_cast<VkDeviceSize>(vertices.size_bytes());
         
         const VkDevice device = m_VKDevice.GetLogicalDevice();
         const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
@@ -509,20 +475,13 @@ namespace Core
             VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT);
     }
 
-    void VulkanContext::CreateIndexBuffer()
+    void VulkanContext::CreateIndexBuffer(std::span<const uint16_t> indices)
     {
-        const std::array<uint16_t, 36> indices = {
-            0,  1,  2,   2,  3,  0, // Front
-            4,  5,  6,   6,  7,  4, // Back
-            8,  9, 10,  10, 11,  8, // Left
-            12, 13, 14,  14, 15, 12, // Right
-            16, 17, 18,  18, 19, 16, // Top
-            20, 21, 22,  22, 23, 20  // Bottom
-        };
-
+        ENGINE_CORE_ASSERT(!indices.empty(), "Index data cannot be empty!");
+        
         m_IndexCount = static_cast<uint32_t>(indices.size());
 
-        const VkDeviceSize bufferSize = sizeof(uint16_t) * indices.size();
+        const VkDeviceSize bufferSize = static_cast<VkDeviceSize>(indices.size_bytes());
 
         const VkDevice device = m_VKDevice.GetLogicalDevice();
         const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();

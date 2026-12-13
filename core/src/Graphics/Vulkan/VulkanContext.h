@@ -2,6 +2,7 @@
 #include <vector>
 #include <chrono>
 #include <array>
+#include <span>
 
 #include <volk.h>
 
@@ -16,6 +17,7 @@
 #include "VulkanFrameResource.h"
 #include "VulkanBuffer.h"
 #include "VulkanImage.h"
+#include "Graphics/Vertex.h"
 
 namespace Core
 {
@@ -41,8 +43,8 @@ namespace Core
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();
-        void CreateVertexBuffer();
-        void CreateIndexBuffer();
+        void CreateVertexBuffer(std::span<const Vertex> vertices);
+        void CreateIndexBuffer(std::span<const uint16_t> indices);
         void CreateDepthResources();
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
