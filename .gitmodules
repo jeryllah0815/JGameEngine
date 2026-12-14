@@ -16,3 +16,6 @@
 [submodule "core/external/tinyobjloader"]
 	path = core/external/tinyobjloader
 	url = https://github.com/tinyobjloader/tinyobjloader.git
+[submodule "core/external/mikktspace"]
+	path = core/external/mikktspace
+	url = https://github.com/mmikk/MikkTSpace.git

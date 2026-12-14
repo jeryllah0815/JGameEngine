@@ -14,6 +14,18 @@ set_target_properties(tinyobjloader PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 
+add_library(mikktspace STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/external/mikktspace/mikktspace.c"
+)
+
+target_include_directories(mikktspace SYSTEM PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/external/mikktspace"
+)
+
+set_target_properties(mikktspace PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
 find_library(SHADERC_LIB
     NAMES shaderc_shared shaderc
     HINTS 
@@ -81,4 +93,5 @@ target_link_libraries(core_lib
         Vulkan::Vulkan
         ${SHADERC_LIB}
         tinyobjloader
+        mikktspace
 )
