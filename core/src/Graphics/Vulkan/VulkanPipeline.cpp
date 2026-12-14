@@ -60,7 +60,14 @@ namespace Core
         VkResult result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_DescriptorSetLayout);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create camera descriptor set layout!");
         
-        descriptorLayoutInfo.pBindings = &textureBinding;
+        std::array<VkDescriptorSetLayoutBinding, 2> textureBindings {
+            textureBinding,
+            textureBinding
+        };
+        textureBindings[1].binding = 1;
+
+        descriptorLayoutInfo.bindingCount = static_cast<uint32_t>(textureBindings.size());
+        descriptorLayoutInfo.pBindings = textureBindings.data();
         result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_TextureDescriptorSetLayout);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create texture descriptor set layout!");
 

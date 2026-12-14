@@ -35,7 +35,10 @@ namespace Core
             const ImageData& imageData,
             TextureColorSpace colorSpace = TextureColorSpace::SRGB) override;
         Unique<Mesh> CreateMesh(const MeshData& meshData) override;
-        Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties = {}) override;
+        Unique<Material> CreateMaterial(
+            const Texture2D& texture, 
+            const Texture2D& normalTexture, 
+            const MaterialProperties& properties = {}) override;
         
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
     private:

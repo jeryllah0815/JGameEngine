@@ -263,16 +263,22 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
     }
     
-    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture, const MaterialProperties& properties)
+    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture, const Texture2D& normalTexture, const MaterialProperties& properties)
     {
         const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
-        ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "Vulkan material requires a VulkanTexture2D!");
+        const auto* vulkanNormalTexture = dynamic_cast<const VulkanTexture2D*>(&normalTexture);
+        ENGINE_CORE_ASSERT(
+            vulkanTexture != nullptr &&
+            vulkanNormalTexture != nullptr, 
+            "Vulkan material requires a VulkanTexture2D!");
 
         return CreateUnique<VulkanMaterial>(
             m_VKDevice.GetLogicalDevice(),
             m_Pipeline.GetTextureDescriptorSetLayout(),
             vulkanTexture->GetImageView(),
             vulkanTexture->GetSampler(),
+            vulkanNormalTexture->GetImageView(),
+            vulkanNormalTexture->GetSampler(),
             properties);
     }
 

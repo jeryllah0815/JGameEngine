@@ -61,17 +61,25 @@ namespace Core {
 
         m_AnimStartTime = std::chrono::steady_clock::now();
         
+        ImageData flatNormalData{};
+        flatNormalData.Width = 1;
+        flatNormalData.Height = 1;
+        flatNormalData.Pixels = {128, 128, 255, 255};
+        m_FlatNormalTexture = m_GraphicsContext->CreateTexture2D(
+            flatNormalData,
+            TextureColorSpace::Linear);
+
         const MeshData meshData = MeshLoader::LoadOBJ("assets/models/horse.obj");
         m_TestMesh = m_GraphicsContext->CreateMesh(meshData);
       
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
         const auto normalImageData = ImageLoader::LoadRGBA8("assets/textures/Horse_NP.tga");
-        auto normalTexture = m_GraphicsContext->CreateTexture2D(normalImageData, TextureColorSpace::Linear);
+        m_TestNormalTexture = m_GraphicsContext->CreateTexture2D(normalImageData, TextureColorSpace::Linear);
         MaterialProperties horseProperties{};
         horseProperties.SpecularStrength = 0.15f;
         horseProperties.Shininess = 16.0f;
-        m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, horseProperties);
+        m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, horseProperties);
                   
         const MeshData primitiveCube = PrimitiveMeshes::CreateCube();
         m_TestMesh2 = m_GraphicsContext->CreateMesh(primitiveCube);
@@ -81,7 +89,7 @@ namespace Core {
         MaterialProperties cubeProperties{};
         cubeProperties.SpecularStrength = 0.8f;
         cubeProperties.Shininess = 64.0f;
-        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2, cubeProperties);
+        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2, *m_FlatNormalTexture, cubeProperties);
     
     }
 
@@ -117,12 +125,16 @@ namespace Core {
         m_GraphicsContext->WaitIdle();
 
         m_TestMaterial2.reset();
-        m_TestTexture2.reset();
         m_TestMaterial.reset();
+
+        m_TestTexture2.reset();
         m_TestTexture.reset();
+        m_TestNormalTexture.reset();
+        m_FlatNormalTexture.reset();
 
         m_TestMesh.reset();
         m_TestMesh2.reset();
+        
         m_GraphicsContext.reset();
 
         m_Window.reset();

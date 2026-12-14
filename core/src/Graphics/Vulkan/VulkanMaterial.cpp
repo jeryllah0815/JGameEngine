@@ -1,6 +1,9 @@
 #include "pch.h"
 #include "VulkanMaterial.h"
 #include "Debug/Assert.h"
+
+#include <array>
+
 namespace Core
 {
     VulkanMaterial::VulkanMaterial(
@@ -8,6 +11,8 @@ namespace Core
         VkDescriptorSetLayout layout,
         VkImageView imageView,
         VkSampler sampler,
+        VkImageView normalImageView,
+        VkSampler normalSampler,
         const MaterialProperties& properties)
         : Material(properties)
         , m_Device(device)
@@ -16,7 +21,9 @@ namespace Core
             device != VK_NULL_HANDLE &&
             layout != VK_NULL_HANDLE &&
             imageView != VK_NULL_HANDLE &&
-            sampler != VK_NULL_HANDLE,
+            sampler != VK_NULL_HANDLE &&
+            normalImageView != VK_NULL_HANDLE &&
+            normalSampler != VK_NULL_HANDLE,
             "Material requires valid Vulkan resources!");
 
         ENGINE_CORE_ASSERT(
@@ -29,7 +36,7 @@ namespace Core
 
         VkDescriptorPoolSize poolSize{};
         poolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        poolSize.descriptorCount = 1;
+        poolSize.descriptorCount = 2;
 
         VkDescriptorPoolCreateInfo poolInfo{};
         poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
@@ -52,21 +59,36 @@ namespace Core
 
         result = vkAllocateDescriptorSets(m_Device, &allocateInfo, &m_DescriptorSet);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocte material descriptor set!");
+        
+        std::array<VkDescriptorImageInfo, 2> imageInfos{};
 
-        VkDescriptorImageInfo imageInfo{};
-        imageInfo.imageView = imageView;
-        imageInfo.sampler = sampler;
-        imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        imageInfos[0].imageView = imageView;
+        imageInfos[0].sampler = sampler;
+        imageInfos[0].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
-        VkWriteDescriptorSet write{};
-        write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        write.dstSet = m_DescriptorSet;
-        write.dstBinding = 0;
-        write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        write.descriptorCount = 1;
-        write.pImageInfo = &imageInfo;
+        imageInfos[1].imageView = normalImageView;
+        imageInfos[1].sampler = normalSampler;
+        imageInfos[1].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
-        vkUpdateDescriptorSets(m_Device, 1, &write, 0, nullptr);
+        std::array<VkWriteDescriptorSet, 2> writes{};
+        for (uint32_t binding = 0; binding < static_cast<uint32_t>(writes.size()); binding++)
+        {
+            auto& write = writes[binding];
+
+            write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            write.dstSet = m_DescriptorSet;
+            write.dstBinding = binding;
+            write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+            write.descriptorCount = 1;
+            write.pImageInfo = &imageInfos[binding];
+        }
+
+        vkUpdateDescriptorSets(\
+            m_Device, 
+            static_cast<uint32_t>(writes.size()), 
+            writes.data(), 
+            0, 
+            nullptr);
     }
 
     VulkanMaterial::~VulkanMaterial()
