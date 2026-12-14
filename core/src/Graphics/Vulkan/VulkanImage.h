@@ -21,6 +21,7 @@ namespace Core
         ~VulkanImage();
 
         void TransitionLayout(VkCommandBuffer commandBuffer, VkImageLayout oldLayout, VkImageLayout newLayout);
+        void GenerateMipmaps(VkCommandBuffer commandBuffer, VkPhysicalDevice physicalDevice);
 
         VulkanImage(const VulkanImage&) = delete;
         VulkanImage& operator=(const VulkanImage&) = delete;
@@ -42,7 +43,7 @@ namespace Core
 
         uint32_t m_Width = 0;
         uint32_t m_Height = 0;
-        VkFormat m_Format = VK_FORMAT_UNDEFINED;
         uint32_t m_MipLevels = 1;
+        VkFormat m_Format = VK_FORMAT_UNDEFINED;
     };
 }

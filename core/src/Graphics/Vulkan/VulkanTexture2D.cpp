@@ -2,6 +2,7 @@
 #include "VulkanTexture2D.h"
 
 #include <utility>
+#include <bit>
 
 #include "VulkanDevice.h"
 #include "VulkanBuffer.h"
@@ -19,6 +20,9 @@ namespace Core
 
             const uint32_t width = imageData.Width, height = imageData.Height;
             const VkDeviceSize imageSize = static_cast<VkDeviceSize>(width) * height * 4;
+
+            const uint32_t largestDimension = width > height ? width : height;
+            const uint32_t mipLevels = std::bit_width(largestDimension);
 
             ENGINE_CORE_ASSERT(!imageData.Pixels.empty() && imageData.Pixels.size() == imageSize, "RGBA8 pixel data does not match image dimensions!");
 
@@ -38,8 +42,9 @@ namespace Core
                 width,
                 height,
                 VK_FORMAT_R8G8B8A8_SRGB,
-                VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-                VK_IMAGE_ASPECT_COLOR_BIT);
+                VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                VK_IMAGE_ASPECT_COLOR_BIT,
+                mipLevels);
 
             VulkanCommandBuffer commands(
                 device,
@@ -71,11 +76,8 @@ namespace Core
                 width,
                 height);
 
-            image->TransitionLayout(
-                commandBuffer,
-                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-
+            image->GenerateMipmaps(commandBuffer, physicalDevice);
+            
             result = vkEndCommandBuffer(commandBuffer);
 
             ENGINE_CORE_ASSERT(
@@ -167,10 +169,10 @@ namespace Core
         samplerInfo.compareEnable = VK_FALSE;
         samplerInfo.compareOp = VK_COMPARE_OP_ALWAYS;
 
-        samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
+        samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
         samplerInfo.mipLodBias = 0.0f;
         samplerInfo.minLod = 0.0f;
-        samplerInfo.maxLod = 0.0f;
+        samplerInfo.maxLod = static_cast<float>(m_Image->GetMipLevels() - 1);
 
         samplerInfo.borderColor = VK_BORDER_COLOR_FLOAT_OPAQUE_BLACK;
         samplerInfo.unnormalizedCoordinates = VK_FALSE;
