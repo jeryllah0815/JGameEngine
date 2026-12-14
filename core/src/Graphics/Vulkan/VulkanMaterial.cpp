@@ -83,7 +83,7 @@ namespace Core
             write.pImageInfo = &imageInfos[binding];
         }
 
-        vkUpdateDescriptorSets(\
+        vkUpdateDescriptorSets(
             m_Device, 
             static_cast<uint32_t>(writes.size()), 
             writes.data(), 

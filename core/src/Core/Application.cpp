@@ -18,6 +18,7 @@
 #include "Graphics/ImageLoader.h"
 #include "Graphics/DrawCommand.h"
 #include "Graphics/MeshLoader.h"
+#include "Graphics/MeshProcessing.h"
 
 namespace Core {
     
@@ -69,9 +70,10 @@ namespace Core {
             flatNormalData,
             TextureColorSpace::Linear);
 
-        const MeshData meshData = MeshLoader::LoadOBJ("assets/models/horse.obj");
+        MeshData meshData = MeshLoader::LoadOBJ("assets/models/horse.obj");
+        MeshProcessing::GenerateTangents(meshData);
         m_TestMesh = m_GraphicsContext->CreateMesh(meshData);
-      
+
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
         const auto normalImageData = ImageLoader::LoadRGBA8("assets/textures/Horse_NP.tga");
@@ -81,7 +83,8 @@ namespace Core {
         horseProperties.Shininess = 16.0f;
         m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, horseProperties);
                   
-        const MeshData primitiveCube = PrimitiveMeshes::CreateCube();
+        MeshData primitiveCube = PrimitiveMeshes::CreateCube();
+        MeshProcessing::GenerateTangents(primitiveCube);
         m_TestMesh2 = m_GraphicsContext->CreateMesh(primitiveCube);
 
         const auto imageData2 = ImageLoader::LoadRGBA8("assets/textures/cat2.jpg");
