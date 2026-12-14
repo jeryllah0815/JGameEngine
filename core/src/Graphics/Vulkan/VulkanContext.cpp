@@ -438,6 +438,11 @@ namespace Core
         m_Swapchain.Shutdown();
         m_Swapchain.Init(m_Window, m_VKDevice, m_Surface);
 
+        m_MSAASamples = m_VKDevice.FindSupportedSampleCount(m_Swapchain.GetFormat(), m_DepthFormat);
+        ENGINE_LOG_INFO(
+            "Selected MSAA target: {}x",
+            static_cast<uint32_t>(m_MSAASamples));
+
         const VkFormat newFormat = m_Swapchain.GetFormat();
 
         if (newFormat != oldFormat)

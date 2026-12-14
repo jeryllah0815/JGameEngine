@@ -20,6 +20,7 @@ namespace Core
         VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
         VkQueue GetPresentQueue() const { return m_PresentQueue; }
         VkFormat FindDepthFormat() const;
+        VkSampleCountFlagBits FindSupportedSampleCount(VkFormat colorFormat, VkFormat depthFormat) const;
 
         VulkanDevice(const VulkanDevice&) = delete;
         VulkanDevice& operator=(const VulkanDevice&) = delete;

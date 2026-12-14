@@ -47,6 +47,59 @@ namespace Core
         std::abort();
     }
 
+    VkSampleCountFlagBits VulkanDevice::FindSupportedSampleCount(VkFormat colorFormat, VkFormat depthFormat) const
+    {
+        ENGINE_CORE_ASSERT(m_PhysicalDevice != VK_NULL_HANDLE, "Sample-count selection requires a physical device!");
+
+        VkPhysicalDeviceProperties deviceProperties{};
+        vkGetPhysicalDeviceProperties(m_PhysicalDevice, &deviceProperties);
+
+        VkImageFormatProperties colorProperties{};
+        VkResult result = vkGetPhysicalDeviceImageFormatProperties(
+            m_PhysicalDevice,
+            colorFormat,
+            VK_IMAGE_TYPE_2D,
+            VK_IMAGE_TILING_OPTIMAL,
+            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+            0,
+            &colorProperties);
+
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported color attachment image format!");
+        
+        VkImageFormatProperties depthProperties{};
+        result = vkGetPhysicalDeviceImageFormatProperties(
+            m_PhysicalDevice,
+            depthFormat,
+            VK_IMAGE_TYPE_2D,
+            VK_IMAGE_TILING_OPTIMAL,
+            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+            0,
+            &depthProperties);
+
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported depth attachment image format!");
+        
+        const VkSampleCountFlags supported = 
+            deviceProperties.limits.framebufferColorSampleCounts &
+            deviceProperties.limits.framebufferDepthSampleCounts &
+            colorProperties.sampleCounts &
+            depthProperties.sampleCounts;
+
+        constexpr std::array<VkSampleCountFlagBits, 3> candidates = {
+            VK_SAMPLE_COUNT_4_BIT,
+            VK_SAMPLE_COUNT_2_BIT,
+            VK_SAMPLE_COUNT_1_BIT
+        };
+
+        for (const auto sampleCount : candidates)
+        {
+            if ((supported & sampleCount) != 0)
+                return sampleCount;
+        }
+
+        ENGINE_CORE_ASSERT(false, "No compatible sample count!");
+        std::abort();
+    }
+
     void VulkanDevice::PickPhysicalDevice()
     {
         uint32_t deviceCount = 0;

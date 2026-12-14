@@ -63,6 +63,7 @@ namespace Core
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         std::vector<Unique<VulkanImage>> m_DepthImages;
+        VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
 
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;

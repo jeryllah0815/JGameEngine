@@ -17,16 +17,19 @@ namespace Core
         VkFormat format,
         VkImageUsageFlags usage,
         VkImageAspectFlags aspect,
-        uint32_t mipLevels)
+        uint32_t mipLevels,
+        VkSampleCountFlagBits sampleCount)
     : m_Device(device)
     , m_Width(width)
     , m_Height(height)
     , m_MipLevels(mipLevels)
+    , m_SampleCount(sampleCount)
     , m_Format(format)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE && physicalDevice != VK_NULL_HANDLE, "Image creation requires valid devices!");
         ENGINE_CORE_ASSERT(width > 0 && height > 0, "Image dimensions must be greater than zero!");
-
+        ENGINE_CORE_ASSERT(sampleCount == VK_SAMPLE_COUNT_1_BIT || mipLevels == 1, "Multisampled images require exactly one mip level!");
+        
         const uint32_t largestDimension = width > height ? width : height;
         const uint32_t maxMipLevels = std::bit_width(largestDimension);
         ENGINE_CORE_ASSERT(mipLevels > 0 && mipLevels <= maxMipLevels, "Invalid mip-level count for image dimensons!");
@@ -42,7 +45,7 @@ namespace Core
         imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
         imageInfo.usage = usage;
         imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+        imageInfo.samples = m_SampleCount;
         imageInfo.flags = 0;
 
         VkResult result = vkCreateImage(m_Device, &imageInfo, nullptr, &m_Image);
@@ -157,6 +160,10 @@ namespace Core
             commandBuffer != VK_NULL_HANDLE && physicalDevice != VK_NULL_HANDLE,
             "Mipmap generation requires valid Vulkan handles");
             
+        ENGINE_CORE_ASSERT(
+            m_SampleCount == VK_SAMPLE_COUNT_1_BIT,
+            "Mipmap generation requires a single-sampled image!");
+
         if (m_MipLevels > 1)
         {
             VkFormatProperties properties{};

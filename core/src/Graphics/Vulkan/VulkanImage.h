@@ -16,7 +16,8 @@ namespace Core
             VkFormat format,
             VkImageUsageFlags usage,
             VkImageAspectFlags aspect,
-            uint32_t mipLevels = 1);
+            uint32_t mipLevels = 1,
+            VkSampleCountFlagBits sampleCount = VK_SAMPLE_COUNT_1_BIT);
 
         ~VulkanImage();
 
@@ -34,6 +35,7 @@ namespace Core
         uint32_t GetHeight() const { return m_Height; }
         VkFormat GetFormat() const { return m_Format; }
         uint32_t GetMipLevels() const { return m_MipLevels; }
+        VkSampleCountFlagBits GetSampleCount() const { return m_SampleCount; }
     private:
         VkDevice m_Device;
 
@@ -44,6 +46,7 @@ namespace Core
         uint32_t m_Width = 0;
         uint32_t m_Height = 0;
         uint32_t m_MipLevels = 1;
+        VkSampleCountFlagBits m_SampleCount = VK_SAMPLE_COUNT_1_BIT;
         VkFormat m_Format = VK_FORMAT_UNDEFINED;
     };
 }
