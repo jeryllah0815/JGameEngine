@@ -60,6 +60,11 @@ layout(set = 1, binding = 0) uniform sampler2D texSampler;
 
 layout(location = 0) out vec4 outColor;
 
+layout(push_constant) uniform MaterialPushConstants
+{
+    layout(offset = 64) vec4 SurfaceParameters;
+} materialData;
+
 void main()
 {
     vec3 normal = normalize(fragWorldNormal);
@@ -68,8 +73,8 @@ void main()
 
     float diffuse = max(dot(normal, towardLight), 0.0);
 
-    const float specularStrength = 0.5;
-    const float shininess = 32.0;
+    const float specularStrength = materialData.SurfaceParameters.x;
+    const float shininess = materialData.SurfaceParameters.y;
     float specular = 0.0;
 
     if (diffuse > 0.0)

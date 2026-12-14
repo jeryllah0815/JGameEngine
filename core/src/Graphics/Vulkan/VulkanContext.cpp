@@ -369,6 +369,22 @@ namespace Core
                 &draw.Model
             );
 
+            const MaterialProperties& properties = material->GetProperties();
+            const Math::Vec4 surfaceParameters {
+                properties.SpecularStrength,
+                properties.Shininess,
+                0.0f,
+                0.0f
+            };
+            vkCmdPushConstants(
+                commandBuffer,
+                m_Pipeline.GetPipelineLayout(),
+                VK_SHADER_STAGE_FRAGMENT_BIT,
+                static_cast<uint32_t>(sizeof(Math::Mat4)),
+                static_cast<uint32_t>(sizeof(surfaceParameters)),
+                &surfaceParameters
+            );
+
             vkCmdDrawIndexed(
                 commandBuffer, 
                 mesh->GetIndexCount(), 

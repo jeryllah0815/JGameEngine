@@ -132,6 +132,17 @@ namespace Core
         modelRange.offset = 0;
         modelRange.size = static_cast<uint32_t>(sizeof(Math::Mat4));
 
+        static_assert(sizeof(Math::Vec4) == 16);
+        VkPushConstantRange materialRange{};
+        materialRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+        materialRange.offset = static_cast<uint32_t>(sizeof(Math::Mat4));
+        materialRange.size = static_cast<uint32_t>(sizeof(Math::Vec4));
+        
+        const std::array<VkPushConstantRange, 2> pushConstantRanges = {
+            modelRange,
+            materialRange
+        };
+
         const std::array<VkDescriptorSetLayout, 2> setLayouts = {
             m_DescriptorSetLayout,
             m_TextureDescriptorSetLayout
@@ -141,8 +152,8 @@ namespace Core
         pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
         pipelineLayoutInfo.setLayoutCount = static_cast<uint32_t>(setLayouts.size()); 
         pipelineLayoutInfo.pSetLayouts = setLayouts.data();
-        pipelineLayoutInfo.pushConstantRangeCount = 1;
-        pipelineLayoutInfo.pPushConstantRanges = &modelRange;
+        pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstantRanges.size());
+        pipelineLayoutInfo.pPushConstantRanges = pushConstantRanges.data();
 
         VkPipelineLayout layout = VK_NULL_HANDLE;
         if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &layout) != VK_SUCCESS) 

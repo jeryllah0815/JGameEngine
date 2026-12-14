@@ -29,7 +29,7 @@ namespace Core
         virtual void RequestResize() = 0;
         virtual Unique<Texture2D> CreateTexture2D(const ImageData& imageData) = 0;
         virtual Unique<Mesh> CreateMesh(const MeshData& meshData) = 0;
-        virtual Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties) = 0;
+        virtual Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties = {}) = 0;
 
         static Unique<GraphicsContext> Create();
     };
