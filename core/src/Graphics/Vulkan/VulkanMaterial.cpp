@@ -7,8 +7,10 @@ namespace Core
         VkDevice device,
         VkDescriptorSetLayout layout,
         VkImageView imageView,
-        VkSampler sampler)
-        : m_Device(device)
+        VkSampler sampler,
+        const MaterialProperties& properties)
+        : Material(properties)
+        , m_Device(device)
     {
         ENGINE_CORE_ASSERT(
             device != VK_NULL_HANDLE &&
@@ -16,6 +18,14 @@ namespace Core
             imageView != VK_NULL_HANDLE &&
             sampler != VK_NULL_HANDLE,
             "Material requires valid Vulkan resources!");
+
+        ENGINE_CORE_ASSERT(
+            properties.SpecularStrength >= 0.0f,
+            "Material specular strength must be nonnegative!");
+
+        ENGINE_CORE_ASSERT(
+            properties.Shininess > 0.0f,
+            "Material shininess must be positive!");
 
         VkDescriptorPoolSize poolSize{};
         poolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;

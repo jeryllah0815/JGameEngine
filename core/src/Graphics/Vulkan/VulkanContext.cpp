@@ -263,7 +263,7 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
     }
     
-    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture)
+    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture, const MaterialProperties& properties)
     {
         const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
         ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "Vulkan material requires a VulkanTexture2D!");
@@ -272,7 +272,8 @@ namespace Core
             m_VKDevice.GetLogicalDevice(),
             m_Pipeline.GetTextureDescriptorSetLayout(),
             vulkanTexture->GetImageView(),
-            vulkanTexture->GetSampler());
+            vulkanTexture->GetSampler(),
+            properties);
     }
 
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws)

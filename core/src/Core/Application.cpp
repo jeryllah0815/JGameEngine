@@ -66,14 +66,20 @@ namespace Core {
       
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
-        m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture);
+        MaterialProperties horseProperties{};
+        horseProperties.SpecularStrength = 0.15f;
+        horseProperties.Shininess = 16.0f;
+        m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, horseProperties);
                   
         const MeshData primitiveCube = PrimitiveMeshes::CreateCube();
         m_TestMesh2 = m_GraphicsContext->CreateMesh(primitiveCube);
 
         const auto imageData2 = ImageLoader::LoadRGBA8("assets/textures/cat2.jpg");
         m_TestTexture2 = m_GraphicsContext->CreateTexture2D(imageData2);
-        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2);
+        MaterialProperties cubeProperties{};
+        cubeProperties.SpecularStrength = 0.8f;
+        cubeProperties.Shininess = 64.0f;
+        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2, cubeProperties);
     
     }
 

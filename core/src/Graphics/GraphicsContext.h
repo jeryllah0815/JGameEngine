@@ -5,6 +5,7 @@
 #include "Core/Window.h"
 
 #include "Graphics/DrawCommand.h"
+#include "Graphics/Material.h"
 
 namespace Core
 {
@@ -28,7 +29,7 @@ namespace Core
         virtual void RequestResize() = 0;
         virtual Unique<Texture2D> CreateTexture2D(const ImageData& imageData) = 0;
         virtual Unique<Mesh> CreateMesh(const MeshData& meshData) = 0;
-        virtual Unique<Material> CreateMaterial(const Texture2D& texture) = 0;
+        virtual Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties) = 0;
 
         static Unique<GraphicsContext> Create();
     };

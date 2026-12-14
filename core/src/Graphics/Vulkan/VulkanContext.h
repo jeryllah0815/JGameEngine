@@ -33,7 +33,7 @@ namespace Core
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
         Unique<Texture2D> CreateTexture2D(const ImageData& imageData) override;
         Unique<Mesh> CreateMesh(const MeshData& meshData) override;
-        Unique<Material> CreateMaterial(const Texture2D& texture) override;
+        Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties = {}) override;
         
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
     private:
@@ -66,7 +66,7 @@ namespace Core
         std::vector<Unique<VulkanImage>> m_DepthImages;
         VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         std::vector<Unique<VulkanImage>> m_ColorImages;
-        
+
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;
     };

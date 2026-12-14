@@ -13,7 +13,8 @@ namespace Core
             VkDevice device,
             VkDescriptorSetLayout layout,
             VkImageView imageView,
-            VkSampler sampler);
+            VkSampler sampler,
+            const MaterialProperties& properties);
 
         ~VulkanMaterial() override;
 
