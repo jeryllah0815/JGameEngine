@@ -23,13 +23,16 @@ layout(push_constant) uniform ObjectPushConstants
 layout(location = 0) out vec3 fragColor;
 layout(location = 1) out vec2 fragTexCoord;
 layout(location = 2) out vec3 fragWorldNormal;
+layout(location = 3) out vec3 fragWorldPosition;
 
 void main()
 {
-    gl_Position = ubo.Projection * ubo.View *
-                  objectData.Model * vec4(inPosition, 1.0);
+    vec4 worldPosition = objectData.Model * vec4(inPosition, 1.0);
+
+    gl_Position = ubo.Projection * ubo.View * worldPosition;
 
     mat3 normalMatrix = transpose(inverse(mat3(objectData.Model)));
+    fragWorldPosition = worldPosition.xyz;
     fragWorldNormal = normalMatrix * inNormal;
 
     fragColor = inColor;
@@ -42,6 +45,7 @@ void main()
 layout(location = 0) in vec3 fragColor;
 layout(location = 1) in vec2 fragTexCoord;
 layout(location = 2) in vec3 fragWorldNormal;
+layout(location = 3) in vec3 fragWorldPosition;
 
 layout(std140, set = 0, binding = 0) uniform UniformBufferObject
 {
@@ -60,18 +64,36 @@ void main()
 {
     vec3 normal = normalize(fragWorldNormal);
     vec3 towardLight = normalize(-ubo.LightDirectionAmbient.xyz);
+    vec3 towardCamera = normalize(ubo.CameraPosition.xyz - fragWorldPosition);
 
     float diffuse = max(dot(normal, towardLight), 0.0);
 
-    vec3 lighting =
-        vec3(ubo.LightDirectionAmbient.w) +
+    const float specularStrength = 0.5;
+    const float shininess = 32.0;
+    float specular = 0.0;
+
+    if (diffuse > 0.0)
+    {
+        vec3 reflectedLight =
+            reflect(-towardLight, normal);
+
+        specular = specularStrength * pow(
+            max(dot(towardCamera, reflectedLight), 0.0),
+            shininess);
+    }
+    vec3 lightRadiance =
         ubo.LightColorIntensity.rgb *
-        ubo.LightColorIntensity.w *
-        diffuse;
+        ubo.LightColorIntensity.w;
+
+    vec3 ambient = vec3(ubo.LightDirectionAmbient.w);
 
     vec4 albedo =
         texture(texSampler, fragTexCoord) *
         vec4(fragColor, 1.0);
 
-    outColor = vec4(albedo.rgb * lighting, albedo.a);
+    vec3 color =
+        albedo.rgb * (ambient + lightRadiance * diffuse) +
+        lightRadiance * specular;
+
+    outColor = vec4(color, albedo.a);
 }
