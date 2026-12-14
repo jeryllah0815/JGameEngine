@@ -92,7 +92,8 @@ namespace Core {
         MaterialProperties cubeProperties{};
         cubeProperties.SpecularStrength = 0.8f;
         cubeProperties.Shininess = 64.0f;
-        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2, *m_FlatNormalTexture, cubeProperties);
+
+        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_FlatNormalTexture, horseProperties);
     
     }
 
@@ -264,14 +265,16 @@ namespace Core {
             {
                 m_TestMesh.get(),
                 m_TestMaterial.get(),
-                Math::CreateRotationY(angle) * scale * centerToOrigin
+                Math::CreateTranslation(Math::Vec3{-2.0f, 0.0f, 0.0f}) * 
+                Math::CreateRotationY(angle) * 
+                scale * centerToOrigin
             },
             {
-                m_TestMesh2.get(),
+                m_TestMesh.get(),
                 m_TestMaterial2.get(),
-                Math::CreateTranslation(Math::Vec3{1.2f, 0.0f, 0.0f}) *
-                Math::CreateRotationY(-angle) *
-                Math::CreateScale(Math::Vec3{0.7f})
+                Math::CreateTranslation(Math::Vec3{1.0f, 0.0f, 0.0f}) *
+                Math::CreateRotationY(angle) *
+                scale * centerToOrigin
             }
         }};
 

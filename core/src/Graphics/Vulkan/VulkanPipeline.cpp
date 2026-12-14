@@ -301,6 +301,12 @@ namespace Core
         m_VertexAttributes[3].format = VK_FORMAT_R32G32B32_SFLOAT;
         m_VertexAttributes[3].offset = offsetof(Vertex, Normal);
 
+        m_VertexAttributes[4].binding = 0;
+        m_VertexAttributes[4].location = 4;
+        m_VertexAttributes[4].format = VK_FORMAT_R32G32B32A32_SFLOAT;
+        m_VertexAttributes[4].offset = offsetof(Vertex, Tangent);
+
+
         VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
         vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
         vertexInputInfo.vertexBindingDescriptionCount = 1;
