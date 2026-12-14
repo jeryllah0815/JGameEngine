@@ -14,5 +14,7 @@ namespace Core
 
         Math::Vec3 LightColor{1.0f};
         float LightIntensity = 1.0f;
+
+        Math::Vec3 CameraPosition{1.5f, 1.0f, 3.5f};
     };
 }

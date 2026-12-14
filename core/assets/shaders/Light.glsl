@@ -12,6 +12,7 @@ layout(std140, set = 0, binding = 0) uniform UniformBufferObject
     mat4 Projection;
     vec4 LightDirectionAmbient;
     vec4 LightColorIntensity;
+    vec4 CameraPosition;
 } ubo;
 
 layout(push_constant) uniform ObjectPushConstants
@@ -48,6 +49,7 @@ layout(std140, set = 0, binding = 0) uniform UniformBufferObject
     mat4 Projection;
     vec4 LightDirectionAmbient;
     vec4 LightColorIntensity;
+    vec4 CameraPosition;
 } ubo;
 
 layout(set = 1, binding = 0) uniform sampler2D texSampler;

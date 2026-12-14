@@ -122,11 +122,14 @@ namespace Core
             frameData.LightDirection,
             frameData.AmbientStrength,
         };
-        uniforms.LightIntensity = Math::Vec4 {
+        uniforms.LightIntensity = Math::Vec4{
             frameData.LightColor,
             frameData.LightIntensity
         };
-
+        uniforms.CameraPosition = Math::Vec4{
+            frameData.CameraPosition,
+            1.0f  
+        };
         frame.UpdateUniformBuffer(uniforms);
         
         RecordCommandBuffer(imageIndex, frame, draws);

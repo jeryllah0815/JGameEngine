@@ -11,5 +11,7 @@ namespace Core
 
         alignas(16) Math::Vec4 LightDirectionAmbient{};
         alignas(16) Math::Vec4 LightIntensity{};
+
+        alignas(16) Math::Vec4 CameraPosition{}; //vec4 because it keeps gpu layout straightforward
     };
 }

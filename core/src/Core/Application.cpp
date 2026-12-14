@@ -214,7 +214,7 @@ namespace Core {
         RenderFrameData frameData{};
 
         frameData.View = Math::CreateLookAt(
-            Math::Vec3{1.5f, 1.0f, 3.5f},
+            frameData.CameraPosition,
             Math::Vec3{0.0f, 0.0f, 0.0f},
             Math::Vec3{0.0f, 1.0f, 0.0f});
 
