@@ -117,8 +117,16 @@ namespace Core
         UniformBufferObject uniforms{};
         uniforms.View = frameData.View;
         uniforms.Projection = frameData.Projection;
-
         uniforms.Projection[1][1] *= -1.0f;
+        uniforms.LightDirectionAmbient = Math::Vec4{
+            frameData.LightDirection,
+            frameData.AmbientStrength,
+        };
+        uniforms.LightIntensity = Math::Vec4 {
+            frameData.LightColor,
+            frameData.LightIntensity
+        };
+
         frame.UpdateUniformBuffer(uniforms);
         
         RecordCommandBuffer(imageIndex, frame, draws);
@@ -376,7 +384,7 @@ namespace Core
     void VulkanContext::CreatePipeline()
     {
         const VkDevice device = m_VKDevice.GetLogicalDevice(); 
-        auto shader = CreateShared<VulkanShader>(device, "assets/shaders/Basic.glsl");
+        auto shader = CreateShared<VulkanShader>(device, "assets/shaders/Light.glsl");
         m_Pipeline.Init(
             device, 
             m_Swapchain.GetFormat(), 
@@ -469,7 +477,7 @@ namespace Core
         m_MSAASamples = m_VKDevice.FindSupportedSampleCount(
             m_Swapchain.GetFormat(),
             m_DepthFormat);
-            
+
         if (newFormat != oldFormat || m_MSAASamples != oldSamples)
         {
             m_Pipeline.Shutdown();

@@ -44,7 +44,7 @@ namespace Core
         uniformBinding.binding = 0;
         uniformBinding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
         uniformBinding.descriptorCount = 1;
-        uniformBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+        uniformBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
         
         VkDescriptorSetLayoutBinding textureBinding{};
         textureBinding.binding = 0;
@@ -277,6 +277,11 @@ namespace Core
         m_VertexAttributes[2].location = 2;
         m_VertexAttributes[2].format = VK_FORMAT_R32G32_SFLOAT;
         m_VertexAttributes[2].offset = offsetof(Vertex, TexCoord);
+
+        m_VertexAttributes[3].binding = 0;
+        m_VertexAttributes[3].location = 3;
+        m_VertexAttributes[3].format = VK_FORMAT_R32G32B32_SFLOAT;
+        m_VertexAttributes[3].offset = offsetof(Vertex, Normal);
 
         VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
         vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;

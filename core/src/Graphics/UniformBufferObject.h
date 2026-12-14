@@ -8,5 +8,8 @@ namespace Core
     {
         alignas(16) Math::Mat4 View{1.0f};
         alignas(16) Math::Mat4 Projection{1.0f};
+
+        alignas(16) Math::Vec4 LightDirectionAmbient{};
+        alignas(16) Math::Vec4 LightIntensity{};
     };
 }
