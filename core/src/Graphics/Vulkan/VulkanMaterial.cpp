@@ -3,6 +3,7 @@
 #include "Debug/Assert.h"
 
 #include <array>
+#include <cmath>
 
 namespace Core
 {
@@ -33,6 +34,11 @@ namespace Core
         ENGINE_CORE_ASSERT(
             properties.Shininess > 0.0f,
             "Material shininess must be positive!");
+
+        ENGINE_CORE_ASSERT(
+            std::isfinite(properties.NormalStrength) &&
+            properties.NormalStrength >= 0.0f,
+            "Material normal strength must be finite and nonnegative!");
 
         VkDescriptorPoolSize poolSize{};
         poolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;

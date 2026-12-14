@@ -100,9 +100,17 @@ void main()
         surfaceNormal);
 
     vec3 tangentNormal = texture(normalSampler, fragTexCoord).rgb * 2.0 - 1.0;
+    
+    float normalStrength = materialData.SurfaceParameters.z;
 
-    vec3 normal = normalize(tangentToWorld * tangentNormal);
-        
+    vec3 normal = surfaceNormal;
+
+    if (normalStrength > 0.0)
+    {
+        tangentNormal.xy *= normalStrength;
+        normal = normalize(tangentToWorld * tangentNormal);
+    }    
+    
     vec3 towardLight = normalize(-ubo.LightDirectionAmbient.xyz);
     vec3 towardCamera = normalize(ubo.CameraPosition.xyz - fragWorldPosition);
 

@@ -6,6 +6,7 @@ namespace Core
     {
         float SpecularStrength = 0.5f;
         float Shininess = 32.0f;
+        float NormalStrength = 1.0f;
     };
 
     class Material

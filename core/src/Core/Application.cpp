@@ -81,6 +81,7 @@ namespace Core {
         MaterialProperties horseProperties{};
         horseProperties.SpecularStrength = 0.15f;
         horseProperties.Shininess = 16.0f;
+        horseProperties.NormalStrength = 1.0f;
         m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, horseProperties);
                   
         MeshData primitiveCube = PrimitiveMeshes::CreateCube();
@@ -93,7 +94,10 @@ namespace Core {
         cubeProperties.SpecularStrength = 0.8f;
         cubeProperties.Shininess = 64.0f;
 
-        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_FlatNormalTexture, horseProperties);
+        MaterialProperties comparisonProperties = horseProperties;
+        comparisonProperties.NormalStrength = 2.0f;
+
+        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, comparisonProperties);
     
     }
 

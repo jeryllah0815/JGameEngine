@@ -379,7 +379,7 @@ namespace Core
             const Math::Vec4 surfaceParameters {
                 properties.SpecularStrength,
                 properties.Shininess,
-                0.0f,
+                properties.NormalStrength,
                 0.0f
             };
             vkCmdPushConstants(
