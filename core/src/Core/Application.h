@@ -54,6 +54,7 @@ namespace Core {
         Unique<Mesh> m_TestMesh;
         Unique<Texture2D> m_TestTexture;
         Unique<Material> m_TestMaterial;
+        Unique<Mesh> m_TestMesh2;
         Unique<Texture2D> m_TestTexture2;
         Unique<Material> m_TestMaterial2;
 

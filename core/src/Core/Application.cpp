@@ -63,11 +63,14 @@ namespace Core {
         
         const MeshData meshData = MeshLoader::LoadOBJ("assets/models/horse.obj");
         m_TestMesh = m_GraphicsContext->CreateMesh(meshData);
-
+      
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
         m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture);
-        
+                  
+        const MeshData primitiveCube = PrimitiveMeshes::CreateCube();
+        m_TestMesh2 = m_GraphicsContext->CreateMesh(primitiveCube);
+
         const auto imageData2 = ImageLoader::LoadRGBA8("assets/textures/cat2.jpg");
         m_TestTexture2 = m_GraphicsContext->CreateTexture2D(imageData2);
         m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture2);
@@ -111,6 +114,7 @@ namespace Core {
         m_TestTexture.reset();
 
         m_TestMesh.reset();
+        m_TestMesh2.reset();
         m_GraphicsContext.reset();
 
         m_Window.reset();
@@ -233,11 +237,18 @@ namespace Core {
         const Math::Mat4 scale =
             Math::CreateScale(Math::Vec3{0.005f});
 
-        const std::array<DrawCommand, 1> draws = {{
+        const std::array<DrawCommand, 2> draws = {{
             {
                 m_TestMesh.get(),
                 m_TestMaterial.get(),
                 Math::CreateRotationY(angle) * scale * centerToOrigin
+            },
+            {
+                m_TestMesh2.get(),
+                m_TestMaterial2.get(),
+                Math::CreateTranslation(Math::Vec3{1.2f, 0.0f, 0.0f}) *
+                Math::CreateRotationY(-angle) *
+                Math::CreateScale(Math::Vec3{0.7f})
             }
         }};
 

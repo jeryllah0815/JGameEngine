@@ -14,7 +14,8 @@ namespace
     struct VertexKey
     {
         int Position;
-        int TexCoord;
+        int TexCoord;   
+        int Normal;
 
         bool operator==(const VertexKey&) const = default;
     };
@@ -25,12 +26,14 @@ namespace
     {
         size_t operator()(const VertexKey& key) const noexcept
         {
-            const auto position = std::hash<int>{}(key.Position);
-            const auto texCoord = std::hash<int>{}(key.TexCoord);
-            return position ^ (
-                texCoord + 0x9e3779b9u +
-                (position << 6u) +
-                (position >> 2u));
+            size_t seed = std::hash<int>{}(key.Position);
+            
+            for (const int component : {key.TexCoord, key.Normal})
+            {
+                const auto hash = std::hash<int>{}(component);
+                seed ^= hash + 0x9e3779b9u + (seed << 6u) + (seed >> 2u);
+            }
+            return seed;
         }
     };
 }
@@ -70,7 +73,12 @@ namespace Core::MeshLoader
 
             for (const auto& index : shape.mesh.indices)
             {
-                const VertexKey key{index.vertex_index, index.texcoord_index};
+                ENGINE_CORE_ASSERT(
+                    index.normal_index >= 0 &&
+                    static_cast<size_t>(index.normal_index) < attributes.normals.size() / 3,
+                    "OBJ requires valid normals; enable normals when exporting!");
+
+                const VertexKey key{index.vertex_index, index.texcoord_index, index.normal_index};
 
                 const auto existing = uniqueVertices.find(key);
 
@@ -115,6 +123,12 @@ namespace Core::MeshLoader
                     "OBJ has too many vertices!");
 
                 const auto vertexIndex = static_cast<uint32_t>(mesh.Vertices.size());
+
+                const auto normalOffset = static_cast<size_t>(index.normal_index) * 3;
+                for (size_t axis = 0; axis < 3; axis++)
+                {
+                    vertex.Normal[axis] = static_cast<float>(attributes.normals[normalOffset + axis]);
+                }
 
                 mesh.Vertices.push_back(vertex);
                 uniqueVertices.emplace(key, vertexIndex);

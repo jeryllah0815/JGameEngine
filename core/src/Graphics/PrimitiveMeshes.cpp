@@ -53,6 +53,27 @@ namespace Core::PrimitiveMeshes
             20, 21, 22,  22, 23, 20
         };
 
+        constexpr float faceNormals[6][3] = {
+            { 0.0f,  0.0f,  1.0f}, // Front
+            { 0.0f,  0.0f, -1.0f}, // Back
+            {-1.0f,  0.0f,  0.0f}, // Left
+            { 1.0f,  0.0f,  0.0f}, // Right
+            { 0.0f,  1.0f,  0.0f}, // Top
+            { 0.0f, -1.0f,  0.0f}  // Bottom
+        };
+
+
+        for (int face = 0; face < 6; ++face)
+        {
+            for (int corner = 0; corner < 4; ++corner)
+            {
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                    mesh.Vertices[face * 4 + corner].Normal[axis] =
+                        faceNormals[face][axis];
+                }
+            }
+        }
         return mesh;
     }
 }
