@@ -19,6 +19,7 @@ namespace Core
         QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device);
         VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
         VkQueue GetPresentQueue() const { return m_PresentQueue; }
+        float GetSamplerAnisotropy() const { return m_SamplerAnisotropy; }
         VkFormat FindDepthFormat() const;
         VkSampleCountFlagBits FindSupportedSampleCount(VkFormat colorFormat, VkFormat depthFormat) const;
 
@@ -43,5 +44,6 @@ namespace Core
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
 
         const std::vector<const char*> m_DeviceExtensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
+        float m_SamplerAnisotropy = 1.0f;
     };
 }

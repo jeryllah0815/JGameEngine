@@ -2,6 +2,8 @@
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
 #include <set>
+#include <algorithm>
+
 namespace Core
 {
     void VulkanDevice::Init(VkInstance instance, VkSurfaceKHR surface)
@@ -15,7 +17,8 @@ namespace Core
     void VulkanDevice::Shutdown()
     {
         if(m_LogicalDevice == VK_NULL_HANDLE) return;
-
+        m_SamplerAnisotropy = 1.0f;
+        
         vkDestroyDevice(m_LogicalDevice, nullptr);
         m_LogicalDevice = VK_NULL_HANDLE;
         m_GraphicsQueue= VK_NULL_HANDLE;
@@ -165,8 +168,25 @@ namespace Core
         createInfo.pQueueCreateInfos = queueCreateInfos.data();
         createInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
 
+        VkPhysicalDeviceFeatures supportedFeatures{};
+        vkGetPhysicalDeviceFeatures(m_PhysicalDevice, &supportedFeatures);
+
         VkPhysicalDeviceFeatures deviceFeatures{};
-        //deviceFeatures.geometryShader = VK_TRUE;
+        m_SamplerAnisotropy = 1.0f;
+
+        if (supportedFeatures.samplerAnisotropy)
+        {
+            deviceFeatures.samplerAnisotropy = VK_TRUE;
+
+            VkPhysicalDeviceProperties properties{};
+            vkGetPhysicalDeviceProperties(
+                m_PhysicalDevice,
+                &properties);
+
+            const float requestedAnisostropy = 8.0f;
+
+            m_SamplerAnisotropy = std::min(requestedAnisostropy, properties.limits.maxSamplerAnisotropy);
+        }
         
         createInfo.pEnabledFeatures = &deviceFeatures;
         createInfo.enabledExtensionCount = static_cast<uint32_t>(m_DeviceExtensions.size());

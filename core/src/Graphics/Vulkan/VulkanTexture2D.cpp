@@ -126,12 +126,13 @@ namespace Core
             device.GetGraphicsQueue(),
             imageData);
 
-        return CreateUnique<VulkanTexture2D>(device.GetLogicalDevice(), std::move(image));
+        return CreateUnique<VulkanTexture2D>(device.GetLogicalDevice(), std::move(image), device.GetSamplerAnisotropy());
     }
 
     VulkanTexture2D::VulkanTexture2D(
         VkDevice device,
-        Unique<VulkanImage> image)
+        Unique<VulkanImage> image,
+        float anisotropy)
         : m_Device(device),
           m_Image(std::move(image))
     {
@@ -143,7 +144,7 @@ namespace Core
             m_Image != nullptr,
             "Texture requires an image!");
 
-        CreateSampler();
+        CreateSampler(anisotropy);
     }
 
     VulkanTexture2D::~VulkanTexture2D()
@@ -152,8 +153,12 @@ namespace Core
             vkDestroySampler(m_Device, m_Sampler, nullptr);
     }
 
-    void VulkanTexture2D::CreateSampler()
+    void VulkanTexture2D::CreateSampler(float anisotropy)
     {  
+        ENGINE_CORE_ASSERT(
+            anisotropy >= 1.0f,
+            "Sampler anisotropy must be at least 1!");
+        
         VkSamplerCreateInfo samplerInfo{};
         samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
         samplerInfo.magFilter = VK_FILTER_LINEAR;
@@ -163,8 +168,8 @@ namespace Core
         samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
         samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
 
-        samplerInfo.anisotropyEnable = VK_FALSE;
-        samplerInfo.maxAnisotropy = 1.0f;
+        samplerInfo.anisotropyEnable = anisotropy > 1.0f ? VK_TRUE : VK_FALSE;
+        samplerInfo.maxAnisotropy = anisotropy;
         
         samplerInfo.compareEnable = VK_FALSE;
         samplerInfo.compareOp = VK_COMPARE_OP_ALWAYS;

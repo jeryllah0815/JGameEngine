@@ -13,9 +13,11 @@ namespace Core
     class VulkanTexture2D : public Texture2D
     {
     public:
-        static Unique<VulkanTexture2D> Create(VulkanDevice& device, const ImageData& imageData);
+        static Unique<VulkanTexture2D> Create(
+            VulkanDevice& device, 
+            const ImageData& imageData);
     public:
-        VulkanTexture2D(VkDevice device, Unique<VulkanImage> image);
+        VulkanTexture2D(VkDevice device, Unique<VulkanImage> image, float anisotropy);
         ~VulkanTexture2D() override;
 
         VulkanTexture2D(const VulkanTexture2D&) = delete;
@@ -29,7 +31,7 @@ namespace Core
         uint32_t GetWidth() const override { return m_Image->GetWidth(); }
         uint32_t GetHeight() const override { return m_Image->GetHeight(); }
     private:
-        void CreateSampler();
+        void CreateSampler(float anisotropy);
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
 
