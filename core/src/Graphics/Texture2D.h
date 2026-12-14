@@ -4,6 +4,12 @@
 
 namespace Core
 {
+    enum class TextureColorSpace
+    {
+        SRGB,
+        Linear
+    };
+    
     class Texture2D
     {
     public:

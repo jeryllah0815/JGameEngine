@@ -15,7 +15,8 @@ namespace Core
     public:
         static Unique<VulkanTexture2D> Create(
             VulkanDevice& device, 
-            const ImageData& imageData);
+            const ImageData& imageData,
+            TextureColorSpace colorSpace);
     public:
         VulkanTexture2D(VkDevice device, Unique<VulkanImage> image, float anisotropy);
         ~VulkanTexture2D() override;

@@ -253,9 +253,9 @@ namespace Core
         }
     }
 
-    Unique<Texture2D> VulkanContext::CreateTexture2D(const ImageData& imageData)
+    Unique<Texture2D> VulkanContext::CreateTexture2D(const ImageData& imageData, TextureColorSpace colorSpace)
     {
-        return VulkanTexture2D::Create(m_VKDevice, imageData);
+        return VulkanTexture2D::Create(m_VKDevice, imageData, colorSpace);
     }
 
     Unique<Mesh> VulkanContext::CreateMesh(const MeshData& meshData)

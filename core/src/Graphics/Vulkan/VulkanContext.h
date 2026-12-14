@@ -31,7 +31,9 @@ namespace Core
         void Shutdown() override;
         
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
-        Unique<Texture2D> CreateTexture2D(const ImageData& imageData) override;
+        Unique<Texture2D> CreateTexture2D(
+            const ImageData& imageData,
+            TextureColorSpace colorSpace = TextureColorSpace::SRGB) override;
         Unique<Mesh> CreateMesh(const MeshData& meshData) override;
         Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties = {}) override;
         

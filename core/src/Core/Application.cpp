@@ -66,6 +66,8 @@ namespace Core {
       
         const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
         m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
+        const auto normalImageData = ImageLoader::LoadRGBA8("assets/textures/Horse_NP.tga");
+        auto normalTexture = m_GraphicsContext->CreateTexture2D(normalImageData, TextureColorSpace::Linear);
         MaterialProperties horseProperties{};
         horseProperties.SpecularStrength = 0.15f;
         horseProperties.Shininess = 16.0f;

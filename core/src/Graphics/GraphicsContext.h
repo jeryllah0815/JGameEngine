@@ -5,6 +5,7 @@
 #include "Core/Window.h"
 
 #include "Graphics/DrawCommand.h"
+#include "Graphics/Texture2D.h"
 #include "Graphics/Material.h"
 
 namespace Core
@@ -27,7 +28,9 @@ namespace Core
         virtual void Shutdown() = 0;
 
         virtual void RequestResize() = 0;
-        virtual Unique<Texture2D> CreateTexture2D(const ImageData& imageData) = 0;
+        virtual Unique<Texture2D> CreateTexture2D(
+            const ImageData& imageData,
+            TextureColorSpace colorSpace = TextureColorSpace::SRGB) = 0;
         virtual Unique<Mesh> CreateMesh(const MeshData& meshData) = 0;
         virtual Unique<Material> CreateMaterial(const Texture2D& texture, const MaterialProperties& properties = {}) = 0;
 

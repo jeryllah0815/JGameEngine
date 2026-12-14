@@ -14,7 +14,13 @@ namespace Core
 {
     namespace
     {
-        Unique<VulkanImage> UploadImageRGBA8(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t graphicFamily, VkQueue graphicQueue, const ImageData& imageData)
+        Unique<VulkanImage> UploadImageRGBA8(
+            VkDevice device, 
+            VkPhysicalDevice physicalDevice, 
+            uint32_t graphicFamily, 
+            VkQueue graphicQueue, 
+            const ImageData& imageData,
+            VkFormat format)
         {
             ENGINE_CORE_ASSERT(imageData.Width > 0 && imageData.Height > 0, "Image upload requires positive dimensions!");
 
@@ -41,7 +47,7 @@ namespace Core
                 physicalDevice,
                 width,
                 height,
-                VK_FORMAT_R8G8B8A8_SRGB,
+                format,
                 VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
                 VK_IMAGE_ASPECT_COLOR_BIT,
                 mipLevels);
@@ -109,7 +115,7 @@ namespace Core
         }
     }
     
-    Unique<VulkanTexture2D> VulkanTexture2D::Create(VulkanDevice& device, const ImageData& imageData)
+    Unique<VulkanTexture2D> VulkanTexture2D::Create(VulkanDevice& device, const ImageData& imageData, TextureColorSpace colorSpace)
     {
         ENGINE_CORE_ASSERT(device.GetLogicalDevice() != VK_NULL_HANDLE && device.GetPhysicalDevice() != VK_NULL_HANDLE, "Texture Creation requires an initialized device!");
 
@@ -119,12 +125,14 @@ namespace Core
 
         ENGINE_CORE_ASSERT(queueFamilies.graphicsFamily.has_value(), "Texture upload requires a graphics queue!");
 
+        const VkFormat format = colorSpace == TextureColorSpace::SRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
         auto image = UploadImageRGBA8(
             device.GetLogicalDevice(),
             physicalDevice,
             queueFamilies.graphicsFamily.value(),
             device.GetGraphicsQueue(),
-            imageData);
+            imageData,
+            format);
 
         return CreateUnique<VulkanTexture2D>(device.GetLogicalDevice(), std::move(image), device.GetSamplerAnisotropy());
     }
