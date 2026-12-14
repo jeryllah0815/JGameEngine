@@ -12,7 +12,12 @@ namespace Core
         VulkanPipeline() = default;
         ~VulkanPipeline() = default;
 
-        void Init(VkDevice device, VkFormat colorFormat, VkFormat depthFormat, const VulkanShader& shaders);
+        void Init(
+            VkDevice device,
+            VkFormat colorFormat, 
+            VkFormat depthFormat, 
+            VkSampleCountFlagBits samples,
+            const VulkanShader& shaders);
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
@@ -52,5 +57,6 @@ namespace Core
         std::array<VkVertexInputAttributeDescription, 3> m_VertexAttributes;  
         VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;    
         VkDescriptorSetLayout m_TextureDescriptorSetLayout = VK_NULL_HANDLE; 
+        VkSampleCountFlagBits m_Samples = VK_SAMPLE_COUNT_1_BIT;
     };
 }

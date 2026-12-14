@@ -43,6 +43,7 @@ namespace Core
         void CreateFramebuffers();
         bool RecreateSwapchain();
         void CreateDepthResources();
+        void CreateColorResources();
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
@@ -64,7 +65,8 @@ namespace Core
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
         std::vector<Unique<VulkanImage>> m_DepthImages;
         VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-
+        std::vector<Unique<VulkanImage>> m_ColorImages;
+        
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         uint32_t m_CurrentFrame = 0;
     };

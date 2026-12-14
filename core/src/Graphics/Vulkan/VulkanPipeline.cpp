@@ -21,7 +21,12 @@ namespace Core
         VkPipelineDynamicStateCreateInfo dynamicState;
     };
     
-    void VulkanPipeline::Init(VkDevice device, VkFormat colorFormat, VkFormat depthFormat, const VulkanShader& shaders)
+    void VulkanPipeline::Init(
+        VkDevice device, 
+        VkFormat colorFormat, 
+        VkFormat depthFormat, 
+        VkSampleCountFlagBits samples,
+        const VulkanShader& shaders)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Pipeline requires a valid device!");
         ENGINE_CORE_ASSERT(
@@ -33,6 +38,7 @@ namespace Core
             "Shutdown the existing pipeline before initializing!");
         
         m_Device = device;
+        m_Samples = samples;
 
         VkDescriptorSetLayoutBinding uniformBinding{};
         uniformBinding.binding = 0;
@@ -113,6 +119,8 @@ namespace Core
         m_TextureDescriptorSetLayout = VK_NULL_HANDLE;
         m_RenderPass = VK_NULL_HANDLE;
         m_Device = VK_NULL_HANDLE;
+
+        m_Samples = VK_SAMPLE_COUNT_1_BIT;
     }
 
     VkPipelineLayout VulkanPipeline::CreatePipelineLayout(VkDevice device)
@@ -145,15 +153,17 @@ namespace Core
 
     VkRenderPass VulkanPipeline::CreateRenderPass(VkDevice device, VkFormat colorFormat, VkFormat depthFormat)
     {
+        const bool multisampled = m_Samples != VK_SAMPLE_COUNT_1_BIT;
+
         VkAttachmentDescription colorAttachment{};
         colorAttachment.format = colorFormat;
-        colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        colorAttachment.samples = m_Samples;
         colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        colorAttachment.storeOp = multisampled ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
         colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
         colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
         colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        colorAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        colorAttachment.finalLayout = multisampled ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
 
         VkAttachmentReference colorAttachmentRef{};
         colorAttachmentRef.attachment = 0;
@@ -161,7 +171,7 @@ namespace Core
 
         VkAttachmentDescription depthAttachment{};
         depthAttachment.format = depthFormat;
-        depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        depthAttachment.samples = m_Samples;
         depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
         depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
         depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
@@ -173,11 +183,26 @@ namespace Core
         depthAttachmentRef.attachment = 1;
         depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
+        VkAttachmentDescription resolveAttachment{};
+        resolveAttachment.format = colorFormat;
+        resolveAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        resolveAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        resolveAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        resolveAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        resolveAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        resolveAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        resolveAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+        VkAttachmentReference resolveAttachmentRef{};
+        resolveAttachmentRef.attachment = 2;
+        resolveAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
         VkSubpassDescription subpass{};
         subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
         subpass.colorAttachmentCount = 1;
         subpass.pColorAttachments = &colorAttachmentRef;
         subpass.pDepthStencilAttachment = &depthAttachmentRef;
+        subpass.pResolveAttachments = multisampled ? &resolveAttachmentRef : nullptr;
 
         const VkPipelineStageFlags attachmentStages = 
             VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
@@ -198,14 +223,15 @@ namespace Core
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
-        const std::array<VkAttachmentDescription, 2> attachments = {
+        const std::array<VkAttachmentDescription, 3> attachments = {
             colorAttachment,
-            depthAttachment
+            depthAttachment,
+            resolveAttachment
         };
 
         VkRenderPassCreateInfo renderPassInfo{};
         renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-        renderPassInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
+        renderPassInfo.attachmentCount = multisampled ? 3u : 2u;
         renderPassInfo.pAttachments = attachments.data();
         renderPassInfo.subpassCount = 1;
         renderPassInfo.pSubpasses = &subpass;
@@ -304,7 +330,7 @@ namespace Core
         VkPipelineMultisampleStateCreateInfo multisampling{};
         multisampling.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
         multisampling.sampleShadingEnable = VK_FALSE;
-        multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+        multisampling.rasterizationSamples = m_Samples;
         multisampling.minSampleShading = 1.0f;
         multisampling.pSampleMask = nullptr;
         multisampling.alphaToCoverageEnable = VK_FALSE;
