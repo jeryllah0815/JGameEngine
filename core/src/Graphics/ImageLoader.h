@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "Core/base.h"
+
 namespace Core
 {
     struct ImageData
@@ -16,6 +18,6 @@ namespace Core
 
     namespace ImageLoader
     {
-        ImageData LoadRGBA8(const std::string& filepath);
+        CORE_API ImageData LoadRGBA8(const std::string& filepath);
     }
 }
