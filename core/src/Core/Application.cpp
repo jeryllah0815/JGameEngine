@@ -213,6 +213,7 @@ namespace Core {
             case SDL_EVENT_MOUSE_MOTION:
             {
                 Input::UpdateMousePosition(event.motion.x, event.motion.y);    
+                Input::AccumulateMouseDelta(event.motion.xrel, event.motion.yrel);
                 break;
             } 
             case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:

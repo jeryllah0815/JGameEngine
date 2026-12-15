@@ -26,11 +26,13 @@ namespace Core
     private:
         void OnEvent(Event& event);
         void SetMouseLookActive(bool enabled);
+        void UpdateLook(PerspectiveCamera& camera);
 
         Window& m_Window;
         EventDispatcher& m_Dispatcher;
 
         std::vector<std::pair<EventType, ListenerID>> m_Subscriptions;
         float m_MovementSpeed = 3.0f;
+        float m_MouseSensitivity = 0.1f;
     };
 }

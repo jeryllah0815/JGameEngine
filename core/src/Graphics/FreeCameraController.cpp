@@ -2,6 +2,7 @@
 #include "FreeCameraController.h"
 
 #include <cmath>
+#include <algorithm>
 
 #include "Debug/Assert.h"
 #include "Core/Input.h"
@@ -9,6 +10,8 @@
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
 #include "Math/VectorFunctions.h"
+#include "Math/MatrixFunctions.h"
+#include "Math/TrigonometricFunctions.h"
 #include "PerspectiveCamera.h"
 
 namespace Core
@@ -116,7 +119,8 @@ namespace Core
             deltaTimeSeconds >= 0.0f,
             "Camera delta time must be finite and nonnegative!");
 
-
+        UpdateLook(camera);
+        
         const auto& view = camera.GetView();
 
         const Math::Vec3 right{
@@ -175,5 +179,52 @@ namespace Core
             position + forward,
             cameraUp
         );
-    };
+    }
+
+    void FreeCameraController::UpdateLook(PerspectiveCamera& camera)
+    {
+        if (!IsMouseLookActive())
+            return;
+
+        const auto [deltaX, deltaY] = Input::GetMouseDelta();
+
+        if (deltaX == 0.0f && deltaY == 0.0f)
+            return;
+
+        const auto& view = camera.GetView();
+
+        const Math::Vec3 currentForward = Math::Normalize(
+            Math::Vec3{
+                -view[0][2],
+                -view[1][2],
+                -view[2][2]
+            });
+
+        float yaw = Math::Atan2(currentForward.z, currentForward.x);
+
+        float pitch = Math::Asin(std::clamp(currentForward.y, -1.0f, 1.0f));
+
+        yaw += Math::ToRadians(deltaX * m_MouseSensitivity);
+        pitch -= Math::ToRadians(deltaY * m_MouseSensitivity);
+
+        const float pitchLimit = Math::ToRadians(89.0f);
+
+        pitch = std::clamp(pitch, -pitchLimit, pitchLimit);
+
+        const float cosPitch = Math::Cos(pitch);
+
+        const Math::Vec3 forward = Math::Normalize(
+            Math::Vec3{
+                cosPitch * Math::Cos(yaw),
+                Math::Sin(pitch),
+                cosPitch * Math::Sin(yaw)
+            });
+
+        const Math::Vec3 position = camera.GetPosition();
+
+        camera.SetView(
+            position,
+            position + forward,
+            Math::Vec3{0.0f, 1.0f, 0.0f});
+    }
 }
