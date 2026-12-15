@@ -1,11 +1,13 @@
 #include "pch.h"
 #include "Window.h"
-#include "SDL3/SDL.h"
+
+#include <format>
+#include <SDL3/SDL.h>
+
 #include "Graphics/Renderer.h"
 namespace Core {
-    Window::Window(const WindowProps& props, EventDispatcher* eventDispatcher) 
-        : m_EventDispatcher(eventDispatcher) {
-
+    Window::Window(const WindowProps& props)
+    {
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
 
         switch(Renderer::GetAPI())

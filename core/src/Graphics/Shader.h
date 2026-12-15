@@ -1,4 +1,5 @@
 #pragma once
+#include <string> 
 #include "Core/base.h"
 
 namespace Core

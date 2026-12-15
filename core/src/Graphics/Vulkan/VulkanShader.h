@@ -1,9 +1,11 @@
 #pragma once
-#include "Core/base.h"
-#include <volk.h>
 #include <vector>
+#include <string>
+#include <unordered_map>
+#include <volk.h>
 #include <shaderc/shaderc.hpp>
-
+    
+#include "Core/base.h"
 #include "Graphics/Shader.h"
 #include "VulkanDevice.h"
 
@@ -13,11 +15,11 @@ namespace Core
     {   
     public:
         VulkanShader(VkDevice device, const std::string& filepath);
-        virtual ~VulkanShader() override;
-        virtual void Bind() const override;
-        virtual void Unbind() const override;
+        ~VulkanShader() override;
+        void Bind() const override;
+        void Unbind() const override;
 
-        virtual const std::string& GetName() const override { return m_Name; }
+        const std::string& GetName() const override { return m_Name; }
         const std::vector<VkPipelineShaderStageCreateInfo>& GetShaderStages() const { return m_ShaderStages; }
 
         VulkanShader(const VulkanShader&) = delete;

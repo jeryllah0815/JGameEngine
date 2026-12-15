@@ -26,7 +26,7 @@ namespace Core
         void Dispatch(Event& event);
 
     private:
-        std::unordered_map<EventType, std::vector<Shared<Listener>>> m_listeners;
-        ListenerID m_nextID = 0;
+        std::unordered_map<EventType, std::vector<Shared<Listener>>> m_Listeners;
+        ListenerID m_NextID = 0;
     };
 }

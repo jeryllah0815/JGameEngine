@@ -27,7 +27,7 @@ namespace Core
 
         VkCommandBuffer GetCommandBuffer() const { return m_CommandBuffer->GetHandle(); }
         VkFence GetFrameFence() const { return m_FrameFence; }
-        VkSemaphore GetImageAvailableSemaphore() const { return m_imageAvailableSemaphore; }
+        VkSemaphore GetImageAvailableSemaphore() const { return m_ImageAvailableSemaphore; }
         VkDescriptorSet GetDescriptorSet() const { return m_DescriptorSet; }
     private:
         void CreateSyncObjects();
@@ -38,7 +38,7 @@ namespace Core
 
         Unique<VulkanCommandBuffer> m_CommandBuffer;
         VkFence m_FrameFence = VK_NULL_HANDLE;
-        VkSemaphore m_imageAvailableSemaphore = VK_NULL_HANDLE;
+        VkSemaphore m_ImageAvailableSemaphore = VK_NULL_HANDLE;
         Unique<VulkanBuffer> m_UniformBuffer;
 
         VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;

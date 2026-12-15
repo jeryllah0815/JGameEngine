@@ -63,7 +63,7 @@ namespace Core
         VkSemaphoreCreateInfo semaphoreInfo{};
         semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-        VkResult res = vkCreateSemaphore(m_Device, &semaphoreInfo, nullptr, &m_imageAvailableSemaphore);
+        VkResult res = vkCreateSemaphore(m_Device, &semaphoreInfo, nullptr, &m_ImageAvailableSemaphore);
 
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to create Image-available Semaphore!");
 
@@ -80,10 +80,10 @@ namespace Core
 
     void VulkanFrameResource::DestroySyncObjects()
     {
-        if (m_imageAvailableSemaphore != VK_NULL_HANDLE)
+        if (m_ImageAvailableSemaphore != VK_NULL_HANDLE)
         {
-            vkDestroySemaphore(m_Device, m_imageAvailableSemaphore, nullptr);
-            m_imageAvailableSemaphore = VK_NULL_HANDLE;
+            vkDestroySemaphore(m_Device, m_ImageAvailableSemaphore, nullptr);
+            m_ImageAvailableSemaphore = VK_NULL_HANDLE;
         }
 
         if (m_FrameFence != VK_NULL_HANDLE)

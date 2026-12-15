@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "VulkanValidator.h"
 
+#include <cstring>
+
 namespace Core 
 {
     void VulkanValidator::PopulateExtsAndLayers(std::vector<const char*>& outExtensions, std::vector<const char*>& outLayers)

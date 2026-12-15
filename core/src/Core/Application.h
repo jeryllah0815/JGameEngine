@@ -58,8 +58,8 @@ namespace Core {
     private:
         static Application* s_Instance;
 
-        bool isRunning = false;
-        std::string m_name;
+        bool m_IsRunning = false;
+        std::string m_Name;
         CommandLineArgs m_CommandLineArgs;
         Unique<Window> m_Window;
         Unique<EventDispatcher> m_EventDispatcher;

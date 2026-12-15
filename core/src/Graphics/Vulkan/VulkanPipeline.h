@@ -1,6 +1,8 @@
 #pragma once
 #include <volk.h>
 #include <array>
+#include <vector>
+
 #include "Core/base.h"
 #include "VulkanShader.h"
 
@@ -51,7 +53,6 @@ namespace Core
         VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
         VkRenderPass m_RenderPass = VK_NULL_HANDLE;
 
-        bool m_blendEnabled = false;
         std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
         VkVertexInputBindingDescription m_VertexBindings{};
         std::array<VkVertexInputAttributeDescription, 5> m_VertexAttributes;  

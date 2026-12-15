@@ -2,6 +2,7 @@
 #include "VulkanContext.h"
 
 #include <array>
+#include <format>
 #include <SDL3/SDL_vulkan.h>
 
 #include "VulkanImage.h"

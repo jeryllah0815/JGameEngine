@@ -1,5 +1,9 @@
 #include "pch.h"
 #include "VulkanBuffer.h"
+
+#include <cstddef>
+#include <cstring>
+
 #include "Core/base.h"
 #include "VulkanUtility.h"
 

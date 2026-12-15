@@ -14,19 +14,15 @@
 
 #include "Graphics/Renderer.h"
 #include "Graphics/RenderFrameData.h"
-#include "Graphics/PrimitiveMeshes.h"
-#include "Graphics/ImageLoader.h"
 #include "Graphics/DrawCommand.h"
-#include "Graphics/MeshLoader.h"
-#include "Graphics/MeshProcessing.h"
 
 namespace Core {
     
     Application* Application::s_Instance = nullptr;
 
     Application::Application(const std::string& name, CommandLineArgs args)
-        : m_CommandLineArgs(args)
-        , m_name(name)
+        : m_Name(name)
+        , m_CommandLineArgs(args)
     {
         Logger::Init();
         if (s_Instance) 
@@ -51,9 +47,7 @@ namespace Core {
         ENGINE_CORE_ASSERT(initialized, std::format("Failed to initialize SDL: {0}", SDL_GetError()).c_str());
 
         m_EventDispatcher = CreateUnique<EventDispatcher>();
-        m_Window = CreateUnique<Window>(
-            WindowProps(m_name.c_str(), 1280, 720), 
-            m_EventDispatcher.get());
+        m_Window = CreateUnique<Window>(WindowProps(m_Name.c_str(), 1280, 720));
 
         m_GraphicsContext = GraphicsContext::Create();
         ENGINE_CORE_ASSERT(m_GraphicsContext != nullptr, "Failed to create graphics context!");
@@ -76,9 +70,9 @@ namespace Core {
         ENGINE_LOG_INFO("Application is running!");
 
         //Temporary event loop
-        isRunning = true;
+        m_IsRunning = true;
         auto previousFrameTime = std::chrono::steady_clock::now();
-        while (isRunning) 
+        while (m_IsRunning) 
         {
             Input::BeginFrame();
             SDL_Window* window = m_Window->GetSDLWindow();
@@ -98,7 +92,7 @@ namespace Core {
             previousFrameTime = currentFrameTime;
             m_DeltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
 
-            if (!isRunning)
+            if (!m_IsRunning)
                 break;
         
             if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
@@ -229,7 +223,7 @@ namespace Core {
 
     void Application::OnWindowClose(Event& event) 
     {
-        isRunning = false;
+        m_IsRunning = false;
     }
 
     template <typename T, typename... Args>

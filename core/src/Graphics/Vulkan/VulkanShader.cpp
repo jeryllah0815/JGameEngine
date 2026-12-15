@@ -1,9 +1,12 @@
 #include "pch.h"
+#include "VulkanShader.h"
+
+#include <cstring>
 #include <fstream>
 #include <format>
 #include <iterator>
 #include <utility>
-#include "VulkanShader.h"
+
 namespace Core
 {
     static VkShaderStageFlagBits ShaderStageToVulkan(shaderc_shader_kind kind)
@@ -17,8 +20,8 @@ namespace Core
     }
 
     VulkanShader::VulkanShader(VkDevice device, const std::string& filepath)
-    : m_FilePath(filepath)
-    , m_Device(device)
+    : m_Device(device)
+    , m_FilePath(filepath)
     {
         ENGINE_CORE_ASSERT(m_Device != VK_NULL_HANDLE, "Cannot create a shader without a valid device!");
         

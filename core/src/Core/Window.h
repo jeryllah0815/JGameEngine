@@ -1,6 +1,5 @@
 #pragma once
 #include "Core/base.h"
-#include "Events/EventDispatcher.h"
 
 class SDL_Window;
 
@@ -19,22 +18,20 @@ namespace Core
     class CORE_API Window
     {
     public:
-        Window(const WindowProps& props = WindowProps(), EventDispatcher* eventDispatcher = nullptr);
+        Window(const WindowProps& props = WindowProps());
         ~Window();
 
-        SDL_Window* GetSDLWindow() const { return m_Window; }
+        void SetRelativeMouseMode(bool enabled);
 
+        SDL_Window* GetSDLWindow() const { return m_Window; }
+        bool IsRelativeMouseModeEnabled() const;
+        bool HasInputFocus() const;
+        
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
         Window(Window&&) = delete;
         Window& operator=(Window&&) = delete;
-
-
-        void SetRelativeMouseMode(bool enabled);
-        bool IsRelativeMouseModeEnabled() const;
-        bool HasInputFocus() const;
     private:
         SDL_Window* m_Window = nullptr;
-        EventDispatcher* m_EventDispatcher = nullptr;
     };
 } // namespace Core

@@ -8,16 +8,16 @@ namespace Core
 {
     ListenerID EventDispatcher::Subscribe(EventType type, EventCallback callback)
     {
-        const ListenerID id = m_nextID++; 
-        m_listeners[type].push_back(CreateShared<Listener>(id, std::move(callback)));
+        const ListenerID id = m_NextID++; 
+        m_Listeners[type].push_back(CreateShared<Listener>(id, std::move(callback)));
         return id;
     }
 
     void EventDispatcher::Unsubscribe(EventType type, ListenerID listenerID)
     {
-        auto it = m_listeners.find(type);
+        auto it = m_Listeners.find(type);
 
-        if (it == m_listeners.end())
+        if (it == m_Listeners.end())
             return;
 
         auto& listeners = it->second;
@@ -32,15 +32,15 @@ namespace Core
         });
 
         if (listeners.empty())
-            m_listeners.erase(it);
+            m_Listeners.erase(it);
     }
 
     void EventDispatcher::Dispatch(Event& event)
     {
-        auto it = m_listeners.find(event.type);
+        auto it = m_Listeners.find(event.type);
         
         // If no listeners, return early
-        if (it == m_listeners.end()) return;
+        if (it == m_Listeners.end()) return;
 
         const auto snapshot = it->second;
         for (const auto& listener : snapshot) {
