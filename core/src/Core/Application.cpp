@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <array>
+#include <algorithm>
 
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
@@ -111,6 +112,7 @@ namespace Core {
 
         //Temporary event loop
         isRunning = true;
+        auto previousFrameTime = std::chrono::steady_clock::now();
         while (isRunning) 
         {
             SDL_Window* window = m_Window->GetSDLWindow();
@@ -124,13 +126,19 @@ namespace Core {
             }
 
             HandleEvent();
-            
+           
+            const auto currentFrameTime = std::chrono::steady_clock::now();
+            const float elapsedSeconds = std::chrono::duration<float>(currentFrameTime - previousFrameTime).count();
+            previousFrameTime = currentFrameTime;
+            m_DeltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
+
             if (!isRunning)
                 break;
-            
+        
             if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
                 continue;
 
+            Update(m_DeltaTimeSeconds);
             DrawFrame();
         }
         
@@ -214,6 +222,19 @@ namespace Core {
         }
     }
 
+    void Application::Update(float deltaTimeSeconds)
+    {
+        const auto flags =
+        SDL_GetWindowFlags(m_Window->GetSDLWindow());
+
+        if (flags & SDL_WINDOW_INPUT_FOCUS)
+        {
+            m_CameraController.Update(
+                m_Camera,
+                deltaTimeSeconds);
+        }
+    }
+
     void Application::DrawFrame()
     {
         int width = 0;
@@ -253,7 +274,7 @@ namespace Core {
         frameData.View = m_Camera.GetView();
         frameData.Projection = m_Camera.GetProjection();
         frameData.CameraPosition = m_Camera.GetPosition();
-        
+
         const float angleDegrees = static_cast<float>(
             std::fmod(
                 elapsedSeconds * rotationDegreesPerSecond,

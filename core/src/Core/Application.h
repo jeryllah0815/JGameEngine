@@ -7,6 +7,8 @@
 #include "Graphics/Texture2D.h"
 #include "Graphics/Material.h"
 #include "Graphics/PerspectiveCamera.h"
+#include "Graphics/FreeCameraController.h"
+
 
 #include <string>
 #include <chrono>
@@ -37,6 +39,7 @@ namespace Core {
     private:
         void HandleEvent();
         void HandleEvent(const SDL_Event& event);
+        void Update(float deltaTimeSeconds);
         void DrawFrame();
         void OnWindowClose(Event& event);
         
@@ -53,7 +56,9 @@ namespace Core {
         Unique<GraphicsContext> m_GraphicsContext;
 
         PerspectiveCamera m_Camera;
-        
+        FreeCameraController m_CameraController;
+        float m_DeltaTimeSeconds = 0.0f;
+
         Unique<Mesh> m_TestMesh;
         Unique<Texture2D> m_TestTexture;
         Unique<Texture2D> m_TestNormalTexture;
