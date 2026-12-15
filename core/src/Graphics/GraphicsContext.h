@@ -36,7 +36,8 @@ namespace Core
             const Texture2D& texture, 
             const Texture2D& normalTexture,
             const MaterialProperties& properties = {}) = 0;
-
+        virtual const Texture2D& GetSceneColorTexture() const = 0;
+        
         static Unique<GraphicsContext> Create();
     };
 }

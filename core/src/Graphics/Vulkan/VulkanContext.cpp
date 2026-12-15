@@ -290,6 +290,14 @@ namespace Core
             properties);
     }
 
+    const Texture2D& VulkanContext::GetSceneColorTexture() const
+    {
+        const auto& target = m_OffscreenTargets[m_CurrentFrame];
+        ENGINE_CORE_ASSERT(target != nullptr, "Scene color texture requires an initialized render target!");
+
+        return target->GetColorTexture();
+    }
+
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
@@ -346,7 +354,7 @@ namespace Core
         passInfo.renderPass = pipeline.GetRenderPass();
         passInfo.framebuffer = framebuffer;
         passInfo.renderArea.offset = {0, 0};
-        passInfo.renderArea.extent = m_Swapchain.GetExtent();
+        passInfo.renderArea.extent = extent;
         passInfo.clearValueCount = static_cast<uint32_t>(clearValues.size());
         passInfo.pClearValues = clearValues.data();
 

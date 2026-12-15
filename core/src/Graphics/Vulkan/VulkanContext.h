@@ -41,6 +41,7 @@ namespace Core
             const Texture2D& normalTexture, 
             const MaterialProperties& properties = {}) override;
         
+        const Texture2D& GetSceneColorTexture() const override;
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
     private:
         void CreateInstance();
