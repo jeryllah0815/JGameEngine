@@ -16,6 +16,7 @@
 #include "VulkanFrameResource.h"
 #include "VulkanImage.h"
 #include "VulkanMesh.h"
+#include "VulkanRenderTarget.h"
 
 namespace Core
 {
@@ -49,6 +50,7 @@ namespace Core
         bool RecreateSwapchain();
         void CreateDepthResources();
         void CreateColorResources();
+        void CreateOffscreenResources();
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
@@ -61,15 +63,18 @@ namespace Core
         VulkanDevice m_VKDevice;  
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
+        VulkanPipeline m_OffscreenPipeline;
         
         std::vector<Unique<VulkanImage>> m_ColorImages;
         std::vector<Unique<VulkanImage>> m_DepthImages;
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
 
+        std::array<Unique<VulkanRenderTarget>, s_MaxFramesInFlight> m_OffscreenTargets{};
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
         VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+        VkExtent2D m_OffscreenExtent{1280, 720};
         uint32_t m_CurrentFrame = 0;
         bool m_SwapchainNeedsRebuild = false;
     };

@@ -63,6 +63,8 @@ namespace Core
                 m_Pipeline.GetCameraDescriptorSetLayout());
         }
         m_CurrentFrame = 0;
+
+        CreateOffscreenResources();
     }
 
     void VulkanContext::RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData)
@@ -195,7 +197,12 @@ namespace Core
 
         for (auto& frame : m_FrameResources)
             frame.reset();
-        m_CurrentFrame = 0;        
+        m_CurrentFrame = 0;      
+        
+        for (auto& target : m_OffscreenTargets)
+            target.reset();
+
+        m_OffscreenPipeline.Shutdown();
         
         m_Framebuffers.clear();
         m_DepthImages.clear();
@@ -575,6 +582,37 @@ namespace Core
                 1,
                 m_MSAASamples
             ));
+        }
+    }
+
+    void VulkanContext::CreateOffscreenResources()
+    {
+        const VkDevice device = m_VKDevice.GetLogicalDevice();
+
+        constexpr VkFormat colorFormat = VK_FORMAT_R8G8B8A8_SRGB;
+
+        const VkSampleCountFlagBits samples = m_VKDevice.FindSupportedSampleCount(colorFormat, m_DepthFormat);
+
+        auto shader = CreateShared<VulkanShader>(
+            device,
+            "assets/shaders/Light.glsl");
+
+        m_OffscreenPipeline.Init(
+            device,
+            colorFormat,
+            m_DepthFormat,
+            samples,
+            *shader,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+        for (auto& target : m_OffscreenTargets)
+        {
+            target = CreateUnique<VulkanRenderTarget>(
+                m_VKDevice,
+                m_OffscreenPipeline.GetRenderPass(),
+                m_OffscreenExtent,
+                m_DepthFormat,
+                samples);
         }
     }
 }
