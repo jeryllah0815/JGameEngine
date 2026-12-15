@@ -26,7 +26,8 @@ namespace Core
         VkFormat colorFormat, 
         VkFormat depthFormat, 
         VkSampleCountFlagBits samples,
-        const VulkanShader& shaders)
+        const VulkanShader& shaders,
+        VkImageLayout finalColorLayout)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Pipeline requires a valid device!");
         ENGINE_CORE_ASSERT(
@@ -74,7 +75,7 @@ namespace Core
         const auto& shaderStages = shaders.GetShaderStages();
 
         m_PipelineLayout = CreatePipelineLayout(device);
-        m_RenderPass = CreateRenderPass(device, colorFormat, depthFormat);
+        m_RenderPass = CreateRenderPass(device, colorFormat, depthFormat, finalColorLayout);
         
         auto colorAttachment = ConfigureColorBlendAttachmentState();
         PipelineCreateConfig config{};
@@ -169,7 +170,11 @@ namespace Core
         return layout;
     }
 
-    VkRenderPass VulkanPipeline::CreateRenderPass(VkDevice device, VkFormat colorFormat, VkFormat depthFormat)
+    VkRenderPass VulkanPipeline::CreateRenderPass(
+        VkDevice device, 
+        VkFormat colorFormat, 
+        VkFormat depthFormat,
+        VkImageLayout finalColorLayout)
     {
         const bool multisampled = m_Samples != VK_SAMPLE_COUNT_1_BIT;
 
@@ -181,7 +186,7 @@ namespace Core
         colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
         colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
         colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        colorAttachment.finalLayout = multisampled ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        colorAttachment.finalLayout = multisampled ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : finalColorLayout;
 
         VkAttachmentReference colorAttachmentRef{};
         colorAttachmentRef.attachment = 0;
@@ -209,7 +214,7 @@ namespace Core
         resolveAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
         resolveAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
         resolveAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        resolveAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        resolveAttachment.finalLayout = finalColorLayout;
 
         VkAttachmentReference resolveAttachmentRef{};
         resolveAttachmentRef.attachment = 2;
@@ -227,6 +232,12 @@ namespace Core
             VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
             VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
 
+        const std::array<VkAttachmentDescription, 3> attachments = {
+            colorAttachment,
+            depthAttachment,
+            resolveAttachment
+        };
+
         VkSubpassDependency dependency{};
         dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
         dependency.dstSubpass = 0;
@@ -241,11 +252,22 @@ namespace Core
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
-        const std::array<VkAttachmentDescription, 3> attachments = {
-            colorAttachment,
-            depthAttachment,
-            resolveAttachment
-        };
+        const bool sampledOutput = finalColorLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    
+        std::array<VkSubpassDependency, 2> dependencies{};
+        dependencies[0] = dependency;
+        
+        if (sampledOutput)
+        {
+            auto& outputDependency = dependencies[1];
+            outputDependency.srcSubpass = 0;
+            outputDependency.dstSubpass = VK_SUBPASS_EXTERNAL;
+
+            outputDependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+            outputDependency.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+            outputDependency.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+            outputDependency.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+        }
 
         VkRenderPassCreateInfo renderPassInfo{};
         renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
@@ -253,8 +275,8 @@ namespace Core
         renderPassInfo.pAttachments = attachments.data();
         renderPassInfo.subpassCount = 1;
         renderPassInfo.pSubpasses = &subpass;
-        renderPassInfo.dependencyCount = 1;
-        renderPassInfo.pDependencies = &dependency;
+        renderPassInfo.dependencyCount = sampledOutput ? 2u : 1u;
+        renderPassInfo.pDependencies = dependencies.data();
         
         VkRenderPass renderPass = VK_NULL_HANDLE;
         if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) 

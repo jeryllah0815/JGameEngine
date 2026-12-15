@@ -19,7 +19,8 @@ namespace Core
             VkFormat colorFormat, 
             VkFormat depthFormat, 
             VkSampleCountFlagBits samples,
-            const VulkanShader& shaders);
+            const VulkanShader& shaders,
+            VkImageLayout finalColorLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
@@ -35,7 +36,11 @@ namespace Core
 
     private:
         VkPipelineLayout CreatePipelineLayout(VkDevice device);
-        VkRenderPass CreateRenderPass(VkDevice device, VkFormat colorFormat, VkFormat depthFormat);
+        VkRenderPass CreateRenderPass(
+            VkDevice device, 
+            VkFormat colorFormat, 
+            VkFormat depthFormat,
+            VkImageLayout finalColorLayout);
 
         VkPipelineDynamicStateCreateInfo ConfigureDynamicStateInfo();
         VkPipelineVertexInputStateCreateInfo ConfigureVertexInputInfo();
