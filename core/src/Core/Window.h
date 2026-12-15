@@ -1,7 +1,7 @@
 #pragma once
 #include "Core/base.h"
 
-class SDL_Window;
+struct SDL_Window;
 
 namespace Core 
 {

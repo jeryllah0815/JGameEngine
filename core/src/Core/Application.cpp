@@ -16,6 +16,8 @@
 #include "Graphics/RenderFrameData.h"
 #include "Graphics/DrawCommand.h"
 
+#include "UI/ImGuiLayer.h"
+
 namespace Core {
     
     Application* Application::s_Instance = nullptr;
@@ -53,6 +55,8 @@ namespace Core {
         ENGINE_CORE_ASSERT(m_GraphicsContext != nullptr, "Failed to create graphics context!");
 
         m_GraphicsContext->Init(m_Window.get());
+
+        m_ImGuiLayer = CreateUnique<ImGuiLayer>(*m_Window);
 
         m_EventDispatcher->Subscribe(
             EventType::WindowClose, 
@@ -108,6 +112,8 @@ namespace Core {
 
         OnShutdown();
 
+
+        m_ImGuiLayer.reset();
         m_GraphicsContext.reset();
         m_Window.reset();
 
@@ -124,6 +130,9 @@ namespace Core {
 
     void Application::HandleEvent(const SDL_Event& event)
     {
+        if (m_ImGuiLayer)
+            m_ImGuiLayer->ProcessEvent(event);
+
         switch (event.type)
         {
             case SDL_EVENT_QUIT:

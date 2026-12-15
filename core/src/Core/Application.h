@@ -14,6 +14,8 @@
 union SDL_Event;
 
 namespace Core {
+    class ImGuiLayer;
+
     struct CommandLineArgs
     {
         int count = 0;
@@ -64,6 +66,7 @@ namespace Core {
         Unique<Window> m_Window;
         Unique<EventDispatcher> m_EventDispatcher;
         Unique<GraphicsContext> m_GraphicsContext;
+        Unique<ImGuiLayer> m_ImGuiLayer;
         
         PerspectiveCamera m_Camera;
         Unique<FreeCameraController> m_CameraController;
