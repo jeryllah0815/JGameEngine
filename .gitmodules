@@ -19,3 +19,6 @@
 [submodule "core/external/mikktspace"]
 	path = core/external/mikktspace
 	url = https://github.com/mmikk/MikkTSpace.git
+[submodule "core/external/imgui"]
+	path = core/external/imgui
+	url = https://github.com/ocornut/imgui.git
