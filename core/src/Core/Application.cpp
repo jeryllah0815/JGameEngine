@@ -2,8 +2,6 @@
 #include "Application.h"
 #include "SDL3/SDL.h"
 
-#include <cmath>
-#include <array>
 #include <algorithm>
 #include <format>
 
@@ -48,70 +46,29 @@ namespace Core {
     {
         Renderer::SetAPI(RendererAPI::Vulkan);
 
-        if (!SDL_Init(SDL_INIT_VIDEO))
-        {
-            ENGINE_CORE_ASSERT(false, std::format("Failed to initialize SDL: {0}", SDL_GetError()).c_str());
-        }
+        const bool initialized = SDL_Init(SDL_INIT_VIDEO);
+
+        ENGINE_CORE_ASSERT(initialized, std::format("Failed to initialize SDL: {0}", SDL_GetError()).c_str());
 
         m_EventDispatcher = CreateUnique<EventDispatcher>();
-        m_Window = CreateUnique<Window>(WindowProps(m_name.c_str(), 1280, 720), m_EventDispatcher.get());
+        m_Window = CreateUnique<Window>(
+            WindowProps(m_name.c_str(), 1280, 720), 
+            m_EventDispatcher.get());
 
         m_GraphicsContext = GraphicsContext::Create();
-        if (m_GraphicsContext)
-            m_GraphicsContext->Init(m_Window.get());
+        ENGINE_CORE_ASSERT(m_GraphicsContext != nullptr, "Failed to create graphics context!");
 
-        m_EventDispatcher->Subscribe(EventType::WindowClose, [this](Event& e) { OnWindowClose(e); });
+        m_GraphicsContext->Init(m_Window.get());
 
-        m_AnimStartTime = std::chrono::steady_clock::now();
-        
-        ImageData flatNormalData{};
-        flatNormalData.Width = 1;
-        flatNormalData.Height = 1;
-        flatNormalData.Pixels = {128, 128, 255, 255};
-        m_FlatNormalTexture = m_GraphicsContext->CreateTexture2D(
-            flatNormalData,
-            TextureColorSpace::Linear);
-
-        MeshData meshData = MeshLoader::LoadOBJ("assets/models/horse.obj");
-        MeshProcessing::GenerateTangents(meshData);
-        m_TestMesh = m_GraphicsContext->CreateMesh(meshData);
-
-        const auto imageData = ImageLoader::LoadRGBA8("assets/textures/Horse.tga");
-        m_TestTexture = m_GraphicsContext->CreateTexture2D(imageData);
-        const auto normalImageData = ImageLoader::LoadRGBA8("assets/textures/Horse_NP.tga");
-        m_TestNormalTexture = m_GraphicsContext->CreateTexture2D(normalImageData, TextureColorSpace::Linear);
-        MaterialProperties horseProperties{};
-        horseProperties.SpecularStrength = 0.15f;
-        horseProperties.Shininess = 16.0f;
-        horseProperties.NormalStrength = 1.0f;
-        m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, horseProperties);
-                  
-        const auto imageData2 = ImageLoader::LoadRGBA8("assets/textures/cat2.jpg");
-        m_TestTexture2 = m_GraphicsContext->CreateTexture2D(imageData2);
-        MaterialProperties comparisonProperties = horseProperties;
-        comparisonProperties.NormalStrength = 2.0f;
-
-        m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, comparisonProperties);
-        
-        m_DrawCommands[0] = {
-            m_TestMesh.get(),
-            m_TestMaterial.get(),
-            Math::Mat4{1.0f}
-        };
-
-        m_DrawCommands[1] = {
-            m_TestMesh.get(),
-            m_TestMaterial2.get(),
-            Math::Mat4{1.0f}
-        };
-        m_Camera.SetView(
-            Math::Vec3{1.5f, 1.0f, 3.5f},
-            Math::Vec3{0.0f},
-            Math::Vec3{0.0f, 1.0f, 0.0f});
+        m_EventDispatcher->Subscribe(
+            EventType::WindowClose, 
+            [this](Event& e) { OnWindowClose(e); });
 
         m_CameraController = CreateUnique<FreeCameraController>(
             *m_Window,
             *m_EventDispatcher);
+
+        OnInit();
     }
 
     void Application::Run()
@@ -152,24 +109,14 @@ namespace Core {
         }
         
         m_GraphicsContext->WaitIdle();
-        m_DrawCommands = {};
-        
-        m_TestMaterial2.reset();
-        m_TestMaterial.reset();
 
-        m_TestTexture2.reset();
-        m_TestTexture.reset();
-        m_TestNormalTexture.reset();
-        m_FlatNormalTexture.reset();
-
-        m_TestMesh.reset();
-        m_TestMesh2.reset();
-        
-        m_GraphicsContext.reset();
-        
         m_CameraController.reset();
 
+        OnShutdown();
+
+        m_GraphicsContext.reset();
         m_Window.reset();
+
         SDL_Quit();
     }
 
@@ -237,35 +184,12 @@ namespace Core {
 
     void Application::Update(float deltaTimeSeconds)
     {
-        const auto flags =
-        SDL_GetWindowFlags(m_Window->GetSDLWindow());
-
-        if (flags & SDL_WINDOW_INPUT_FOCUS)
+        if (m_Window->HasInputFocus())
         {
-            m_CameraController->Update(
-                m_Camera,
-                deltaTimeSeconds);
+            m_CameraController->Update(m_Camera, deltaTimeSeconds);
         }
 
-        const auto now = std::chrono::steady_clock::now();
-
-        const double elapsedSeconds = std::chrono::duration<double>(now - m_AnimStartTime).count();
-
-        const float angle = Math::ToRadians(
-            static_cast<float>(std::fmod(elapsedSeconds * 90.0, 360.0))
-        );
-
-        const Math::Mat4 centerToOrigin = Math::CreateTranslation(Math::Vec3{0.0f, -121.3844f, -2.9554f});
-
-        const Math::Mat4 scale = Math::CreateScale(Math::Vec3{0.005f});
-
-        const Math::Mat4 model =
-            Math::CreateRotationY(angle) *
-            scale *
-            centerToOrigin;
-
-        m_DrawCommands[0].Model = Math::CreateTranslation(Math::Vec3{-2.0f, 0.0f, 0.0f}) * model;
-        m_DrawCommands[1].Model = Math::CreateTranslation(Math::Vec3{1.0f, 0.0f, 0.0f}) * model;
+        OnUpdate(deltaTimeSeconds);
     }
 
     void Application::DrawFrame()
@@ -300,7 +224,7 @@ namespace Core {
         frameData.Projection = m_Camera.GetProjection();
         frameData.CameraPosition = m_Camera.GetPosition();
 
-        m_GraphicsContext->RenderFrame(m_DrawCommands, frameData);
+        m_GraphicsContext->RenderFrame(GetDrawCommands(), frameData);
     }
 
     void Application::OnWindowClose(Event& event) 

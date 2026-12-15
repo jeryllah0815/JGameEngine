@@ -1,12 +1,50 @@
 #include "core.h"
+#include "DemoScene.h"
+
+namespace Editor
+{
+    class EditorApplication final : public Core::Application
+    {
+    public:
+        explicit EditorApplication(Core::CommandLineArgs args)
+            : Core::Application("JGame Editor", args)
+        {
+        }
+    protected:
+        void OnInit() override
+        {
+            m_Scene = Core::CreateUnique<DemoScene>(GetGraphicsContext());
+            
+            GetCamera().SetView(
+                Core::Math::Vec3{1.5f, 1.0f, 3.5f},
+                Core::Math::Vec3{0.0f},
+                Core::Math::Vec3{0.0f, 1.0f, 0.0f});
+        }
+        void OnUpdate(float deltaTimeSeconds) override
+        {
+            m_Scene->Update(deltaTimeSeconds);
+        }
+
+        std::span<const Core::DrawCommand> GetDrawCommands() const override
+        {
+            return m_Scene->GetDrawCommands();
+        }
+
+        void OnShutdown() override
+        {
+            m_Scene.reset();
+        }
+    private:   
+        Core::Unique<DemoScene> m_Scene;
+    };
+}
 
 int main(int argc, char** argv) 
 {
-    Core::Application* app = new Core::Application("JGame Editor", { argc, argv });
+    Editor::EditorApplication app({argc, argv});
+
+    app.Init();
+    app.Run();
     
-    app->Init();
-    app->Run();
-    
-    delete app;
     return 0;
 }

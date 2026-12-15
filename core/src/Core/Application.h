@@ -3,16 +3,13 @@
 #include "Window.h"
 #include "Events/EventDispatcher.h"
 #include "Graphics/GraphicsContext.h"
-#include "Graphics/Mesh.h"
-#include "Graphics/Texture2D.h"
-#include "Graphics/Material.h"
 #include "Graphics/PerspectiveCamera.h"
 #include "Graphics/FreeCameraController.h"
 #include "Graphics/DrawCommand.h"
 
 #include <string>
 #include <chrono>
-#include <array>
+#include <span>
 
 union SDL_Event;
 
@@ -36,7 +33,19 @@ namespace Core {
 
         void Init();
         void Run();
+    protected:
+        virtual void OnInit() {}
+        virtual void OnUpdate(float deltaTimeSeconds) {}
+        virtual void OnShutdown() {}
+        virtual std::span<const DrawCommand> GetDrawCommands() const { return {}; }
 
+        GraphicsContext& GetGraphicsContext()
+        {
+            ENGINE_CORE_ASSERT(m_GraphicsContext != nullptr, "Graphics context is not initialized!");
+            return *m_GraphicsContext;
+        }
+
+        PerspectiveCamera& GetCamera() { return m_Camera; }
     private:
         void HandleEvent();
         void HandleEvent(const SDL_Event& event);
@@ -59,17 +68,5 @@ namespace Core {
         PerspectiveCamera m_Camera;
         Unique<FreeCameraController> m_CameraController;
         float m_DeltaTimeSeconds = 0.0f;
-
-        std::array<DrawCommand, 2> m_DrawCommands{};
-        
-        Unique<Mesh> m_TestMesh;
-        Unique<Texture2D> m_TestTexture;
-        Unique<Texture2D> m_TestNormalTexture;
-        Unique<Texture2D> m_FlatNormalTexture;
-        Unique<Material> m_TestMaterial;
-        Unique<Mesh> m_TestMesh2;
-        Unique<Texture2D> m_TestTexture2;
-        Unique<Material> m_TestMaterial2;
-        std::chrono::steady_clock::time_point m_AnimStartTime{};
     };
 }
