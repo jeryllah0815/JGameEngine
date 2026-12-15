@@ -86,21 +86,24 @@ namespace Core {
         horseProperties.NormalStrength = 1.0f;
         m_TestMaterial = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, horseProperties);
                   
-        MeshData primitiveCube = PrimitiveMeshes::CreateCube();
-        MeshProcessing::GenerateTangents(primitiveCube);
-        m_TestMesh2 = m_GraphicsContext->CreateMesh(primitiveCube);
-
         const auto imageData2 = ImageLoader::LoadRGBA8("assets/textures/cat2.jpg");
         m_TestTexture2 = m_GraphicsContext->CreateTexture2D(imageData2);
-        MaterialProperties cubeProperties{};
-        cubeProperties.SpecularStrength = 0.8f;
-        cubeProperties.Shininess = 64.0f;
-
         MaterialProperties comparisonProperties = horseProperties;
         comparisonProperties.NormalStrength = 2.0f;
 
         m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, comparisonProperties);
-            
+        
+        m_DrawCommands[0] = {
+            m_TestMesh.get(),
+            m_TestMaterial.get(),
+            Math::Mat4{1.0f}
+        };
+
+        m_DrawCommands[1] = {
+            m_TestMesh.get(),
+            m_TestMaterial2.get(),
+            Math::Mat4{1.0f}
+        };
         m_Camera.SetView(
             Math::Vec3{1.5f, 1.0f, 3.5f},
             Math::Vec3{0.0f},
@@ -149,7 +152,8 @@ namespace Core {
         }
         
         m_GraphicsContext->WaitIdle();
-
+        m_DrawCommands = {};
+        
         m_TestMaterial2.reset();
         m_TestMaterial.reset();
 
@@ -242,6 +246,26 @@ namespace Core {
                 m_Camera,
                 deltaTimeSeconds);
         }
+
+        const auto now = std::chrono::steady_clock::now();
+
+        const double elapsedSeconds = std::chrono::duration<double>(now - m_AnimStartTime).count();
+
+        const float angle = Math::ToRadians(
+            static_cast<float>(std::fmod(elapsedSeconds * 90.0, 360.0))
+        );
+
+        const Math::Mat4 centerToOrigin = Math::CreateTranslation(Math::Vec3{0.0f, -121.3844f, -2.9554f});
+
+        const Math::Mat4 scale = Math::CreateScale(Math::Vec3{0.005f});
+
+        const Math::Mat4 model =
+            Math::CreateRotationY(angle) *
+            scale *
+            centerToOrigin;
+
+        m_DrawCommands[0].Model = Math::CreateTranslation(Math::Vec3{-2.0f, 0.0f, 0.0f}) * model;
+        m_DrawCommands[1].Model = Math::CreateTranslation(Math::Vec3{1.0f, 0.0f, 0.0f}) * model;
     }
 
     void Application::DrawFrame()
@@ -270,51 +294,13 @@ namespace Core {
             aspectRatio,
             0.1f, 10.0f);
         
-        const auto now = std::chrono::steady_clock::now();
-
-        const double elapsedSeconds =
-            std::chrono::duration<double>(
-                now - m_AnimStartTime).count();
-
-        constexpr double rotationDegreesPerSecond = 90.0;
-
         RenderFrameData frameData{};
 
         frameData.View = m_Camera.GetView();
         frameData.Projection = m_Camera.GetProjection();
         frameData.CameraPosition = m_Camera.GetPosition();
 
-        const float angleDegrees = static_cast<float>(
-            std::fmod(
-                elapsedSeconds * rotationDegreesPerSecond,
-                360.0));
-        
-        const float angle = Math::ToRadians(angleDegrees);
-        const Math::Mat4 centerToOrigin =
-        Math::CreateTranslation(
-            Math::Vec3{0.0f, -121.3844f, -2.9554f});
-
-        const Math::Mat4 scale =
-            Math::CreateScale(Math::Vec3{0.005f});
-
-        const std::array<DrawCommand, 2> draws = {{
-            {
-                m_TestMesh.get(),
-                m_TestMaterial.get(),
-                Math::CreateTranslation(Math::Vec3{-2.0f, 0.0f, 0.0f}) * 
-                Math::CreateRotationY(angle) * 
-                scale * centerToOrigin
-            },
-            {
-                m_TestMesh.get(),
-                m_TestMaterial2.get(),
-                Math::CreateTranslation(Math::Vec3{1.0f, 0.0f, 0.0f}) *
-                Math::CreateRotationY(angle) *
-                scale * centerToOrigin
-            }
-        }};
-
-        m_GraphicsContext->RenderFrame(draws, frameData);
+        m_GraphicsContext->RenderFrame(m_DrawCommands, frameData);
     }
 
     void Application::OnWindowClose(Event& event) 

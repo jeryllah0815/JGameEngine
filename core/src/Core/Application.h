@@ -8,10 +8,11 @@
 #include "Graphics/Material.h"
 #include "Graphics/PerspectiveCamera.h"
 #include "Graphics/FreeCameraController.h"
-
+#include "Graphics/DrawCommand.h"
 
 #include <string>
 #include <chrono>
+#include <array>
 
 union SDL_Event;
 
@@ -59,6 +60,8 @@ namespace Core {
         Unique<FreeCameraController> m_CameraController;
         float m_DeltaTimeSeconds = 0.0f;
 
+        std::array<DrawCommand, 2> m_DrawCommands{};
+        
         Unique<Mesh> m_TestMesh;
         Unique<Texture2D> m_TestTexture;
         Unique<Texture2D> m_TestNormalTexture;
