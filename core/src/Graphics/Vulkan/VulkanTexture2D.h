@@ -27,10 +27,10 @@ namespace Core
         VulkanTexture2D(VulkanTexture2D&&) = delete;
         VulkanTexture2D& operator=(VulkanTexture2D&&) = delete;
     
-        VkImageView GetImageView() const { return m_Image->GetView(); }
-        VkSampler GetSampler() const { return m_Sampler; }
         uint32_t GetWidth() const override { return m_Image->GetWidth(); }
         uint32_t GetHeight() const override { return m_Image->GetHeight(); }
+        VkImageView GetImageView() const { return m_Image->GetView(); }
+        VkSampler GetSampler() const { return m_Sampler; }
     private:
         void CreateSampler(float anisotropy);
     private:

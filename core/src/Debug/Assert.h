@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Debug/Logger.h" // Points to your custom spdlog wrapper
+#include "Debug/Logger.h" 
 #include <filesystem>
-#include <type_traits> // Make sure to add this include
+#include <type_traits>
 #include <cstdlib>
 
 #define ENGINE_ENABLE_ASSERTS

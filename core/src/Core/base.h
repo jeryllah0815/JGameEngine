@@ -4,7 +4,7 @@
 #include <memory>
 #include <utility>
 
-// A simple macro setup for DLL exports
+// Engine DLL Visibility
 #if defined(_WIN32)
     #if defined(CORE_BUILD_DLL)
         #define CORE_API __declspec(dllexport)
@@ -33,7 +33,8 @@ namespace Core
     {
         return std::make_shared<T>(std::forward<Args>(args)...);
     }
+
 }
 
-#include "Debug/Assert.h"
 #include "Debug/Logger.h"
+#include "Debug/Assert.h"

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "spdlog/spdlog.h"
-
+#include <memory>
+#include <spdlog/spdlog.h>
 
 // ── Engine-side macros ──────────────────────────────────────────
 #define ENGINE_LOG_TRACE(...)    ::Core::Logger::GetCoreLogger()->trace(__VA_ARGS__)
@@ -16,7 +16,6 @@
 #define LOG_WARN(...)            ::Core::Logger::GetClientLogger()->warn(__VA_ARGS__)
 #define LOG_ERROR(...)           ::Core::Logger::GetClientLogger()->error(__VA_ARGS__)
 #define LOG_CRITICAL(...)        ::Core::Logger::GetClientLogger()->critical(__VA_ARGS__)
-
 
 namespace Core {
     class Logger
