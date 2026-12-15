@@ -14,14 +14,14 @@ namespace Core
         FreeCameraController(Window& window, EventDispatcher& dispatcher);
         ~FreeCameraController();
         
-                FreeCameraController(const FreeCameraController&) = delete;
-                FreeCameraController& operator=(const FreeCameraController&) = delete;
-                FreeCameraController(FreeCameraController&&) = delete;
-                FreeCameraController& operator=(FreeCameraController&&) = delete;
-
         void Update(PerspectiveCamera& camera, float deltaTimeSeconds);
         
         bool IsMouseLookActive() const;
+
+        FreeCameraController(const FreeCameraController&) = delete;
+        FreeCameraController& operator=(const FreeCameraController&) = delete;
+        FreeCameraController(FreeCameraController&&) = delete;
+        FreeCameraController& operator=(FreeCameraController&&) = delete;
     private:
         void OnEvent(Event& event);
         void SetMouseLookActive(bool enabled);

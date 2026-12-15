@@ -24,11 +24,6 @@ namespace Core
         void TransitionLayout(VkCommandBuffer commandBuffer, VkImageLayout oldLayout, VkImageLayout newLayout);
         void GenerateMipmaps(VkCommandBuffer commandBuffer, VkPhysicalDevice physicalDevice);
 
-        VulkanImage(const VulkanImage&) = delete;
-        VulkanImage& operator=(const VulkanImage&) = delete;
-        VulkanImage(VulkanImage&&) = delete;
-        VulkanImage& operator=(VulkanImage&&) = delete;
-
         VkImage GetHandle() const { return m_Image; }
         VkImageView GetView() const { return m_ImageView; }
         uint32_t GetWidth() const { return m_Width; }
@@ -36,6 +31,11 @@ namespace Core
         VkFormat GetFormat() const { return m_Format; }
         uint32_t GetMipLevels() const { return m_MipLevels; }
         VkSampleCountFlagBits GetSampleCount() const { return m_SampleCount; }
+
+        VulkanImage(const VulkanImage&) = delete;
+        VulkanImage& operator=(const VulkanImage&) = delete;
+        VulkanImage(VulkanImage&&) = delete;
+        VulkanImage& operator=(VulkanImage&&) = delete;
     private:
         VkDevice m_Device;
 

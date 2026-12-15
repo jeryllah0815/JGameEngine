@@ -43,9 +43,9 @@ namespace Core
         void CreateImageViews();
     private:    
         VulkanDevice* m_DeviceRef = nullptr;
-        VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
         Window* m_Window = nullptr;
 
+        VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
         std::vector<VkImage> m_SwapchainImages;
         std::vector<VkImageView> m_SwapchainImageViews;
         std::vector<VkSemaphore> m_RenderFinishedSemaphores;

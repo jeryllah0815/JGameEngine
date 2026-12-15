@@ -7,14 +7,14 @@ namespace Core
 {
     void VulkanValidator::PopulateExtsAndLayers(std::vector<const char*>& outExtensions, std::vector<const char*>& outLayers)
     {
-        if (enableValidationLayers && !CheckValidationLayerSupport()) 
+        if (m_EnableValidationLayers && !CheckValidationLayerSupport()) 
         {
             ENGINE_CORE_ASSERT(false, "Validation layers requested, but not available!");
         }
 
-        if (enableValidationLayers) 
+        if (m_EnableValidationLayers) 
         {
-            for (const char* layer : validationLayers) 
+            for (const char* layer : s_ValidationLayers) 
                 outLayers.push_back(layer);
 
             outExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
@@ -42,7 +42,7 @@ namespace Core
 
     void VulkanValidator::PopulateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo, VkInstanceCreateInfo& instanceCreateInfo)
     {
-        if(!enableValidationLayers)
+        if(!m_EnableValidationLayers)
         {
             instanceCreateInfo.pNext = nullptr;   
             return;
@@ -60,7 +60,7 @@ namespace Core
         std::vector<VkLayerProperties> availableLayers(layerCount);
         vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
 
-        for (const char* layerName : validationLayers) 
+        for (const char* layerName : s_ValidationLayers) 
         {
             bool layerFound = false;
 
@@ -104,7 +104,7 @@ namespace Core
 
     void VulkanValidator::InitializeDebugMessenger(VkInstance instance)
     {
-        if (!enableValidationLayers) 
+        if (!m_EnableValidationLayers) 
             return;
 
         VkDebugUtilsMessengerCreateInfoEXT createInfo = GetDefaultMessengerCreateInfo();

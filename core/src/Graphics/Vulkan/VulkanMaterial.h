@@ -20,13 +20,12 @@ namespace Core
 
         ~VulkanMaterial() override;
 
+        VkDescriptorSet GetDescriptorSet() const { return m_DescriptorSet; }
+
         VulkanMaterial(const VulkanMaterial&) = delete;
         VulkanMaterial& operator=(const VulkanMaterial&) = delete;
-
         VulkanMaterial(VulkanMaterial&&) = delete;
         VulkanMaterial& operator=(VulkanMaterial&&) = delete;
-
-        VkDescriptorSet GetDescriptorSet() const { return m_DescriptorSet; }
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
         VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;

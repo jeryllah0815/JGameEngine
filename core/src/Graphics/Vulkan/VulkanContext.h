@@ -52,27 +52,25 @@ namespace Core
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
-
+    
         Window* m_Window = nullptr;
 
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
-
         VulkanValidator m_Validator;  
         VulkanDevice m_VKDevice;  
-        
         VulkanSwapChain m_Swapchain;
-        bool m_SwapchainNeedsRebuild = false;
-
         VulkanPipeline m_Pipeline;
         
-        VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
-        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
-        std::vector<Unique<VulkanImage>> m_DepthImages;
-        VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         std::vector<Unique<VulkanImage>> m_ColorImages;
+        std::vector<Unique<VulkanImage>> m_DepthImages;
+        std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
 
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
+        
+        VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
+        VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         uint32_t m_CurrentFrame = 0;
+        bool m_SwapchainNeedsRebuild = false;
     };
 }

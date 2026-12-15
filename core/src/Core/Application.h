@@ -58,15 +58,17 @@ namespace Core {
     private:
         static Application* s_Instance;
 
-        bool m_IsRunning = false;
         std::string m_Name;
         CommandLineArgs m_CommandLineArgs;
+        
         Unique<Window> m_Window;
         Unique<EventDispatcher> m_EventDispatcher;
         Unique<GraphicsContext> m_GraphicsContext;
-
+        
         PerspectiveCamera m_Camera;
         Unique<FreeCameraController> m_CameraController;
+        
+        bool m_IsRunning = false;
         float m_DeltaTimeSeconds = 0.0f;
     };
 }

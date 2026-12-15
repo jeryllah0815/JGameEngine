@@ -49,15 +49,22 @@ namespace Core
         
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
+
         VkPipeline m_Pipeline = VK_NULL_HANDLE;
         VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
         VkRenderPass m_RenderPass = VK_NULL_HANDLE;
 
-        std::vector<VkDynamicState> m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+        VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;    
+        VkDescriptorSetLayout m_TextureDescriptorSetLayout = VK_NULL_HANDLE;
+
+        std::vector<VkDynamicState> m_DynamicStates = { 
+            VK_DYNAMIC_STATE_VIEWPORT, 
+            VK_DYNAMIC_STATE_SCISSOR 
+        };
+
         VkVertexInputBindingDescription m_VertexBindings{};
         std::array<VkVertexInputAttributeDescription, 5> m_VertexAttributes;  
-        VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;    
-        VkDescriptorSetLayout m_TextureDescriptorSetLayout = VK_NULL_HANDLE; 
+        
         VkSampleCountFlagBits m_Samples = VK_SAMPLE_COUNT_1_BIT;
     };
 }

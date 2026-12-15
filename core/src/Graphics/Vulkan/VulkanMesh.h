@@ -19,16 +19,14 @@ namespace Core
         VulkanMesh(VulkanDevice& device, const MeshData& data);
         ~VulkanMesh() override;
 
+        void Bind(VkCommandBuffer commandBuffer) const;
+        
+        uint32_t GetIndexCount() const override { return m_IndexCount; }
+        
         VulkanMesh(const VulkanMesh&) = delete;
         VulkanMesh& operator=(const VulkanMesh&) = delete;
-
         VulkanMesh(VulkanMesh&&) = delete;
         VulkanMesh& operator=(VulkanMesh&&) = delete;
-
-        void Bind(VkCommandBuffer commandBuffer) const;
-
-        uint32_t GetIndexCount() const override { return m_IndexCount; }
-
     private:
         void CreateVertexBuffer(VulkanDevice& vkDevice, std::span<const Vertex> vertices);
         void CreateIndexBuffer(VulkanDevice& vkDevice, std::span<const uint32_t> indices);
