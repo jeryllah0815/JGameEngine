@@ -37,4 +37,29 @@ namespace Core {
         ENGINE_LOG_INFO("Destroying window...");
         SDL_DestroyWindow(m_Window);
     }
-} // namespace Core
+
+    void Window::SetRelativeMouseMode(bool enabled)
+    {
+        if (IsRelativeMouseModeEnabled() == enabled)
+            return;
+
+        const bool success = SDL_SetWindowRelativeMouseMode(m_Window, enabled);
+
+        ENGINE_CORE_ASSERT(
+            success,
+            std::format(
+                "Failed to change relative mouse mode: {}",
+                SDL_GetError()));
+    }
+
+    bool Window::IsRelativeMouseModeEnabled() const
+    {
+        return SDL_GetWindowRelativeMouseMode(m_Window);
+    }
+
+    bool Window::HasInputFocus() const
+    {
+        return (SDL_GetWindowFlags(m_Window) &
+                SDL_WINDOW_INPUT_FOCUS) != 0;
+    }
+} 

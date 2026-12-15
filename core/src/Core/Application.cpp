@@ -5,6 +5,7 @@
 #include <cmath>
 #include <array>
 #include <algorithm>
+#include <format>
 
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
@@ -104,6 +105,10 @@ namespace Core {
             Math::Vec3{1.5f, 1.0f, 3.5f},
             Math::Vec3{0.0f},
             Math::Vec3{0.0f, 1.0f, 0.0f});
+
+        m_CameraController = CreateUnique<FreeCameraController>(
+            *m_Window,
+            *m_EventDispatcher);
     }
 
     void Application::Run()
@@ -115,6 +120,7 @@ namespace Core {
         auto previousFrameTime = std::chrono::steady_clock::now();
         while (isRunning) 
         {
+            Input::BeginFrame();
             SDL_Window* window = m_Window->GetSDLWindow();
 
             if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
@@ -156,6 +162,8 @@ namespace Core {
         m_TestMesh2.reset();
         
         m_GraphicsContext.reset();
+        
+        m_CameraController.reset();
 
         m_Window.reset();
         SDL_Quit();
@@ -229,7 +237,7 @@ namespace Core {
 
         if (flags & SDL_WINDOW_INPUT_FOCUS)
         {
-            m_CameraController.Update(
+            m_CameraController->Update(
                 m_Camera,
                 deltaTimeSeconds);
         }

@@ -56,7 +56,7 @@ namespace Core {
         Unique<GraphicsContext> m_GraphicsContext;
 
         PerspectiveCamera m_Camera;
-        FreeCameraController m_CameraController;
+        Unique<FreeCameraController> m_CameraController;
         float m_DeltaTimeSeconds = 0.0f;
 
         Unique<Mesh> m_TestMesh;

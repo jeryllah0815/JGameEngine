@@ -7,6 +7,8 @@ namespace Core
     std::array<bool, 5> Input::s_CurrentMouseButtons = { false };
     float Input::s_MouseX = 0.0f;
     float Input::s_MouseY = 0.0f;
+    float Input::s_MouseDeltaX = 0.0f;
+    float Input::s_MouseDeltaY = 0.0f;
 
     bool Input::IsKeyPressed(KeyCode key)
     {
@@ -44,5 +46,19 @@ namespace Core
     {
         s_CurrentKeys.fill(false);
         s_CurrentMouseButtons.fill(false);
+
+        BeginFrame();
+    }
+
+    void Input::BeginFrame()
+    {
+        s_MouseDeltaX = 0.0f;
+        s_MouseDeltaY = 0.0f;
+    }
+
+    void Input::AccumulateMouseDelta(float x, float y)
+    {
+        s_MouseDeltaX += x;
+        s_MouseDeltaY += y;
     }
 }

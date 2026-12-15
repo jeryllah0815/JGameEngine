@@ -1,17 +1,36 @@
 #pragma once
 
 #include "Core/base.h"
+#include "Events/EventDispatcher.h"
 
 namespace Core
 {
+    class Window;
     class PerspectiveCamera;
 
     class CORE_API FreeCameraController
     {
     public:
-        void Update(PerspectiveCamera& camera, float deltaTimeSeconds);
+        FreeCameraController(Window& window, EventDispatcher& dispatcher);
+        
+        ~FreeCameraController();
 
+        void Update(PerspectiveCamera& camera, float deltaTimeSeconds);
+        
+        bool IsMouseLookActive() const;
+
+        FreeCameraController(const FreeCameraController&) = delete;
+        FreeCameraController& operator=(const FreeCameraController&) = delete;
+        FreeCameraController(FreeCameraController&&) = delete;
+        FreeCameraController& operator=(FreeCameraController&&) = delete;
     private:
+        void OnEvent(Event& event);
+        void SetMouseLookActive(bool enabled);
+
+        Window& m_Window;
+        EventDispatcher& m_Dispatcher;
+
+        std::vector<std::pair<EventType, ListenerID>> m_Subscriptions;
         float m_MovementSpeed = 3.0f;
     };
 }

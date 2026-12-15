@@ -29,6 +29,10 @@ namespace Core
         Window(Window&&) = delete;
         Window& operator=(Window&&) = delete;
 
+
+        void SetRelativeMouseMode(bool enabled);
+        bool IsRelativeMouseModeEnabled() const;
+        bool HasInputFocus() const;
     private:
         SDL_Window* m_Window = nullptr;
         EventDispatcher* m_EventDispatcher = nullptr;
