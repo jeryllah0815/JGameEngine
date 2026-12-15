@@ -98,7 +98,11 @@ namespace Core {
         comparisonProperties.NormalStrength = 2.0f;
 
         m_TestMaterial2 = m_GraphicsContext->CreateMaterial(*m_TestTexture, *m_TestNormalTexture, comparisonProperties);
-    
+            
+        m_Camera.SetView(
+            Math::Vec3{1.5f, 1.0f, 3.5f},
+            Math::Vec3{0.0f},
+            Math::Vec3{0.0f, 1.0f, 0.0f});
     }
 
     void Application::Run()
@@ -231,6 +235,11 @@ namespace Core {
             static_cast<float>(width) /
             static_cast<float>(height);
 
+        m_Camera.SetPerspective(
+            Math::ToRadians(45.0f),
+            aspectRatio,
+            0.1f, 10.0f);
+        
         const auto now = std::chrono::steady_clock::now();
 
         const double elapsedSeconds =
@@ -241,17 +250,10 @@ namespace Core {
 
         RenderFrameData frameData{};
 
-        frameData.View = Math::CreateLookAt(
-            frameData.CameraPosition,
-            Math::Vec3{0.0f, 0.0f, 0.0f},
-            Math::Vec3{0.0f, 1.0f, 0.0f});
-
-        frameData.Projection = Math::CreatePerspectiveZeroToOne(
-            Math::ToRadians(45.0f),
-            aspectRatio,
-            0.1f,
-            10.0f);
-
+        frameData.View = m_Camera.GetView();
+        frameData.Projection = m_Camera.GetProjection();
+        frameData.CameraPosition = m_Camera.GetPosition();
+        
         const float angleDegrees = static_cast<float>(
             std::fmod(
                 elapsedSeconds * rotationDegreesPerSecond,

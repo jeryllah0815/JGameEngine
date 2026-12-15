@@ -6,6 +6,7 @@
 #include "Graphics/Mesh.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics/Material.h"
+#include "Graphics/PerspectiveCamera.h"
 
 #include <string>
 #include <chrono>
@@ -50,6 +51,8 @@ namespace Core {
         Unique<Window> m_Window;
         Unique<EventDispatcher> m_EventDispatcher;
         Unique<GraphicsContext> m_GraphicsContext;
+
+        PerspectiveCamera m_Camera;
         
         Unique<Mesh> m_TestMesh;
         Unique<Texture2D> m_TestTexture;
@@ -59,7 +62,6 @@ namespace Core {
         Unique<Mesh> m_TestMesh2;
         Unique<Texture2D> m_TestTexture2;
         Unique<Material> m_TestMaterial2;
-
         std::chrono::steady_clock::time_point m_AnimStartTime{};
     };
 }
