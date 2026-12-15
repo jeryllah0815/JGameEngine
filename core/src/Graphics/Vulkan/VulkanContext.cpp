@@ -304,15 +304,47 @@ namespace Core
         
         res = vkBeginCommandBuffer(commandBuffer, &beginInfo);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to begin Command Buffer!");
+       
+        ENGINE_CORE_ASSERT(m_OffscreenTargets[m_CurrentFrame] != nullptr, "Offscreen target is not initialized!");
+        const auto& target = *m_OffscreenTargets[m_CurrentFrame];
+
+
+        RecordScenePass(
+            commandBuffer,
+            m_OffscreenPipeline,
+            target.GetFrameBuffer(),
+            m_OffscreenExtent,
+            frame,
+            draws);
+
+        RecordScenePass(
+            commandBuffer,
+            m_Pipeline,
+            m_Framebuffers[imageIndex]->GetHandle(),
+            m_Swapchain.GetExtent(),
+            frame,
+            draws);
         
+        res = vkEndCommandBuffer(commandBuffer);
+        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
+    }
+
+    void VulkanContext::RecordScenePass(
+        VkCommandBuffer commandBuffer,
+        const VulkanPipeline& pipeline,
+        VkFramebuffer framebuffer,
+        VkExtent2D extent,
+        const VulkanFrameResource& frame,
+        std::span<const DrawCommand> draws)
+    {
         std::array<VkClearValue, 2> clearValues{};
         clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
         clearValues[1].depthStencil = {1.0f, 0};
 
         VkRenderPassBeginInfo passInfo{};
         passInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-        passInfo.renderPass = m_Pipeline.GetRenderPass();
-        passInfo.framebuffer = m_Framebuffers[imageIndex]->GetHandle();
+        passInfo.renderPass = pipeline.GetRenderPass();
+        passInfo.framebuffer = framebuffer;
         passInfo.renderArea.offset = {0, 0};
         passInfo.renderArea.extent = m_Swapchain.GetExtent();
         passInfo.clearValueCount = static_cast<uint32_t>(clearValues.size());
@@ -320,21 +352,20 @@ namespace Core
 
         vkCmdBeginRenderPass(commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline.GetHandle());
+        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline.GetHandle());
         
         const VkDescriptorSet cameraSet = frame.GetDescriptorSet();
 
         vkCmdBindDescriptorSets(
             commandBuffer, 
             VK_PIPELINE_BIND_POINT_GRAPHICS,
-            m_Pipeline.GetPipelineLayout(),
+            pipeline.GetPipelineLayout(),
             0,
             1, 
             &cameraSet,
             0,
             nullptr);
 
-        const VkExtent2D extent = m_Swapchain.GetExtent();
         VkViewport viewport{};
         viewport.x = 0.0f;
         viewport.y = 0.0f;
@@ -367,7 +398,7 @@ namespace Core
             vkCmdBindDescriptorSets(
                 commandBuffer,
                 VK_PIPELINE_BIND_POINT_GRAPHICS,
-                m_Pipeline.GetPipelineLayout(),
+                pipeline.GetPipelineLayout(),
                 1,
                 1,
                 &materialSet,
@@ -376,7 +407,7 @@ namespace Core
             );
             vkCmdPushConstants(
                 commandBuffer,
-                m_Pipeline.GetPipelineLayout(),
+                pipeline.GetPipelineLayout(),
                 VK_SHADER_STAGE_VERTEX_BIT,
                 0,
                 static_cast<uint32_t>(sizeof(Math::Mat4)),
@@ -392,7 +423,7 @@ namespace Core
             };
             vkCmdPushConstants(
                 commandBuffer,
-                m_Pipeline.GetPipelineLayout(),
+                pipeline.GetPipelineLayout(),
                 VK_SHADER_STAGE_FRAGMENT_BIT,
                 static_cast<uint32_t>(sizeof(Math::Mat4)),
                 static_cast<uint32_t>(sizeof(surfaceParameters)),
@@ -408,11 +439,7 @@ namespace Core
                 0);
         }
 
-
         vkCmdEndRenderPass(commandBuffer);
-        
-        res = vkEndCommandBuffer(commandBuffer);
-        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
     }
 
     void VulkanContext::CreatePipeline()

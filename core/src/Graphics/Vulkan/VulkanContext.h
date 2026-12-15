@@ -44,7 +44,17 @@ namespace Core
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
     private:
         void CreateInstance();
-        void RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws);
+        void RecordCommandBuffer(
+            uint32_t imageIndex, 
+            VulkanFrameResource& frame, 
+            std::span<const DrawCommand> draws);
+        void RecordScenePass(
+            VkCommandBuffer commandBuffer,
+            const VulkanPipeline& pipeline,
+            VkFramebuffer framebuffer,
+            VkExtent2D extent,
+            const VulkanFrameResource& frame,
+            std::span<const DrawCommand> draws);
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();
