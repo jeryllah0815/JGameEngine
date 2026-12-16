@@ -105,6 +105,7 @@ namespace Core {
             if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
                 continue;
 
+            BuildUI();
             Update(m_DeltaTimeSeconds);
             DrawFrame();
         }
@@ -199,10 +200,20 @@ namespace Core {
         OnUpdate(deltaTimeSeconds);
     }
 
-    void Application::DrawFrame()
+    void Application::BuildUI()
     {
         m_GraphicsContext->ApplyPendingSceneResize();
-        
+
+        m_GraphicsContext->GetUIRenderer().NewFrame();
+        m_ImGuiLayer->NewFrame();
+
+        OnImGuiRender();
+
+        m_ImGuiLayer->EndFrame();
+    }
+
+    void Application::DrawFrame()
+    {
         const auto& sceneTexture = m_GraphicsContext->GetSceneColorTexture();
 
         const float aspectRatio =
@@ -219,12 +230,6 @@ namespace Core {
         frameData.View = m_Camera.GetView();
         frameData.Projection = m_Camera.GetProjection();
         frameData.CameraPosition = m_Camera.GetPosition();
-
-
-        m_GraphicsContext->GetUIRenderer().NewFrame();
-        m_ImGuiLayer->NewFrame();
-        OnImGuiRender();
-        m_ImGuiLayer->EndFrame();
 
         m_GraphicsContext->RenderFrame(GetDrawCommands(), frameData);
     }

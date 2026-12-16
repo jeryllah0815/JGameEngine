@@ -24,6 +24,8 @@ namespace Editor
                 Core::Math::Vec3{1.5f, 1.0f, 3.5f},
                 Core::Math::Vec3{0.0f},
                 Core::Math::Vec3{0.0f, 1.0f, 0.0f});
+
+            SetCameraInputEnabled(false);
         }
         void OnUpdate(float deltaTimeSeconds) override
         {
@@ -50,6 +52,9 @@ namespace Editor
     private:
         void DrawViewportPanel()
         {
+            bool cameraInputEnabled = false;
+            bool startMouseLook = false;
+
             ImGui::SetNextWindowSize(
                 ImVec2{800.0f, 500.0f},
                 ImGuiCond_FirstUseEver);
@@ -87,10 +92,32 @@ namespace Editor
                     ImGui::Image(
                         textureID,
                         ImVec2{width * scale, height * scale});
+
+                    const bool imageHovered = ImGui::IsItemHovered();
+                    const bool inputBlocked = 
+                        ImGui::GetIO().WantTextInput ||
+                        ImGui::IsPopupOpen(
+                            nullptr,
+                            ImGuiPopupFlags_AnyPopup
+                        );
+
+                    cameraInputEnabled = 
+                        !inputBlocked &&
+                        (imageHovered || IsCameraMouseLookActive());
+
+                    startMouseLook = cameraInputEnabled && imageHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right);
+
+                    if (startMouseLook)
+                        ImGui::SetWindowFocus();
                 }
             }
 
             ImGui::End();
+
+            SetCameraInputEnabled(cameraInputEnabled);
+
+            if (startMouseLook)
+                StartCameraMouseLook();
         }
         void DrawHierarchyPanel()
         {

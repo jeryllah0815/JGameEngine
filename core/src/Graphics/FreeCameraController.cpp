@@ -64,20 +64,6 @@ namespace Core
     {
         switch (event.type)
         {
-            case EventType::MouseButtonPressed:
-            {
-                const auto& mouseEvent =
-                    static_cast<const MouseButtonPressedEvent&>(event);
-
-                if (mouseEvent.button == Mouse::Right &&
-                    m_Window.HasInputFocus())
-                {
-                    SetMouseLookActive(true);
-                }
-
-                break;
-            }
-
             case EventType::MouseButtonReleased:
             {
                 const auto& mouseEvent =
@@ -118,7 +104,7 @@ namespace Core
             deltaTimeSeconds >= 0.0f,
             "Camera delta time must be finite and nonnegative!");
 
-        if (!m_InputEnabled)
+        if (!m_InputEnabled || !IsMouseLookActive())
             return;
 
         UpdateLook(camera);
@@ -193,8 +179,12 @@ namespace Core
 
     void FreeCameraController::StartMouseLook()
     {
-        if (!m_InputEnabled || !m_Window.HasInputFocus())
+        if (!m_InputEnabled || 
+            !m_Window.HasInputFocus() ||
+            !Input::IsMouseButtonPressed(Mouse::Right))
+        {
             return;
+        }
 
         if (!IsMouseLookActive())
             SetMouseLookActive(true);

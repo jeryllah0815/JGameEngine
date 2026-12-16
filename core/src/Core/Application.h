@@ -49,10 +49,14 @@ namespace Core {
         }
 
         PerspectiveCamera& GetCamera() { return m_Camera; }
+        void SetCameraInputEnabled(bool enabled) { m_CameraController->SetInputEnabled(enabled); }
+        void StartCameraMouseLook() { m_CameraController->StartMouseLook(); }
+        bool IsCameraMouseLookActive() const { return m_CameraController->IsMouseLookActive(); }
     private:
         void HandleEvent();
         void HandleEvent(const SDL_Event& event);
         void Update(float deltaTimeSeconds);
+        void BuildUI();
         void DrawFrame();
         void OnWindowClose(Event& event);
         
