@@ -1,7 +1,11 @@
 #pragma once
 
 #include <memory>
+#include <string>
+#include <vector>
 #include <spdlog/spdlog.h>
+
+#include "Core/Export.h"
 
 // ── Engine-side macros ──────────────────────────────────────────
 #define ENGINE_LOG_TRACE(...)    ::Core::Logger::GetCoreLogger()->trace(__VA_ARGS__)
@@ -18,7 +22,7 @@
 #define LOG_CRITICAL(...)        ::Core::Logger::GetClientLogger()->critical(__VA_ARGS__)
 
 namespace Core {
-    class Logger
+    class CORE_API Logger
     {
     public:
         static void Init();
@@ -26,6 +30,7 @@ namespace Core {
         static std::shared_ptr<spdlog::logger>& GetCoreLogger() { return s_CoreLogger; }
         static std::shared_ptr<spdlog::logger>& GetClientLogger() { return s_ClientLogger; }
 
+        static std::vector<std::string> GetRecentMessages();
     private:
         static std::shared_ptr<spdlog::logger> s_CoreLogger;
         static std::shared_ptr<spdlog::logger> s_ClientLogger;

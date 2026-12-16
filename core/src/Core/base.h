@@ -4,16 +4,7 @@
 #include <memory>
 #include <utility>
 
-// Engine DLL Visibility
-#if defined(_WIN32)
-    #if defined(CORE_BUILD_DLL)
-        #define CORE_API __declspec(dllexport)
-    #else
-        #define CORE_API __declspec(dllimport)
-    #endif
-#else
-    #define CORE_API __attribute__((visibility("default")))
-#endif
+#include "Export.h"
 
 namespace Core
 {

@@ -5,6 +5,7 @@
 #include <imgui.h>
 
 #include "Core/UI/UIRenderer.h"
+#include "Panels/ConsolePanel.h"
 
 namespace Editor
 {
@@ -38,6 +39,7 @@ namespace Editor
             DrawHierarchyPanel();
             DrawInspectorPanel();
             DrawViewportPanel();
+            m_ConsolePanel.Draw();
         }
         
         void OnShutdown() override
@@ -139,6 +141,7 @@ namespace Editor
         }    
     private:   
         Core::Unique<DemoScene> m_Scene;
+        ConsolePanel m_ConsolePanel;
     };
 }
 
