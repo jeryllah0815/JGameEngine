@@ -37,6 +37,7 @@ namespace Core
         void PrepareFrame() override;
         void InitUI() override;
         void ShutdownUI() override;
+        
 
         Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
@@ -47,6 +48,7 @@ namespace Core
             const Texture2D& normalTexture, 
             const MaterialProperties& properties = {}) override;
         
+        virtual bool NeedsUIRebuild() override { return m_UIRendererNeedsRebuild; }
         const Texture2D& GetSceneColorTexture() const override;
         UIRenderer& GetUIRenderer() override;
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }

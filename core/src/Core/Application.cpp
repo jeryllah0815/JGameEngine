@@ -202,6 +202,12 @@ namespace Core {
 
     void Application::BuildUI()
     {
+        if(m_GraphicsContext->NeedsUIRebuild())
+        {
+            m_GraphicsContext->ShutdownUI();
+            m_ImGuiLayer->RestartPlatformBackend(*m_Window);
+            m_GraphicsContext->InitUI();
+        }
         m_GraphicsContext->PrepareFrame();
 
         m_GraphicsContext->GetUIRenderer().NewFrame();

@@ -20,10 +20,14 @@ namespace Core
         void NewFrame();
         void EndFrame();
 
+        void RestartPlatformBackend(Window& window);
+
         ImGuiLayer(const ImGuiLayer&) = delete;
         ImGuiLayer& operator=(const ImGuiLayer&) = delete;
         ImGuiLayer(ImGuiLayer&&) = delete;
         ImGuiLayer& operator=(ImGuiLayer&&) = delete;
+    private:
+        void InitPlatformBackend(Window& window);
     private:
         ImGuiContext* m_Context = nullptr;
     };

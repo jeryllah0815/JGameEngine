@@ -25,20 +25,9 @@ namespace Core
 
         ImGui::StyleColorsDark();
 
-        bool initialized = false;
+        InitPlatformBackend(window);
 
-        switch (Renderer::GetAPI())
-        {
-            case RendererAPI::Vulkan:
-                initialized = ImGui_ImplSDL3_InitForVulkan(window.GetSDLWindow());
-                break;
-            default:
-                ENGINE_CORE_ASSERT(false, "Unsupported graphics API for ImGui SDL3 initialization!");
-                break;
         }
-
-        ENGINE_CORE_ASSERT(initialized, "Failed to initialize ImGui SDL3 backend!");
-    }
 
     ImGuiLayer::~ImGuiLayer()
     {
@@ -60,5 +49,32 @@ namespace Core
     void ImGuiLayer::EndFrame()
     {
         ImGui::Render();
+    }
+
+    void ImGuiLayer::RestartPlatformBackend(Window& window)
+    {
+        ENGINE_CORE_ASSERT(
+            ImGui::GetIO().BackendRendererUserData == nullptr,
+            "Shut down the ImGui renderer before restarting its platform backend!");
+
+        ImGui_ImplSDL3_Shutdown();
+
+        InitPlatformBackend(window);
+    }
+
+    void ImGuiLayer::InitPlatformBackend(Window& window)
+    {
+        bool initialized = false;
+        switch (Renderer::GetAPI())
+        {
+            case RendererAPI::Vulkan:
+                initialized = ImGui_ImplSDL3_InitForVulkan(window.GetSDLWindow());
+                break;
+            default:
+                ENGINE_CORE_ASSERT(false, "Unsupported graphics API for ImGui SDL3 initialization!");
+                break;
+        }
+
+        ENGINE_CORE_ASSERT(initialized, "Failed to initialize ImGui SDL3 backend!");
     }
 }

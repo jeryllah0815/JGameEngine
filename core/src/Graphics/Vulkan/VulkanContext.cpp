@@ -352,12 +352,6 @@ namespace Core
 
     void VulkanContext::PrepareFrame()
     {
-        if (m_UIRendererNeedsRebuild)
-        {
-            ShutdownUI();
-            InitUI();
-        }
-
         ApplyPendingSceneResize();
     }
 
