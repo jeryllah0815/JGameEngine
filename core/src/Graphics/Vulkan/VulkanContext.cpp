@@ -227,6 +227,49 @@ namespace Core
         m_Instance = VK_NULL_HANDLE;
     }
 
+    void VulkanContext::RequestSceneResize(uint32_t width, uint32_t height)
+    {
+        if (width == 0 || height == 0)
+            return;
+
+        m_PendingOffscreenExtent = {width, height};
+    }
+
+    void VulkanContext::ApplyPendingSceneResize()
+    {
+        const VkExtent2D extent = m_PendingOffscreenExtent;
+        m_PendingOffscreenExtent = {};
+        
+        if (extent.width == 0 || extent.height == 0)
+            return;
+
+        if (extent.width == m_OffscreenExtent.width && extent.height == m_OffscreenExtent.height)
+            return;
+        
+        WaitIdle();
+
+        for (auto& frame : m_FrameResources)
+        {
+            const VkResult result = vkResetCommandBuffer(
+                frame->GetCommandBuffer(),
+                0);
+
+            ENGINE_CORE_ASSERT(result == VK_SUCCESS,
+                "Failed to reset command buffer before scene resize!");
+        }
+
+        for (auto& target : m_OffscreenTargets)
+        {
+            if (target && m_ImGuiRenderer)
+            {
+                m_ImGuiRenderer->UnregisterTexture(target->GetColorTexture());
+            }
+            target.reset();
+        }
+        m_OffscreenExtent = extent;
+
+        CreateOffscreenTargets();
+    }
     void VulkanContext::InitUI()
     {
         ENGINE_CORE_ASSERT(
@@ -716,24 +759,27 @@ namespace Core
 
     void VulkanContext::CreateOffscreenResources()
     {
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-
         constexpr VkFormat colorFormat = VK_FORMAT_R8G8B8A8_SRGB;
 
-        const VkSampleCountFlagBits samples = m_VKDevice.FindSupportedSampleCount(colorFormat, m_DepthFormat);
+        m_OffscreenSamples = m_VKDevice.FindSupportedSampleCount(colorFormat, m_DepthFormat);
 
         auto shader = CreateShared<VulkanShader>(
-            device,
+            m_VKDevice.GetLogicalDevice(),
             "assets/shaders/Light.glsl");
 
         m_OffscreenPipeline.Init(
-            device,
+            m_VKDevice.GetLogicalDevice(),
             colorFormat,
             m_DepthFormat,
-            samples,
+            m_OffscreenSamples,
             *shader,
             VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
+        CreateOffscreenTargets();
+    }
+
+    void VulkanContext::CreateOffscreenTargets()
+    {
         for (auto& target : m_OffscreenTargets)
         {
             target = CreateUnique<VulkanRenderTarget>(
@@ -741,7 +787,7 @@ namespace Core
                 m_OffscreenPipeline.GetRenderPass(),
                 m_OffscreenExtent,
                 m_DepthFormat,
-                samples);
+                m_OffscreenSamples);
         }
     }
 }

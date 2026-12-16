@@ -63,8 +63,19 @@ namespace Editor
 
                 if (available.x > 0.0f && available.y > 0.0f)
                 {
-                    const float width = static_cast<float>(texture.GetWidth());
+                    const ImVec2 framebufferScale = ImGui::GetWindowViewport()->FramebufferScale;
 
+                    const uint32_t pixelWidth = std::max(
+                        1u, 
+                        static_cast<uint32_t>(available.x * framebufferScale.x));
+                    
+                    const uint32_t pixelHeight = std::max(
+                        1u, 
+                        static_cast<uint32_t>(available.y * framebufferScale.y));
+                    
+                    graphics.RequestSceneResize(pixelWidth, pixelHeight);
+
+                    const float width = static_cast<float>(texture.GetWidth());
                     const float height = static_cast<float>(texture.GetHeight());
 
                     const float scale = std::min(

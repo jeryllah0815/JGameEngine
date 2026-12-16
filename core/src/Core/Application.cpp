@@ -201,6 +201,8 @@ namespace Core {
 
     void Application::DrawFrame()
     {
+        m_GraphicsContext->ApplyPendingSceneResize();
+        
         const auto& sceneTexture = m_GraphicsContext->GetSceneColorTexture();
 
         const float aspectRatio =

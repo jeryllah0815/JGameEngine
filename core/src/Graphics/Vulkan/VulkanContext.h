@@ -33,6 +33,8 @@ namespace Core
         void WaitIdle() override;
         void Shutdown() override;
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
+        void RequestSceneResize(uint32_t width, uint32_t height) override;
+        void ApplyPendingSceneResize() override;
         void InitUI() override;
         void ShutdownUI() override;
 
@@ -70,6 +72,7 @@ namespace Core
         void CreateDepthResources();
         void CreateColorResources();
         void CreateOffscreenResources();
+        void CreateOffscreenTargets();
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
@@ -94,7 +97,9 @@ namespace Core
         
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
         VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+        VkSampleCountFlagBits m_OffscreenSamples = VK_SAMPLE_COUNT_1_BIT;
         VkExtent2D m_OffscreenExtent{1280, 720};
+        VkExtent2D m_PendingOffscreenExtent{};
         uint32_t m_CurrentFrame = 0;
         bool m_SwapchainNeedsRebuild = false;
     };
