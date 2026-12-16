@@ -60,8 +60,10 @@ namespace Core
             VkFramebuffer framebuffer,
             VkExtent2D extent,
             const VulkanFrameResource& frame,
-            std::span<const DrawCommand> draws,
-            bool renderUI);
+            std::span<const DrawCommand> draws);
+        void RecordUIPass(
+            VkCommandBuffer commandBuffer,
+            uint32_t imageIndex);
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();

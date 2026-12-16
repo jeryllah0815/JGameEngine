@@ -384,24 +384,15 @@ namespace Core
         ENGINE_CORE_ASSERT(m_OffscreenTargets[m_CurrentFrame] != nullptr, "Offscreen target is not initialized!");
         const auto& target = *m_OffscreenTargets[m_CurrentFrame];
 
-
         RecordScenePass(
             commandBuffer,
             m_OffscreenPipeline,
             target.GetFrameBuffer(),
             m_OffscreenExtent,
             frame,
-            draws,
-            false);
+            draws);
 
-        RecordScenePass(
-            commandBuffer,
-            m_Pipeline,
-            m_Framebuffers[imageIndex]->GetHandle(),
-            m_Swapchain.GetExtent(),
-            frame,
-            draws,
-            true);
+        RecordUIPass(commandBuffer, imageIndex);
         
         res = vkEndCommandBuffer(commandBuffer);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
@@ -413,8 +404,7 @@ namespace Core
         VkFramebuffer framebuffer,
         VkExtent2D extent,
         const VulkanFrameResource& frame,
-        std::span<const DrawCommand> draws,
-        bool renderUI)
+        std::span<const DrawCommand> draws)
     {
         std::array<VkClearValue, 2> clearValues{};
         clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
@@ -518,19 +508,42 @@ namespace Core
                 0);
         }
 
-        if (renderUI)
-        {
-            ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
-                "Vulkan UI renderer is not initialized!");
-
-            m_ImGuiRenderer->Render(
-                ImGui::GetDrawData(),
-                commandBuffer);
-        }
-
         vkCmdEndRenderPass(commandBuffer);
     }
 
+    void VulkanContext::RecordUIPass(
+        VkCommandBuffer commandBuffer,
+        uint32_t imageIndex)
+    {
+        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
+            "Vulkan UI renderer is not initialized!");
+            
+        std::array<VkClearValue, 2> clearValues{};
+        
+        clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        clearValues[1].depthStencil = {1.0f, 0};
+
+        VkRenderPassBeginInfo passInfo{};
+        passInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        passInfo.renderPass = m_Pipeline.GetRenderPass();
+        passInfo.framebuffer = m_Framebuffers[imageIndex]->GetHandle();
+        passInfo.renderArea.offset = {0, 0};
+        passInfo.renderArea.extent = m_Swapchain.GetExtent();
+        passInfo.clearValueCount =
+            static_cast<uint32_t>(clearValues.size());
+        passInfo.pClearValues = clearValues.data();
+
+        vkCmdBeginRenderPass(
+            commandBuffer,
+            &passInfo,
+            VK_SUBPASS_CONTENTS_INLINE);
+
+        m_ImGuiRenderer->Render(
+            ImGui::GetDrawData(),
+            commandBuffer);
+
+        vkCmdEndRenderPass(commandBuffer);
+    }
     void VulkanContext::CreatePipeline()
     {
         const VkDevice device = m_VKDevice.GetLogicalDevice(); 
