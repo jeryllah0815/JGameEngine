@@ -202,7 +202,7 @@ namespace Core {
 
     void Application::BuildUI()
     {
-        m_GraphicsContext->ApplyPendingSceneResize();
+        m_GraphicsContext->PrepareFrame();
 
         m_GraphicsContext->GetUIRenderer().NewFrame();
         m_ImGuiLayer->NewFrame();

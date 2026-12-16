@@ -29,7 +29,7 @@ namespace Core
         virtual void Shutdown() = 0;
         virtual void RequestResize() = 0;
         virtual void RequestSceneResize(uint32_t width, uint32_t height) = 0;
-        virtual void ApplyPendingSceneResize() = 0;
+        virtual void PrepareFrame() = 0;
         virtual void InitUI() = 0;
         virtual void ShutdownUI() = 0;
         

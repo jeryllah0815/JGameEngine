@@ -101,7 +101,9 @@ namespace Core
 
         if (m_SwapchainNeedsRebuild && !RecreateSwapchain())
             return;
-        
+        if (m_UIRendererNeedsRebuild)
+            return;
+            
         auto& frame = *m_FrameResources[m_CurrentFrame];
         frame.WaitUntilAvailable();
 
@@ -270,6 +272,7 @@ namespace Core
 
         CreateOffscreenTargets();
     }
+    
     void VulkanContext::InitUI()
     {
         ENGINE_CORE_ASSERT(
@@ -313,6 +316,19 @@ namespace Core
 
         m_ImGuiRenderer = CreateUnique<VulkanImGuiRenderer>();
         m_ImGuiRenderer->Init(info);
+        m_UIMinImageCount = minImageCount;
+        m_UIRendererNeedsRebuild = false;
+    }
+
+    void VulkanContext::PrepareFrame()
+    {
+        if (m_UIRendererNeedsRebuild)
+        {
+            ShutdownUI();
+            InitUI();
+        }
+
+        ApplyPendingSceneResize();
     }
 
     void VulkanContext::ShutdownUI()
@@ -668,6 +684,7 @@ namespace Core
             ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
         }
 
+        const size_t oldImageCount = m_Swapchain.GetImageViews().size();
         const VkFormat oldFormat = m_Swapchain.GetFormat();
         const VkSampleCountFlagBits oldSamples = m_MSAASamples;
 
@@ -684,7 +701,11 @@ namespace Core
             m_Swapchain.GetFormat(),
             m_DepthFormat);
 
-        if (newFormat != oldFormat || m_MSAASamples != oldSamples)
+        const bool pipelineChanged = 
+            newFormat != oldFormat ||
+            m_MSAASamples != oldSamples;
+
+        if (pipelineChanged)
         {
             m_Pipeline.Shutdown();
             CreatePipeline();
@@ -698,6 +719,19 @@ namespace Core
 
         ENGINE_LOG_INFO("Swapchain recreated!");
 
+        const auto support = VulkanSwapChain::QuerySwapChainSupport(
+            m_VKDevice.GetPhysicalDevice(),
+            m_Surface);
+        const uint32_t minImageCount = std::max(2u, support.capabilities.minImageCount);
+        const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
+
+        if (m_ImGuiRenderer &&
+            (pipelineChanged || 
+            imageCountChanged 
+            || minImageCount != m_UIMinImageCount))
+        {
+            m_UIRendererNeedsRebuild = true;
+        }
         return true;
     }
 
