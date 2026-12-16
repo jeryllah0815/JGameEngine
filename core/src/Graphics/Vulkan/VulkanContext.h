@@ -74,6 +74,7 @@ namespace Core
         void CreateOffscreenResources();
         void CreateOffscreenTargets();
         void ApplyPendingSceneResize();
+        VkExtent2D ClampSceneExtent(VkExtent2D extent) const;
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
@@ -99,6 +100,7 @@ namespace Core
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
         VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         VkSampleCountFlagBits m_OffscreenSamples = VK_SAMPLE_COUNT_1_BIT;
+        VkExtent2D m_MaxOffscreenExtent{};
         VkExtent2D m_OffscreenExtent{1280, 720};
         VkExtent2D m_PendingOffscreenExtent{};
         uint32_t m_CurrentFrame = 0;

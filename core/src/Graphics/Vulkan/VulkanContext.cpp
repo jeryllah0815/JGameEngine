@@ -234,7 +234,7 @@ namespace Core
         if (width == 0 || height == 0)
             return;
 
-        m_PendingOffscreenExtent = {width, height};
+        m_PendingOffscreenExtent = ClampSceneExtent({width, height});
     }
 
     void VulkanContext::ApplyPendingSceneResize()
@@ -271,6 +271,36 @@ namespace Core
         m_OffscreenExtent = extent;
 
         CreateOffscreenTargets();
+    }
+
+    VkExtent2D VulkanContext::ClampSceneExtent(VkExtent2D extent) const
+    {  
+        if (extent.width == 0 || extent.height == 0)
+            return {};
+
+        ENGINE_CORE_ASSERT(
+            m_MaxOffscreenExtent.width > 0 &&
+            m_MaxOffscreenExtent.height > 0,
+            "Scene extent limits are not initialized!");
+            
+        const double scale = std::min({
+            1.0,
+            static_cast<double>(m_MaxOffscreenExtent.width) / extent.width,
+            static_cast<double>(m_MaxOffscreenExtent.height) / extent.height
+        });
+
+        return {
+            std::clamp(
+                static_cast<uint32_t>(std::floor(extent.width * scale)),
+                1u,
+                m_MaxOffscreenExtent.width
+            ),
+            std::clamp(
+                static_cast<uint32_t>(std::floor(extent.height * scale)),
+                1u,
+                m_MaxOffscreenExtent.height
+            )
+        };
     }
     
     void VulkanContext::InitUI()
@@ -796,6 +826,13 @@ namespace Core
         constexpr VkFormat colorFormat = VK_FORMAT_R8G8B8A8_SRGB;
 
         m_OffscreenSamples = m_VKDevice.FindSupportedSampleCount(colorFormat, m_DepthFormat);
+
+        m_MaxOffscreenExtent = m_VKDevice.FindRenderTargetExtentLimit(
+            colorFormat,
+            m_DepthFormat,
+            m_OffscreenSamples);
+
+        m_OffscreenExtent = ClampSceneExtent(m_OffscreenExtent);
 
         auto shader = CreateShared<VulkanShader>(
             m_VKDevice.GetLogicalDevice(),

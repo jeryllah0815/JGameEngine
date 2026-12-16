@@ -2,6 +2,7 @@
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
 #include <set>
+#include <cmath>
 #include <algorithm>
 
 namespace Core
@@ -101,6 +102,141 @@ namespace Core
 
         ENGINE_CORE_ASSERT(false, "No compatible sample count!");
         std::abort();
+    }
+
+    QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device)
+    {
+        uint32_t queueFamilyCount = 0;
+        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
+        
+        std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
+        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
+
+        QueueFamilyIndices indices;
+        int i = 0;
+        for (const auto& queueFamily : queueFamilies)
+        {
+            if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
+                indices.graphicsFamily = i;
+
+            VkBool32 presentSupport = false;
+            vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupport);
+            
+            if (presentSupport)
+                indices.presentFamily = i;
+
+
+            if (indices.IsComplete()) 
+                break;
+
+            i++;
+        }
+        return indices;
+    }
+
+    VkExtent2D VulkanDevice::FindRenderTargetExtentLimit(
+        VkFormat colorFormat,
+        VkFormat depthFormat,
+        VkSampleCountFlagBits samples) const
+    {
+        ENGINE_CORE_ASSERT(m_PhysicalDevice != VK_NULL_HANDLE,
+            "Render-target limits require a physical device!");
+
+        VkPhysicalDeviceProperties properties{};
+        vkGetPhysicalDeviceProperties(m_PhysicalDevice, &properties);
+
+        const auto& limits = properties.limits;
+
+        ENGINE_CORE_ASSERT(
+            (limits.framebufferColorSampleCounts & samples) != 0 &&
+            (limits.framebufferDepthSampleCounts & samples) != 0,
+            "Unsupported render-target sample count!");
+
+
+        VkExtent2D extent{
+            std::min({
+                limits.maxImageDimension2D,
+                limits.maxFramebufferWidth,
+                limits.maxViewportDimensions[0]
+            }),
+            std::min({
+                limits.maxImageDimension2D,
+                limits.maxFramebufferHeight,
+                limits.maxViewportDimensions[1]
+            })
+        };
+
+        const double viewportUpperBound = std::floor(static_cast<double>(limits.viewportBoundsRange[1]));
+
+        ENGINE_CORE_ASSERT(
+            std::isfinite(viewportUpperBound) &&
+            viewportUpperBound >= 1.0 &&
+            limits.viewportBoundsRange[0] <= 0.0f,
+            "Unsupported device viewport bounds!");
+
+        extent.width = static_cast<uint32_t>(std::min(
+            static_cast<double>(extent.width),
+            viewportUpperBound));
+
+        extent.height = static_cast<uint32_t>(std::min(
+            static_cast<double>(extent.height),
+            viewportUpperBound));
+
+        const auto intersectImageLimit = [&](
+            VkFormat format,
+            VkImageUsageFlags usage,
+            VkSampleCountFlagBits imageSamples)
+        {
+            VkImageFormatProperties imageProperties{};
+
+            const VkResult result = vkGetPhysicalDeviceImageFormatProperties(
+                m_PhysicalDevice,
+                format,
+                VK_IMAGE_TYPE_2D,
+                VK_IMAGE_TILING_OPTIMAL,
+                usage,
+                0,
+                &imageProperties);
+            
+            ENGINE_CORE_ASSERT(result == VK_SUCCESS,
+                "Unsupported render-target format and usage!");
+
+            ENGINE_CORE_ASSERT((imageProperties.sampleCounts & imageSamples) != 0,
+                "Unsupported image sample count!");
+
+            extent.width = std::min(
+                extent.width,
+                imageProperties.maxExtent.width);
+
+            extent.height = std::min(
+                extent.height,
+                imageProperties.maxExtent.height);
+        };
+    
+        intersectImageLimit(
+            colorFormat,
+            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+                VK_IMAGE_USAGE_SAMPLED_BIT,
+            VK_SAMPLE_COUNT_1_BIT);
+
+        intersectImageLimit(
+            depthFormat,
+            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+            samples);
+
+        
+        if (samples != VK_SAMPLE_COUNT_1_BIT)
+        {
+            intersectImageLimit(
+                colorFormat,
+                VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+                samples);
+        }
+
+        ENGINE_CORE_ASSERT(extent.width > 0 && extent.height > 0,
+            "Device reported an empty render-target limit!");
+
+        return extent;
     }
 
     void VulkanDevice::PickPhysicalDevice()
@@ -235,36 +371,6 @@ namespace Core
         }
 
         return requiredExtensions.empty();
-    }
-    
-    QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device)
-    {
-        uint32_t queueFamilyCount = 0;
-        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
-        
-        std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
-        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
-
-        QueueFamilyIndices indices;
-        int i = 0;
-        for (const auto& queueFamily : queueFamilies)
-        {
-            if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
-                indices.graphicsFamily = i;
-
-            VkBool32 presentSupport = false;
-            vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupport);
-            
-            if (presentSupport)
-                indices.presentFamily = i;
-
-
-            if (indices.IsComplete()) 
-                break;
-
-            i++;
-        }
-        return indices;
     }
 
     std::vector<VkDeviceQueueCreateInfo> VulkanDevice::ConfigureQueueCreateInfo(QueueFamilyIndices indices, const float& queuePriority)

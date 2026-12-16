@@ -17,7 +17,8 @@ namespace Core
         QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device);
         VkFormat FindDepthFormat() const;
         VkSampleCountFlagBits FindSupportedSampleCount(VkFormat colorFormat, VkFormat depthFormat) const;
-        
+        VkExtent2D FindRenderTargetExtentLimit(VkFormat colorFormat, VkFormat depthFormat, VkSampleCountFlagBits samples) const;
+
         VkPhysicalDevice GetPhysicalDevice() const { return m_PhysicalDevice; }
         VkDevice GetLogicalDevice() const { return m_LogicalDevice; }
         VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
