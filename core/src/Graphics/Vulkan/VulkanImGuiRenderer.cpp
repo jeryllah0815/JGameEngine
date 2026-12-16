@@ -5,6 +5,7 @@
 #include <imgui_impl_vulkan.h>
 
 #include "Core/base.h"
+#include "VulkanTexture2D.h"
 
 namespace Core
 {
@@ -47,6 +48,8 @@ namespace Core
         if (!m_Initialized)
             return;
 
+        m_TextureDescriptors.clear();
+        
         ImGui_ImplVulkan_Shutdown();
 
         m_Initialized = false;
@@ -74,5 +77,57 @@ namespace Core
         ImGui_ImplVulkan_RenderDrawData(
             drawData,
             commandBuffer);
+    }
+
+    ImTextureID VulkanImGuiRenderer::RegisterTexture(
+    const Texture2D& texture)
+    {
+        ENGINE_CORE_ASSERT(m_Initialized,
+            "ImGui Vulkan renderer is not initialized!");
+
+        const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
+
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr,
+            "Vulkan UI Renderer requires a Vulkan Texture!");
+
+        const VkImageView view = vulkanTexture->GetImageView();
+
+        const auto found = m_TextureDescriptors.find(view);
+
+        if (found != m_TextureDescriptors.end())
+            return (ImTextureID)found->second;
+
+        const VkDescriptorSet descriptor = ImGui_ImplVulkan_AddTexture(
+            view,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        
+        ENGINE_CORE_ASSERT(descriptor != VK_NULL_HANDLE,
+            "Failed to register ImGui Texture!");
+
+        m_TextureDescriptors.emplace(view, descriptor);
+
+        return (ImTextureID)descriptor;
+    }
+
+    void VulkanImGuiRenderer::UnregisterTexture(
+    const Texture2D& texture)
+    {
+        ENGINE_CORE_ASSERT(m_Initialized,
+            "ImGui Vulkan renderer is not initialized!");
+        
+        const auto* vulkanTexture =
+        dynamic_cast<const VulkanTexture2D*>(&texture);
+
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr,
+            "Vulkan UI renderer requires a Vulkan texture!");
+        
+        const auto found = m_TextureDescriptors.find(vulkanTexture->GetImageView());
+
+        if (found == m_TextureDescriptors.end())
+            return;
+
+        ImGui_ImplVulkan_RemoveTexture(found->second);
+
+        m_TextureDescriptors.erase(found);
     }
 }

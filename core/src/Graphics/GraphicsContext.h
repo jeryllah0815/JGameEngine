@@ -16,6 +16,7 @@ namespace Core
     struct MeshData;
     struct RenderFrameData;
     class Material;
+    class UIRenderer;
     
     class GraphicsContext
     {
@@ -29,7 +30,6 @@ namespace Core
         virtual void RequestResize() = 0;
         virtual void InitUI() = 0;
         virtual void ShutdownUI() = 0;
-        virtual void NewUIFrame() = 0;
         
         virtual Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
@@ -40,6 +40,7 @@ namespace Core
             const Texture2D& normalTexture,
             const MaterialProperties& properties = {}) = 0;
         virtual const Texture2D& GetSceneColorTexture() const = 0;
+        virtual UIRenderer& GetUIRenderer() = 0;
         
         static Unique<GraphicsContext> Create();
     };

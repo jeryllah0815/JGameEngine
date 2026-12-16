@@ -281,14 +281,6 @@ namespace Core
         m_ImGuiRenderer.reset();
     }
 
-    void VulkanContext::NewUIFrame()
-    {
-        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
-            "Vulkan UI Renderer is not initialized");
-
-        m_ImGuiRenderer->NewFrame();
-    }
-
     void VulkanContext::CreateInstance()
     {
         VkApplicationInfo appInfo{};
@@ -364,6 +356,14 @@ namespace Core
         ENGINE_CORE_ASSERT(target != nullptr, "Scene color texture requires an initialized render target!");
 
         return target->GetColorTexture();
+    }
+
+    UIRenderer& VulkanContext::GetUIRenderer()
+    {
+        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
+            "Vulkan UI renderer is not initialized!");
+
+        return *m_ImGuiRenderer;
     }
 
     void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws)

@@ -35,7 +35,6 @@ namespace Core
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
         void InitUI() override;
         void ShutdownUI() override;
-        void NewUIFrame() override;
 
         Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
@@ -47,6 +46,7 @@ namespace Core
             const MaterialProperties& properties = {}) override;
         
         const Texture2D& GetSceneColorTexture() const override;
+        UIRenderer& GetUIRenderer() override;
         static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
     private:
         void CreateInstance();

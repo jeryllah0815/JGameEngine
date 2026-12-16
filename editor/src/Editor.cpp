@@ -1,7 +1,11 @@
 #include "core.h"
 #include "DemoScene.h"
 
+#include <algorithm>
 #include <imgui.h>
+
+#include "Core/UI/UIRenderer.h"
+
 namespace Editor
 {
     class EditorApplication final : public Core::Application
@@ -28,7 +32,36 @@ namespace Editor
 
         void OnImGuiRender() override
         {
-            ImGui::ShowDemoWindow();
+            ImGui::SetNextWindowSize(
+                ImVec2{800.0f, 500.0f},
+                ImGuiCond_FirstUseEver);
+
+            if (ImGui::Begin("Viewport"))
+            {
+                auto& graphics = GetGraphicsContext();
+                const auto& texture = graphics.GetSceneColorTexture();
+
+                const ImVec2 available = ImGui::GetContentRegionAvail();
+
+                if (available.x > 0.0f && available.y > 0.0f)
+                {
+                    const float width = static_cast<float>(texture.GetWidth());
+
+                    const float height = static_cast<float>(texture.GetHeight());
+
+                    const float scale = std::min(
+                        available.x / width,
+                        available.y / height);
+
+                    const ImTextureID textureID = graphics.GetUIRenderer().RegisterTexture(texture);
+
+                    ImGui::Image(
+                        textureID,
+                        ImVec2{width * scale, height * scale});
+                }
+            }
+
+            ImGui::End();
         }
         
         void OnShutdown() override

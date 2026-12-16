@@ -17,6 +17,7 @@
 #include "Graphics/DrawCommand.h"
 
 #include "UI/ImGuiLayer.h"
+#include "UI/UIRenderer.h"
 
 namespace Core {
     
@@ -200,25 +201,12 @@ namespace Core {
 
     void Application::DrawFrame()
     {
-        int width = 0;
-        int height = 0;
-
-        const bool gotSize = SDL_GetWindowSizeInPixels(
-            m_Window->GetSDLWindow(),
-            &width,
-            &height);
-
-        ENGINE_CORE_ASSERT(
-            gotSize,
-            "Failed to query window pixel size!");
-
-        if (width <= 0 || height <= 0)
-            return;
+        const auto& sceneTexture = m_GraphicsContext->GetSceneColorTexture();
 
         const float aspectRatio =
-            static_cast<float>(width) /
-            static_cast<float>(height);
-
+            static_cast<float>(sceneTexture.GetWidth()) /
+            static_cast<float>(sceneTexture.GetHeight());
+    
         m_Camera.SetPerspective(
             Math::ToRadians(45.0f),
             aspectRatio,
@@ -231,7 +219,7 @@ namespace Core {
         frameData.CameraPosition = m_Camera.GetPosition();
 
 
-        m_GraphicsContext->NewUIFrame();
+        m_GraphicsContext->GetUIRenderer().NewFrame();
         m_ImGuiLayer->NewFrame();
         OnImGuiRender();
         m_ImGuiLayer->EndFrame();
