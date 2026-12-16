@@ -82,9 +82,8 @@ namespace Core {
         while (m_IsRunning) 
         {
             Input::BeginFrame();
-            SDL_Window* window = m_Window->GetSDLWindow();
 
-            if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+            if (!m_ImGuiLayer->HasVisibleWindows())
             {
                 SDL_Event event{};
 
@@ -102,7 +101,7 @@ namespace Core {
             if (!m_IsRunning)
                 break;
         
-            if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+            if (!m_ImGuiLayer->HasVisibleWindows())
                 continue;
 
             BuildUI();

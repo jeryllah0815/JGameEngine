@@ -75,53 +75,58 @@ namespace Core
     {
         SDL_Window* window = m_Window->GetSDLWindow();
 
-        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
-        {
-            m_SwapchainNeedsRebuild = true;
-            return;
-        }
-
         int width = 0;
         int height = 0;
 
-        const bool gotSize = SDL_GetWindowSizeInPixels(
-            window,
-            &width,
-            &height);
+        const bool gotSize = SDL_GetWindowSizeInPixels(window, &width, &height);
 
         ENGINE_CORE_ASSERT(
             gotSize,
             "Failed to query window pixel size!");
-
-        if (width <= 0 || height <= 0)
-        {
-            m_SwapchainNeedsRebuild = true;
-            return;
-        }
-
-        if (m_SwapchainNeedsRebuild && !RecreateSwapchain())
-            return;
-        if (m_UIRendererNeedsRebuild)
-            return;
             
+        bool renderMainWindow =
+            !(SDL_GetWindowFlags(window) &
+            (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) &&
+            width > 0 && height > 0;
+
+        if (!renderMainWindow)
+            m_SwapchainNeedsRebuild = true;
+        else if (m_SwapchainNeedsRebuild && !RecreateSwapchain())
+            renderMainWindow = false;
+        
+        if (m_UIRendererNeedsRebuild)
+            return;   
+        
         auto& frame = *m_FrameResources[m_CurrentFrame];
         frame.WaitUntilAvailable();
 
         const VkSemaphore imageAvailable = frame.GetImageAvailableSemaphore();
 
         uint32_t imageIndex = 0;
+        bool isSuboptimal = false;
+        VkResult res = VK_SUCCESS;
 
-        VkResult res = m_Swapchain.AcquireNextImage(imageAvailable, imageIndex);
-        if (res == VK_ERROR_OUT_OF_DATE_KHR)
+        if (renderMainWindow)
         {
-            m_SwapchainNeedsRebuild = true;
-            ENGINE_LOG_WARN("Swapchain requires rebuild! Rendering paused.");
-            return;
+            res = m_Swapchain.AcquireNextImage(
+                imageAvailable,
+                imageIndex);
+
+            if (res == VK_ERROR_OUT_OF_DATE_KHR)
+            {
+                m_SwapchainNeedsRebuild = true;
+                renderMainWindow = false;
+            }
+            else
+            {
+                ENGINE_CORE_ASSERT(
+                    res == VK_SUCCESS ||
+                    res == VK_SUBOPTIMAL_KHR,
+                    "Failed to acquire swapchain image!");
+
+                isSuboptimal = res == VK_SUBOPTIMAL_KHR;
+            }
         }
-
-        ENGINE_CORE_ASSERT(res == VK_SUCCESS || res == VK_SUBOPTIMAL_KHR, "Failed to acquire swapchain image"); 
-
-        const bool isSuboptimal = res == VK_SUBOPTIMAL_KHR;
 
         UniformBufferObject uniforms{};
         uniforms.View = frameData.View;
@@ -141,10 +146,13 @@ namespace Core
         };
         frame.UpdateUniformBuffer(uniforms);
         
-        RecordCommandBuffer(imageIndex, frame, draws);
+        RecordCommandBuffer(imageIndex, frame, draws, renderMainWindow);
 
         const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
-        const VkSemaphore renderFinished = m_Swapchain.GetRenderFinishedSemaphore(imageIndex);
+        const VkSemaphore renderFinished = renderMainWindow 
+            ? m_Swapchain.GetRenderFinishedSemaphore(imageIndex) 
+            : VK_NULL_HANDLE;
+
         const VkPipelineStageFlags waitStage =
             VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
             VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
@@ -152,26 +160,28 @@ namespace Core
 
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-        submitInfo.waitSemaphoreCount = 1;
-        submitInfo.pWaitSemaphores = &imageAvailable;
-        submitInfo.pWaitDstStageMask = &waitStage;
+        submitInfo.waitSemaphoreCount = renderMainWindow ? 1u : 0u;
+        submitInfo.pWaitSemaphores = renderMainWindow ? &imageAvailable : nullptr;
+        submitInfo.pWaitDstStageMask = renderMainWindow ? &waitStage : nullptr;
+        submitInfo.signalSemaphoreCount = renderMainWindow ? 1u : 0u;
+        submitInfo.pSignalSemaphores = renderMainWindow ? &renderFinished : nullptr;
 
         submitInfo.commandBufferCount = 1;
         submitInfo.pCommandBuffers = &commandbuffer;
-
-        submitInfo.signalSemaphoreCount =1;
-        submitInfo.pSignalSemaphores = &renderFinished;
 
         frame.ResetFence();
         res = vkQueueSubmit(m_VKDevice.GetGraphicsQueue(), 1, &submitInfo, frame.GetFrameFence());
         
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to submit graphics commands!");
 
-        res = m_Swapchain.Present(m_VKDevice.GetPresentQueue(), imageIndex);
-        if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR)
-            m_SwapchainNeedsRebuild = true;
-        else
-            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
+        if (renderMainWindow)
+        {
+            res = m_Swapchain.Present(m_VKDevice.GetPresentQueue(), imageIndex);
+            if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR)
+                m_SwapchainNeedsRebuild = true;
+            else
+               ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
+        }
 
         if (isSuboptimal)
             m_SwapchainNeedsRebuild = true;
@@ -482,7 +492,7 @@ namespace Core
         return *m_ImGuiRenderer;
     }
 
-    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws)
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws, bool renderMainWindow)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
@@ -508,7 +518,8 @@ namespace Core
             frame,
             draws);
 
-        RecordUIPass(commandBuffer, imageIndex);
+        if(renderMainWindow)
+            RecordUIPass(commandBuffer, imageIndex);
         
         res = vkEndCommandBuffer(commandBuffer);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");

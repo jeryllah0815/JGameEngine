@@ -4,6 +4,8 @@
 #include "Core/Window.h"
 #include "Graphics/Renderer.h"
 
+#include <cstdint>
+#include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 
@@ -65,6 +67,37 @@ namespace Core
         ImGui_ImplSDL3_Shutdown();
 
         InitPlatformBackend(window);
+    }
+
+    bool ImGuiLayer::HasVisibleWindows() const
+    {
+        for (const ImGuiViewport* viewport : ImGui::GetPlatformIO().Viewports)
+        {
+            const auto id = static_cast<SDL_WindowID>(
+                reinterpret_cast<std::uintptr_t>(
+                    viewport->PlatformHandle));
+
+            SDL_Window* window = id != 0 ? SDL_GetWindowFromID(id) : nullptr;
+
+            if (!window)
+                continue;
+
+            const SDL_WindowFlags flags = SDL_GetWindowFlags(window);
+
+            if (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))
+                continue;
+
+            int width = 0;
+            int height = 0;
+
+            if (SDL_GetWindowSizeInPixels(window, &width, &height) &&
+                width > 0 && height > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void ImGuiLayer::InitPlatformBackend(Window& window)

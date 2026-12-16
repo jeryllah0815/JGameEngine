@@ -57,7 +57,8 @@ namespace Core
         void RecordCommandBuffer(
             uint32_t imageIndex, 
             VulkanFrameResource& frame, 
-            std::span<const DrawCommand> draws);
+            std::span<const DrawCommand> draws,
+            bool renderMainWindow);
         void RecordScenePass(
             VkCommandBuffer commandBuffer,
             const VulkanPipeline& pipeline,

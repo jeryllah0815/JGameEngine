@@ -22,6 +22,8 @@ namespace Core
 
         void RestartPlatformBackend(Window& window);
 
+        bool HasVisibleWindows() const;
+        
         ImGuiLayer(const ImGuiLayer&) = delete;
         ImGuiLayer& operator=(const ImGuiLayer&) = delete;
         ImGuiLayer(ImGuiLayer&&) = delete;
