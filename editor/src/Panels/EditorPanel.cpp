@@ -7,7 +7,7 @@ namespace Editor
     EditorPanel::EditorPanel(
         std::string title,
         ImVec2 initialSize)
-        : m_Title(title)
+        : m_Title(std::move(title))
         , m_InitialSize(initialSize)
     {
     }

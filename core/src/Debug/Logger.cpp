@@ -2,15 +2,16 @@
 #include "Logger.h"
 
 #include <spdlog/spdlog.h>
-#include <spdlog/sinks/stdout_color_sinks.h>
 
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/ringbuffer_sink.h>
+#include <spdlog/pattern_formatter.h>
 
 namespace Core {
     namespace
     {
         std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt> s_ConsoleSink;
+        constexpr const char* s_LogPattern = "[%T] [%n] [%l] %v";
     }
     std::shared_ptr<spdlog::logger> Logger::s_CoreLogger;
     std::shared_ptr<spdlog::logger> Logger::s_ClientLogger;
@@ -42,28 +43,37 @@ namespace Core {
         
         for (const auto& logger : {s_CoreLogger, s_ClientLogger})
         {
-            logger->set_pattern("%^[%T] %n: %v%$");
+            logger->set_pattern(s_LogPattern);
             logger->set_level(spdlog::level::trace);
             logger->flush_on(spdlog::level::warn);
 
         }
     }
 
-    std::vector<std::string> Logger::GetRecentMessages()
+    std::vector<LogMessage> Logger::GetRecentMessages()
     {
         if (!s_ConsoleSink)
             return {};
 
-        auto messages = s_ConsoleSink->last_formatted();
+        auto rawMessages = s_ConsoleSink->last_raw();
 
-        for (auto& message : messages)
+        std::vector<LogMessage> messages;
+        messages.reserve(rawMessages.size());
+
+        spdlog::pattern_formatter formatter(
+            s_LogPattern,
+            spdlog::pattern_time_type::local,
+            "");
+
+        for (auto& raw : rawMessages)
         {
-            while (!message.empty() &&
-                   (message.back() == '\n' ||
-                    message.back() == '\r'))
-            {
-                message.pop_back();
-            }
+            spdlog::memory_buf_t buffer;
+            formatter.format(raw, buffer);
+
+            messages.push_back(LogMessage{
+                raw.level,
+                std::string(buffer.data(), buffer.size())
+            });
         }
 
         return messages;

@@ -26,7 +26,7 @@ namespace Editor
         EditorPanel& operator=(EditorPanel&&) = delete;
     protected:
         virtual void OnDraw() = 0;
-        virtual void OnHidden() {};
+        virtual void OnHidden() {}
     private:
         std::string m_Title;
         ImVec2 m_InitialSize;

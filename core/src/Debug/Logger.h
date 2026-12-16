@@ -22,6 +22,12 @@
 #define LOG_CRITICAL(...)        ::Core::Logger::GetClientLogger()->critical(__VA_ARGS__)
 
 namespace Core {
+    struct LogMessage
+    {
+        spdlog::level::level_enum Level = spdlog::level::info;
+        std::string Text;
+    };
+
     class CORE_API Logger
     {
     public:
@@ -30,7 +36,7 @@ namespace Core {
         static std::shared_ptr<spdlog::logger>& GetCoreLogger() { return s_CoreLogger; }
         static std::shared_ptr<spdlog::logger>& GetClientLogger() { return s_ClientLogger; }
 
-        static std::vector<std::string> GetRecentMessages();
+        static std::vector<LogMessage> GetRecentMessages();
     private:
         static std::shared_ptr<spdlog::logger> s_CoreLogger;
         static std::shared_ptr<spdlog::logger> s_ClientLogger;

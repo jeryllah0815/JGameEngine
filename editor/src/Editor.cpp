@@ -1,6 +1,8 @@
 #include "core.h"
 #include "DemoScene.h"
 
+#include <utility>
+#include <vector>
 #include <imgui.h>
 
 #include "Panels/ConsolePanel.h"
