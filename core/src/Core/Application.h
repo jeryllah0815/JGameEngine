@@ -38,6 +38,7 @@ namespace Core {
     protected:
         virtual void OnInit() {}
         virtual void OnUpdate(float deltaTimeSeconds) {}
+        virtual void OnImGuiRender() {}
         virtual void OnShutdown() {}
         virtual std::span<const DrawCommand> GetDrawCommands() const { return {}; }
 

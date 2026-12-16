@@ -1,6 +1,7 @@
 #include "core.h"
 #include "DemoScene.h"
 
+#include <imgui.h>
 namespace Editor
 {
     class EditorApplication final : public Core::Application
@@ -25,14 +26,19 @@ namespace Editor
             m_Scene->Update(deltaTimeSeconds);
         }
 
-        std::span<const Core::DrawCommand> GetDrawCommands() const override
+        void OnImGuiRender() override
         {
-            return m_Scene->GetDrawCommands();
+            ImGui::ShowDemoWindow();
         }
-
+        
         void OnShutdown() override
         {
             m_Scene.reset();
+        }
+
+        std::span<const Core::DrawCommand> GetDrawCommands() const override
+        {
+            return m_Scene->GetDrawCommands();
         }
     private:   
         Core::Unique<DemoScene> m_Scene;

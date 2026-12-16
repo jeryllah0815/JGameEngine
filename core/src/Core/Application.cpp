@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <format>
 #include <SDL3/SDL.h>
-#include <imgui.h>
 
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
@@ -234,7 +233,7 @@ namespace Core {
 
         m_GraphicsContext->NewUIFrame();
         m_ImGuiLayer->NewFrame();
-        ImGui::ShowDemoWindow();
+        OnImGuiRender();
         m_ImGuiLayer->EndFrame();
 
         m_GraphicsContext->RenderFrame(GetDrawCommands(), frameData);
