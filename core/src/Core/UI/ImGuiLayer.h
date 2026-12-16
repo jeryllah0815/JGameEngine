@@ -17,11 +17,13 @@ namespace Core
 
         void ProcessEvent(const SDL_Event& event);
 
+        void NewFrame();
+        void EndFrame();
+
         ImGuiLayer(const ImGuiLayer&) = delete;
         ImGuiLayer& operator=(const ImGuiLayer&) = delete;
         ImGuiLayer(ImGuiLayer&&) = delete;
         ImGuiLayer& operator=(ImGuiLayer&&) = delete;
-
     private:
         ImGuiContext* m_Context = nullptr;
     };

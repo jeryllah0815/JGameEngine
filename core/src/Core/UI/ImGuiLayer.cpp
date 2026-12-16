@@ -46,9 +46,19 @@ namespace Core
         ImGui::DestroyContext(m_Context);
     }
 
-
     void ImGuiLayer::ProcessEvent(const SDL_Event& event)
     {
         ImGui_ImplSDL3_ProcessEvent(&event);
+    }
+
+    void ImGuiLayer::NewFrame()
+    {
+        ImGui_ImplSDL3_NewFrame();
+        ImGui::NewFrame();
+    }
+
+    void ImGuiLayer::EndFrame()
+    {
+        ImGui::Render();
     }
 }

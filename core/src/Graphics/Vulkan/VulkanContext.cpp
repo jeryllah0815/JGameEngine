@@ -4,8 +4,9 @@
 #include <array>
 #include <format>
 #include <algorithm>
-#include <imgui_impl_vulkan.h>
 #include <SDL3/SDL_vulkan.h>
+#include <imgui.h>
+#include <imgui_impl_vulkan.h>
 
 #include "VulkanImage.h"
 #include "VulkanTexture2D.h"
@@ -280,6 +281,14 @@ namespace Core
         m_ImGuiRenderer.reset();
     }
 
+    void VulkanContext::NewUIFrame()
+    {
+        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
+            "Vulkan UI Renderer is not initialized");
+
+        m_ImGuiRenderer->NewFrame();
+    }
+
     void VulkanContext::CreateInstance()
     {
         VkApplicationInfo appInfo{};
@@ -382,7 +391,8 @@ namespace Core
             target.GetFrameBuffer(),
             m_OffscreenExtent,
             frame,
-            draws);
+            draws,
+            false);
 
         RecordScenePass(
             commandBuffer,
@@ -390,7 +400,8 @@ namespace Core
             m_Framebuffers[imageIndex]->GetHandle(),
             m_Swapchain.GetExtent(),
             frame,
-            draws);
+            draws,
+            true);
         
         res = vkEndCommandBuffer(commandBuffer);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
@@ -402,7 +413,8 @@ namespace Core
         VkFramebuffer framebuffer,
         VkExtent2D extent,
         const VulkanFrameResource& frame,
-        std::span<const DrawCommand> draws)
+        std::span<const DrawCommand> draws,
+        bool renderUI)
     {
         std::array<VkClearValue, 2> clearValues{};
         clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
@@ -504,6 +516,16 @@ namespace Core
                 0, 
                 0, 
                 0);
+        }
+
+        if (renderUI)
+        {
+            ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
+                "Vulkan UI renderer is not initialized!");
+
+            m_ImGuiRenderer->Render(
+                ImGui::GetDrawData(),
+                commandBuffer);
         }
 
         vkCmdEndRenderPass(commandBuffer);

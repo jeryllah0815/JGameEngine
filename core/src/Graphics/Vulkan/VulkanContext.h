@@ -35,6 +35,7 @@ namespace Core
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
         void InitUI() override;
         void ShutdownUI() override;
+        void NewUIFrame() override;
 
         Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
@@ -59,7 +60,8 @@ namespace Core
             VkFramebuffer framebuffer,
             VkExtent2D extent,
             const VulkanFrameResource& frame,
-            std::span<const DrawCommand> draws);
+            std::span<const DrawCommand> draws,
+            bool renderUI);
         void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();

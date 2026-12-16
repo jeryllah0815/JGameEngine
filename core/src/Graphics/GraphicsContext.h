@@ -29,7 +29,8 @@ namespace Core
         virtual void RequestResize() = 0;
         virtual void InitUI() = 0;
         virtual void ShutdownUI() = 0;
-
+        virtual void NewUIFrame() = 0;
+        
         virtual Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
             TextureColorSpace colorSpace = TextureColorSpace::SRGB) = 0;

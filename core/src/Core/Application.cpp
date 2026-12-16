@@ -1,9 +1,10 @@
 #include "pch.h"
 #include "Application.h"
-#include "SDL3/SDL.h"
 
 #include <algorithm>
 #include <format>
+#include <SDL3/SDL.h>
+#include <imgui.h>
 
 #include "Events/KeyEvents.h"
 #include "Events/MouseEvents.h"
@@ -116,7 +117,7 @@ namespace Core {
 
         m_GraphicsContext->ShutdownUI();
         m_ImGuiLayer.reset();
-        
+
         m_GraphicsContext.reset();
         m_Window.reset();
 
@@ -229,6 +230,12 @@ namespace Core {
         frameData.View = m_Camera.GetView();
         frameData.Projection = m_Camera.GetProjection();
         frameData.CameraPosition = m_Camera.GetPosition();
+
+
+        m_GraphicsContext->NewUIFrame();
+        m_ImGuiLayer->NewFrame();
+        ImGui::ShowDemoWindow();
+        m_ImGuiLayer->EndFrame();
 
         m_GraphicsContext->RenderFrame(GetDrawCommands(), frameData);
     }
