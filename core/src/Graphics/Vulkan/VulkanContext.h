@@ -103,6 +103,7 @@ namespace Core
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
+        VkFormat m_UIViewportColorFormat = VK_FORMAT_UNDEFINED;
         VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         VkSampleCountFlagBits m_OffscreenSamples = VK_SAMPLE_COUNT_1_BIT;
         VkExtent2D m_MaxOffscreenExtent{};

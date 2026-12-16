@@ -181,16 +181,15 @@ namespace Core
                 m_SwapchainNeedsRebuild = true;
             else
                ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
+    
+            if (isSuboptimal)
+                m_SwapchainNeedsRebuild = true;
+    
+            if (m_SwapchainNeedsRebuild)
+                ENGINE_LOG_TRACE("Main swapchain rebuild scheduled.");
         }
 
-        if (isSuboptimal)
-            m_SwapchainNeedsRebuild = true;
-
-        if (m_SwapchainNeedsRebuild)
-            ENGINE_LOG_WARN("Swapchain requires rebuild! Rendering paused.");
-    
         RenderPlatformWindows();
-
         m_CurrentFrame = (m_CurrentFrame + 1) % s_MaxFramesInFlight;
     }
 
@@ -379,6 +378,12 @@ namespace Core
 
         info.PipelineInfoForViewports.Subpass = 0;
         info.PipelineInfoForViewports.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+
+        m_UIViewportColorFormat = m_Swapchain.GetFormat();
+        auto& viewportRenderingInfo = info.PipelineInfoForViewports.PipelineRenderingCreateInfo;
+        viewportRenderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+        viewportRenderingInfo.colorAttachmentCount = 1;
+        viewportRenderingInfo.pColorAttachmentFormats = &m_UIViewportColorFormat;
 
         info.CheckVkResultFn = [](VkResult result)
         {
