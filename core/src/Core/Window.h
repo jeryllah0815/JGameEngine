@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/base.h"
+#include "Core/WindowHandle.h"
 
 struct SDL_Window;
 
@@ -24,6 +25,7 @@ namespace Core
         void SetRelativeMouseMode(bool enabled);
 
         SDL_Window* GetSDLWindow() const { return m_Window; }
+        WindowHandle GetHandle() const;
         bool IsRelativeMouseModeEnabled() const;
         bool HasInputFocus() const;
         

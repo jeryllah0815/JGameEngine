@@ -42,26 +42,21 @@ namespace Core {
 
     void Window::SetRelativeMouseMode(bool enabled)
     {
-        if (IsRelativeMouseModeEnabled() == enabled)
-            return;
+        GetHandle().SetRelativeMouseMode(enabled);
+    }
 
-        const bool success = SDL_SetWindowRelativeMouseMode(m_Window, enabled);
-
-        ENGINE_CORE_ASSERT(
-            success,
-            std::format(
-                "Failed to change relative mouse mode: {}",
-                SDL_GetError()));
+    WindowHandle Window::GetHandle() const
+    {
+        return WindowHandle(SDL_GetWindowID(m_Window));
     }
 
     bool Window::IsRelativeMouseModeEnabled() const
     {
-        return SDL_GetWindowRelativeMouseMode(m_Window);
+        return GetHandle().IsRelativeMouseModeEnabled();
     }
 
     bool Window::HasInputFocus() const
     {
-        return (SDL_GetWindowFlags(m_Window) &
-                SDL_WINDOW_INPUT_FOCUS) != 0;
+        return GetHandle().HasInputFocus();
     }
 } 
