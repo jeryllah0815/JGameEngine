@@ -22,10 +22,9 @@ namespace Core
     : m_Window(window),
       m_Dispatcher(dispatcher)
     {
-        m_Subscriptions.reserve(4);
+        m_Subscriptions.reserve(3);
 
         for (const EventType type : {
-            EventType::MouseButtonPressed,
             EventType::MouseButtonReleased,
             EventType::KeyPressed,
             EventType::WindowLostFocus
@@ -119,6 +118,9 @@ namespace Core
             deltaTimeSeconds >= 0.0f,
             "Camera delta time must be finite and nonnegative!");
 
+        if (!m_InputEnabled)
+            return;
+
         UpdateLook(camera);
         
         const auto& view = camera.GetView();
@@ -179,6 +181,23 @@ namespace Core
             position + forward,
             cameraUp
         );
+    }
+
+    void FreeCameraController::SetInputEnabled(bool enabled)
+    {
+        m_InputEnabled = enabled;
+
+        if (!enabled && IsMouseLookActive())
+            SetMouseLookActive(false);
+    }
+
+    void FreeCameraController::StartMouseLook()
+    {
+        if (!m_InputEnabled || !m_Window.HasInputFocus())
+            return;
+
+        if (!IsMouseLookActive())
+            SetMouseLookActive(true);
     }
 
     void FreeCameraController::UpdateLook(PerspectiveCamera& camera)

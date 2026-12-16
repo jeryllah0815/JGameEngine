@@ -15,7 +15,9 @@ namespace Core
         ~FreeCameraController();
         
         void Update(PerspectiveCamera& camera, float deltaTimeSeconds);
-        
+        void SetInputEnabled(bool enabled);
+        void StartMouseLook();
+
         bool IsMouseLookActive() const;
 
         FreeCameraController(const FreeCameraController&) = delete;
@@ -31,6 +33,7 @@ namespace Core
         EventDispatcher& m_Dispatcher;
 
         std::vector<std::pair<EventType, ListenerID>> m_Subscriptions;
+        bool m_InputEnabled = true;
         float m_MovementSpeed = 3.0f;
         float m_MouseSensitivity = 0.1f;
     };
