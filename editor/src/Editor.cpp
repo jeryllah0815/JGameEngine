@@ -1,11 +1,12 @@
 #include "core.h"
 #include "DemoScene.h"
 
-#include <algorithm>
 #include <imgui.h>
 
-#include "Core/UI/UIRenderer.h"
 #include "Panels/ConsolePanel.h"
+#include "Panels/HierarchyPanel.h"
+#include "Panels/InspectorPanel.h"
+#include "Panels/ViewportPanel.h"
 
 namespace Editor
 {
@@ -27,6 +28,16 @@ namespace Editor
                 Core::Math::Vec3{0.0f, 1.0f, 0.0f});
 
             SetCameraInputEnabled(false);
+
+            m_Panels.push_back(Core::CreateUnique<HierarchyPanel>());
+            m_Panels.push_back(Core::CreateUnique<InspectorPanel>());
+
+            auto viewport = Core::CreateUnique<ViewportPanel>(GetGraphicsContext());
+
+            m_ViewportPanel = viewport.get();
+
+            m_Panels.push_back(std::move(viewport));
+            m_Panels.push_back(Core::CreateUnique<ConsolePanel>());
         }
         void OnUpdate(float deltaTimeSeconds) override
         {
@@ -35,15 +46,45 @@ namespace Editor
 
         void OnImGuiRender() override
         {
-            ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
-            DrawHierarchyPanel();
-            DrawInspectorPanel();
-            DrawViewportPanel();
-            m_ConsolePanel.Draw();
+            if (ImGui::BeginMainMenuBar())
+            {
+                if (ImGui::BeginMenu("Window"))
+                {
+                    for(const auto& panel : m_Panels)
+                    {
+                        if (ImGui::MenuItem(
+                            panel->GetName().c_str(),
+                            nullptr,
+                            panel->IsOpen()))
+                        {
+                            panel->SetOpen(!panel->IsOpen());
+                        }
+                    }
+                    ImGui::EndMenu();
+                }
+                ImGui::EndMainMenuBar();
+            }
+
+            ImGui::DockSpaceOverViewport(
+                0,
+                ImGui::GetMainViewport());
+
+            m_ViewportPanel->SetMouseLookActive(IsCameraMouseLookActive());
+
+            for (const auto& panel : m_Panels)
+                panel->Draw();
+
+            SetCameraInputEnabled(m_ViewportPanel->IsCameraInputEnabled());
+
+            if (m_ViewportPanel->ShouldStartMouseLook())
+                StartCameraMouseLook();
         }
         
         void OnShutdown() override
         {
+            m_Panels.clear();
+            m_ViewportPanel = nullptr;
+            
             m_Scene.reset();
         }
 
@@ -51,97 +92,11 @@ namespace Editor
         {
             return m_Scene->GetDrawCommands();
         }
-    private:
-        void DrawViewportPanel()
-        {
-            bool cameraInputEnabled = false;
-            bool startMouseLook = false;
-
-            ImGui::SetNextWindowSize(
-                ImVec2{800.0f, 500.0f},
-                ImGuiCond_FirstUseEver);
-
-            if (ImGui::Begin("Viewport"))
-            {
-                auto& graphics = GetGraphicsContext();
-                const auto& texture = graphics.GetSceneColorTexture();
-
-                const ImVec2 available = ImGui::GetContentRegionAvail();
-
-                if (available.x > 0.0f && available.y > 0.0f)
-                {
-                    const ImVec2 framebufferScale = ImGui::GetWindowViewport()->FramebufferScale;
-
-                    const uint32_t pixelWidth = std::max(
-                        1u, 
-                        static_cast<uint32_t>(available.x * framebufferScale.x));
-                    
-                    const uint32_t pixelHeight = std::max(
-                        1u, 
-                        static_cast<uint32_t>(available.y * framebufferScale.y));
-                    
-                    graphics.RequestSceneResize(pixelWidth, pixelHeight);
-
-                    const float width = static_cast<float>(texture.GetWidth());
-                    const float height = static_cast<float>(texture.GetHeight());
-
-                    const float scale = std::min(
-                        available.x / width,
-                        available.y / height);
-
-                    const ImTextureID textureID = graphics.GetUIRenderer().RegisterTexture(texture);
-
-                    ImGui::Image(
-                        textureID,
-                        ImVec2{width * scale, height * scale});
-
-                    const bool imageHovered = ImGui::IsItemHovered();
-                    const bool inputBlocked = 
-                        ImGui::GetIO().WantTextInput ||
-                        ImGui::IsPopupOpen(
-                            nullptr,
-                            ImGuiPopupFlags_AnyPopup
-                        );
-
-                    cameraInputEnabled = 
-                        !inputBlocked &&
-                        (imageHovered || IsCameraMouseLookActive());
-
-                    startMouseLook = cameraInputEnabled && imageHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right);
-
-                    if (startMouseLook)
-                        ImGui::SetWindowFocus();
-                }
-            }
-
-            ImGui::End();
-
-            SetCameraInputEnabled(cameraInputEnabled);
-
-            if (startMouseLook)
-                StartCameraMouseLook();
-        }
-        void DrawHierarchyPanel()
-        {
-            if (ImGui::Begin("Hierarchy"))
-            {
-                ImGui::TextUnformatted("Demo Scene");
-            }
-
-            ImGui::End();
-        }
-        void DrawInspectorPanel()
-        {
-            if (ImGui::Begin("Inspector"))
-            {
-                ImGui::TextDisabled("No selection");
-            }
-
-            ImGui::End();
-        }    
     private:   
         Core::Unique<DemoScene> m_Scene;
-        ConsolePanel m_ConsolePanel;
+        std::vector<Core::Unique<EditorPanel>> m_Panels;
+
+        ViewportPanel* m_ViewportPanel = nullptr;
     };
 }
 

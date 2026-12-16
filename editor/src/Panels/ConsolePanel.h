@@ -1,13 +1,15 @@
 #pragma once
 
-#include <imgui.h>
+#include "EditorPanel.h"
 
 namespace Editor
 {
-    class ConsolePanel
+    class ConsolePanel final : public EditorPanel
     {
     public:
-        void Draw();
+        ConsolePanel();
+    protected:
+        void OnDraw() override;
     private:
         ImGuiTextFilter m_Filter;
         bool m_AutoScroll = true;
