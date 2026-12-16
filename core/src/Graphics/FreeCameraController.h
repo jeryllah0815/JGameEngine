@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/base.h"
+#include "Core/WindowHandle.h"
 #include "Events/EventDispatcher.h"
 
 namespace Core
@@ -16,6 +17,7 @@ namespace Core
         
         void Update(PerspectiveCamera& camera, float deltaTimeSeconds);
         void SetInputEnabled(bool enabled);
+        void SetInputWindow(WindowHandle window);
         void StartMouseLook();
 
         bool IsMouseLookActive() const;
@@ -29,7 +31,7 @@ namespace Core
         void SetMouseLookActive(bool enabled);
         void UpdateLook(PerspectiveCamera& camera);
     private:
-        Window& m_Window;
+        WindowHandle m_Window;
         EventDispatcher& m_Dispatcher;
 
         std::vector<std::pair<EventType, ListenerID>> m_Subscriptions;

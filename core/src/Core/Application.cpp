@@ -201,10 +201,7 @@ namespace Core {
 
     void Application::Update(float deltaTimeSeconds)
     {
-        if (m_Window->HasInputFocus())
-        {
-            m_CameraController->Update(m_Camera, deltaTimeSeconds);
-        }
+        m_CameraController->Update(m_Camera, deltaTimeSeconds);
 
         OnUpdate(deltaTimeSeconds);
     }

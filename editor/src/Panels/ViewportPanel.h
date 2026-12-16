@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EditorPanel.h"
+#include "Core/WindowHandle.h"
 
 namespace Core
 {
@@ -17,13 +18,14 @@ namespace Editor
         void SetMouseLookActive(bool active) { m_MouseLookActive = active; }
         bool IsCameraInputEnabled() const { return m_CameraInputEnabled; }
         bool ShouldStartMouseLook() const { return m_StartMouseLook; }
-
+        Core::WindowHandle GetInputWindow() const { return m_InputWindow; }
     protected:
         void OnDraw() override;
         void OnHidden() override;
 
     private:
         Core::GraphicsContext& m_GraphicsContext;
+        Core::WindowHandle m_InputWindow;
 
         bool m_MouseLookActive = false;
         bool m_CameraInputEnabled = false;

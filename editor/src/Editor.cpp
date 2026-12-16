@@ -76,8 +76,8 @@ namespace Editor
             for (const auto& panel : m_Panels)
                 panel->Draw();
 
+            SetCameraInputWindow(m_ViewportPanel->GetInputWindow());
             SetCameraInputEnabled(m_ViewportPanel->IsCameraInputEnabled());
-
             if (m_ViewportPanel->ShouldStartMouseLook())
                 StartCameraMouseLook();
         }

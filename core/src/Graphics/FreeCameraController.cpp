@@ -19,7 +19,7 @@ namespace Core
     FreeCameraController::FreeCameraController(
     Window& window,
     EventDispatcher& dispatcher)
-    : m_Window(window),
+    : m_Window(window.GetHandle()),
       m_Dispatcher(dispatcher)
     {
         m_Subscriptions.reserve(3);
@@ -58,6 +58,16 @@ namespace Core
     {
         m_Window.SetRelativeMouseMode(enabled);
         Input::BeginFrame();
+    }
+
+    void FreeCameraController::SetInputWindow(WindowHandle window)
+    {
+        if(window.GetID() == m_Window.GetID())
+            return;
+
+        SetMouseLookActive(false);
+
+        m_Window = window;
     }
 
     void FreeCameraController::OnEvent(Event& event)
@@ -103,6 +113,14 @@ namespace Core
             std::isfinite(deltaTimeSeconds) && 
             deltaTimeSeconds >= 0.0f,
             "Camera delta time must be finite and nonnegative!");
+
+        if (!m_Window.HasInputFocus())
+        {
+            if(IsMouseLookActive())
+                SetMouseLookActive(false);
+
+            return;
+        }
 
         if (!m_InputEnabled || !IsMouseLookActive())
             return;

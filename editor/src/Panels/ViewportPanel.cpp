@@ -1,6 +1,7 @@
 #include "ViewportPanel.h"
 
 #include <algorithm>
+#include <cstdint>
 
 #include "Core/UI/UIRenderer.h"
 #include "Graphics/GraphicsContext.h"
@@ -16,6 +17,7 @@ namespace Editor
 
     void ViewportPanel::OnDraw()
     {
+        m_InputWindow = {};
         m_CameraInputEnabled = false;
         m_StartMouseLook = false;
 
@@ -23,6 +25,14 @@ namespace Editor
 
         if (available.x <= 0.0f || available.y <= 0.0f)
             return;
+
+        const ImGuiViewport* viewport = ImGui::GetWindowViewport();
+
+        const uint32_t windowID = static_cast<uint32_t>(
+            reinterpret_cast<std::uintptr_t>(
+                viewport->PlatformHandle));
+
+        m_InputWindow = Core::WindowHandle(windowID);
 
         const ImVec2 framebufferScale =
             ImGui::GetWindowViewport()->FramebufferScale;
@@ -61,6 +71,7 @@ namespace Editor
                 ImGuiPopupFlags_AnyPopup);
 
         m_CameraInputEnabled =
+            m_InputWindow.IsValid() &&
             !inputBlocked &&
             (imageHovered || m_MouseLookActive);
 
@@ -75,6 +86,7 @@ namespace Editor
 
     void ViewportPanel::OnHidden()
     {
+        m_InputWindow = {};
         m_CameraInputEnabled = false;
         m_StartMouseLook = false;
     }
