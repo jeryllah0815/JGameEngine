@@ -58,6 +58,8 @@ namespace Core {
 
         m_ImGuiLayer = CreateUnique<ImGuiLayer>(*m_Window);
 
+        m_GraphicsContext->InitUI();
+
         m_EventDispatcher->Subscribe(
             EventType::WindowClose, 
             [this](Event& e) { OnWindowClose(e); });
@@ -112,8 +114,9 @@ namespace Core {
 
         OnShutdown();
 
-
+        m_GraphicsContext->ShutdownUI();
         m_ImGuiLayer.reset();
+        
         m_GraphicsContext.reset();
         m_Window.reset();
 

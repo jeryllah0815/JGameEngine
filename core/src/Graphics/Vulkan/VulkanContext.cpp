@@ -3,11 +3,14 @@
 
 #include <array>
 #include <format>
+#include <algorithm>
+#include <imgui_impl_vulkan.h>
 #include <SDL3/SDL_vulkan.h>
 
 #include "VulkanImage.h"
 #include "VulkanTexture2D.h"
 #include "VulkanMaterial.h"
+#include "VulkanImGuiRenderer.h"
 
 namespace Core
 {   
@@ -195,6 +198,8 @@ namespace Core
         
         WaitIdle();
 
+        m_ImGuiRenderer.reset();
+
         for (auto& frame : m_FrameResources)
             frame.reset();
         m_CurrentFrame = 0;      
@@ -219,6 +224,60 @@ namespace Core
 
         vkDestroyInstance(m_Instance, nullptr);
         m_Instance = VK_NULL_HANDLE;
+    }
+
+    void VulkanContext::InitUI()
+    {
+        ENGINE_CORE_ASSERT(
+            m_ImGuiRenderer == nullptr,
+            "Vulkan UI renderer is already initialized!");
+
+        const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
+
+        const auto swapchainSupport = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
+
+        const uint32_t minImageCount = std::max(2u, swapchainSupport.capabilities.minImageCount);
+        const uint32_t imageCount = static_cast<uint32_t>(m_Swapchain.GetImageViews().size());
+
+        ENGINE_CORE_ASSERT(imageCount >= minImageCount,
+            "Swapchain has too few images for ImGui!");
+
+        ImGui_ImplVulkan_InitInfo info{};
+        info.ApiVersion = VK_API_VERSION_1_0;
+
+        info.Instance = m_Instance;
+        info.PhysicalDevice = m_VKDevice.GetPhysicalDevice();
+        info.Device = m_VKDevice.GetLogicalDevice();
+
+        info.QueueFamily = queueFamilies.graphicsFamily.value();
+        info.Queue = m_VKDevice.GetGraphicsQueue();
+
+        info.DescriptorPoolSize = 128;
+        info.MinImageCount = minImageCount;
+        info.ImageCount = imageCount;
+
+        info.PipelineInfoMain.RenderPass = m_Pipeline.GetRenderPass();
+        info.PipelineInfoMain.Subpass = 0;
+        info.PipelineInfoMain.MSAASamples = m_MSAASamples;
+
+        info.CheckVkResultFn = [](VkResult result)
+        {
+            ENGINE_CORE_ASSERT(result >= VK_SUCCESS,
+                std::format("ImGui Vulkan Operation failed: {}",
+                static_cast<int>(result)));
+        };
+
+        m_ImGuiRenderer = CreateUnique<VulkanImGuiRenderer>();
+        m_ImGuiRenderer->Init(info);
+    }
+
+    void VulkanContext::ShutdownUI()
+    {
+        if (!m_ImGuiRenderer)
+            return;
+
+        WaitIdle();
+        m_ImGuiRenderer.reset();
     }
 
     void VulkanContext::CreateInstance()

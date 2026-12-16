@@ -26,8 +26,10 @@ namespace Core
         virtual void RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData) = 0;
         virtual void WaitIdle() = 0;
         virtual void Shutdown() = 0;
-
         virtual void RequestResize() = 0;
+        virtual void InitUI() = 0;
+        virtual void ShutdownUI() = 0;
+
         virtual Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
             TextureColorSpace colorSpace = TextureColorSpace::SRGB) = 0;

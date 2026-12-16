@@ -20,6 +20,8 @@
 
 namespace Core
 {
+    class VulkanImGuiRenderer;
+    
     class VulkanContext : public GraphicsContext
     {
     public:
@@ -30,8 +32,10 @@ namespace Core
         void RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData) override;
         void WaitIdle() override;
         void Shutdown() override;
-        
         void RequestResize() override { m_SwapchainNeedsRebuild = true; }
+        void InitUI() override;
+        void ShutdownUI() override;
+
         Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
             TextureColorSpace colorSpace = TextureColorSpace::SRGB) override;
@@ -75,7 +79,8 @@ namespace Core
         VulkanSwapChain m_Swapchain;
         VulkanPipeline m_Pipeline;
         VulkanPipeline m_OffscreenPipeline;
-        
+        Unique<VulkanImGuiRenderer> m_ImGuiRenderer;
+
         std::vector<Unique<VulkanImage>> m_ColorImages;
         std::vector<Unique<VulkanImage>> m_DepthImages;
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
