@@ -32,6 +32,24 @@ namespace Editor
 
         void OnImGuiRender() override
         {
+            ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
+            DrawHierarchyPanel();
+            DrawInspectorPanel();
+            DrawViewportPanel();
+        }
+        
+        void OnShutdown() override
+        {
+            m_Scene.reset();
+        }
+
+        std::span<const Core::DrawCommand> GetDrawCommands() const override
+        {
+            return m_Scene->GetDrawCommands();
+        }
+    private:
+        void DrawViewportPanel()
+        {
             ImGui::SetNextWindowSize(
                 ImVec2{800.0f, 500.0f},
                 ImGuiCond_FirstUseEver);
@@ -63,16 +81,24 @@ namespace Editor
 
             ImGui::End();
         }
-        
-        void OnShutdown() override
+        void DrawHierarchyPanel()
         {
-            m_Scene.reset();
-        }
+            if (ImGui::Begin("Hierarchy"))
+            {
+                ImGui::TextUnformatted("Demo Scene");
+            }
 
-        std::span<const Core::DrawCommand> GetDrawCommands() const override
-        {
-            return m_Scene->GetDrawCommands();
+            ImGui::End();
         }
+        void DrawInspectorPanel()
+        {
+            if (ImGui::Begin("Inspector"))
+            {
+                ImGui::TextDisabled("No selection");
+            }
+
+            ImGui::End();
+        }    
     private:   
         Core::Unique<DemoScene> m_Scene;
     };
