@@ -21,13 +21,18 @@ namespace Core
 
         io.ConfigFlags |= 
             ImGuiConfigFlags_NavEnableKeyboard |
-            ImGuiConfigFlags_DockingEnable;
+            ImGuiConfigFlags_DockingEnable | 
+            ImGuiConfigFlags_ViewportsEnable;
 
         ImGui::StyleColorsDark();
 
-        InitPlatformBackend(window);
+        ImGuiStyle& style = ImGui::GetStyle();
 
-        }
+        style.WindowRounding = 0.0f;
+        style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+     
+        InitPlatformBackend(window);
+    }
 
     ImGuiLayer::~ImGuiLayer()
     {

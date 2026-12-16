@@ -138,6 +138,8 @@ namespace Core {
         if (m_ImGuiLayer)
             m_ImGuiLayer->ProcessEvent(event);
 
+        const SDL_WindowID mainWindowID = SDL_GetWindowID(m_Window->GetSDLWindow());
+
         switch (event.type)
         {
             case SDL_EVENT_QUIT:
@@ -177,7 +179,7 @@ namespace Core {
             } 
             case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
             {
-                if (m_GraphicsContext)
+                if (event.window.windowID == mainWindowID && m_GraphicsContext)
                     m_GraphicsContext->RequestResize();
                 break;
             }
@@ -185,6 +187,13 @@ namespace Core {
             {
                 Input::ResetPressedState();
                 Application::DispatchEvent<Core::Event>(EventType::WindowLostFocus);
+                break;
+            }
+            case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+            {
+                if (event.window.windowID == mainWindowID)
+                    Application::DispatchEvent<Core::Event>(EventType::WindowClose);
+
                 break;
             }
         }

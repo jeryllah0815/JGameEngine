@@ -179,6 +179,8 @@ namespace Core
         if (m_SwapchainNeedsRebuild)
             ENGINE_LOG_WARN("Swapchain requires rebuild! Rendering paused.");
     
+        RenderPlatformWindows();
+
         m_CurrentFrame = (m_CurrentFrame + 1) % s_MaxFramesInFlight;
     }
 
@@ -303,6 +305,21 @@ namespace Core
         };
     }
     
+    void VulkanContext::RenderPlatformWindows()
+    {
+        if (!(ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable))
+            return;
+
+        ImGui::UpdatePlatformWindows();
+
+        if (ImGui::GetPlatformIO().Viewports.Size <= 1)
+            return;
+
+        ImGui::RenderPlatformWindowsDefault();
+
+        WaitIdle();
+    }
+
     void VulkanContext::InitUI()
     {
         ENGINE_CORE_ASSERT(
@@ -310,6 +327,19 @@ namespace Core
             "Vulkan UI renderer is already initialized!");
 
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
+
+        VkBool32 presentationSupported = VK_FALSE;
+
+        const VkResult presentationResult = vkGetPhysicalDeviceSurfaceSupportKHR(
+            m_VKDevice.GetPhysicalDevice(),
+            queueFamilies.graphicsFamily.value(),
+            m_Surface,
+            &presentationSupported);
+
+        ENGINE_CORE_ASSERT(
+            presentationResult == VK_SUCCESS &&
+            presentationSupported == VK_TRUE,
+            "ImGui platform windows require a graphics queue with presentation support!"); 
 
         const auto swapchainSupport = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
 
@@ -336,6 +366,9 @@ namespace Core
         info.PipelineInfoMain.RenderPass = m_Pipeline.GetRenderPass();
         info.PipelineInfoMain.Subpass = 0;
         info.PipelineInfoMain.MSAASamples = m_MSAASamples;
+
+        info.PipelineInfoForViewports.Subpass = 0;
+        info.PipelineInfoForViewports.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
 
         info.CheckVkResultFn = [](VkResult result)
         {

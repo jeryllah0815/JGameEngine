@@ -77,6 +77,8 @@ namespace Core
         void CreateOffscreenTargets();
         void ApplyPendingSceneResize();
         VkExtent2D ClampSceneExtent(VkExtent2D extent) const;
+        void RenderPlatformWindows();
+        
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
         inline static VulkanContext* s_ActiveContext = nullptr;
