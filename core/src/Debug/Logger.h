@@ -24,6 +24,7 @@
 namespace Core {
     struct LogMessage
     {
+        uint64_t ID = 0;
         spdlog::level::level_enum Level = spdlog::level::info;
         std::string Text;
     };
@@ -36,6 +37,7 @@ namespace Core {
         static std::shared_ptr<spdlog::logger>& GetCoreLogger() { return s_CoreLogger; }
         static std::shared_ptr<spdlog::logger>& GetClientLogger() { return s_ClientLogger; }
 
+        static void ClearRecentMessages();
         static std::vector<LogMessage> GetRecentMessages();
     private:
         static std::shared_ptr<spdlog::logger> s_CoreLogger;
