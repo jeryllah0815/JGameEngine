@@ -17,6 +17,7 @@
 #include "VulkanImage.h"
 #include "VulkanMesh.h"
 #include "VulkanRenderTarget.h"
+#include "VulkanSwapchainRenderPass.h"
 
 namespace Core
 {
@@ -69,11 +70,8 @@ namespace Core
         void RecordUIPass(
             VkCommandBuffer commandBuffer,
             uint32_t imageIndex);
-        void CreatePipeline();
         void CreateFramebuffers();
         bool RecreateSwapchain();
-        void CreateDepthResources();
-        void CreateColorResources();
         void CreateOffscreenResources();
         void CreateOffscreenTargets();
         void ApplyPendingSceneResize();
@@ -91,12 +89,10 @@ namespace Core
         VulkanValidator m_Validator;  
         VulkanDevice m_VKDevice;  
         VulkanSwapChain m_Swapchain;
-        VulkanPipeline m_Pipeline;
+        VulkanSwapchainRenderPass m_SwapchainRenderPass;
         VulkanPipeline m_OffscreenPipeline;
         Unique<VulkanImGuiRenderer> m_ImGuiRenderer;
 
-        std::vector<Unique<VulkanImage>> m_ColorImages;
-        std::vector<Unique<VulkanImage>> m_DepthImages;
         std::vector<Unique<VulkanFramebuffer>> m_Framebuffers;
 
         std::array<Unique<VulkanRenderTarget>, s_MaxFramesInFlight> m_OffscreenTargets{};
@@ -104,7 +100,6 @@ namespace Core
         
         VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
         VkFormat m_UIViewportColorFormat = VK_FORMAT_UNDEFINED;
-        VkSampleCountFlagBits m_MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         VkSampleCountFlagBits m_OffscreenSamples = VK_SAMPLE_COUNT_1_BIT;
         VkExtent2D m_MaxOffscreenExtent{};
         VkExtent2D m_OffscreenExtent{1280, 720};

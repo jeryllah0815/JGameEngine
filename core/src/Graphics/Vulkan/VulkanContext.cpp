@@ -49,14 +49,10 @@ namespace Core
         const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
 
         m_Swapchain.Init(window, m_VKDevice, m_Surface);
+        m_SwapchainRenderPass.Init(m_VKDevice.GetLogicalDevice(), m_Swapchain.GetFormat());
 
-        m_MSAASamples = m_VKDevice.FindSupportedSampleCount(m_Swapchain.GetFormat(), m_DepthFormat);
-        ENGINE_LOG_INFO("Selected MSAA target: {}x", static_cast<uint32_t>(m_MSAASamples));
-
-        CreatePipeline();
-        CreateColorResources();
-        CreateDepthResources();
         CreateFramebuffers();
+        CreateOffscreenResources();
 
         for (auto& frame : m_FrameResources)
         {
@@ -64,11 +60,10 @@ namespace Core
                 m_VKDevice.GetLogicalDevice(), 
                 m_VKDevice.GetPhysicalDevice(), 
                 queueFamilies.graphicsFamily.value(),
-                m_Pipeline.GetCameraDescriptorSetLayout());
+                m_OffscreenPipeline.GetCameraDescriptorSetLayout());
         }
-        m_CurrentFrame = 0;
 
-        CreateOffscreenResources();
+        m_CurrentFrame = 0;
     }
 
     void VulkanContext::RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData)
@@ -153,10 +148,8 @@ namespace Core
             ? m_Swapchain.GetRenderFinishedSemaphore(imageIndex) 
             : VK_NULL_HANDLE;
 
-        const VkPipelineStageFlags waitStage =
-            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
-            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-            VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+        const VkPipelineStageFlags waitStage = 
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
 
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -224,10 +217,8 @@ namespace Core
         m_OffscreenPipeline.Shutdown();
         
         m_Framebuffers.clear();
-        m_DepthImages.clear();
-        m_ColorImages.clear();
 
-        m_Pipeline.Shutdown();
+        m_SwapchainRenderPass.Shutdown();
         m_Swapchain.Shutdown();
         m_VKDevice.Shutdown();
 
@@ -372,9 +363,9 @@ namespace Core
         info.MinImageCount = minImageCount;
         info.ImageCount = imageCount;
 
-        info.PipelineInfoMain.RenderPass = m_Pipeline.GetRenderPass();
+        info.PipelineInfoMain.RenderPass = m_SwapchainRenderPass.GetHandle();
         info.PipelineInfoMain.Subpass = 0;
-        info.PipelineInfoMain.MSAASamples = m_MSAASamples;
+        info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
 
         info.PipelineInfoForViewports.Subpass = 0;
         info.PipelineInfoForViewports.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
@@ -473,7 +464,7 @@ namespace Core
 
         return CreateUnique<VulkanMaterial>(
             m_VKDevice.GetLogicalDevice(),
-            m_Pipeline.GetTextureDescriptorSetLayout(),
+            m_OffscreenPipeline.GetTextureDescriptorSetLayout(),
             vulkanTexture->GetImageView(),
             vulkanTexture->GetSampler(),
             vulkanNormalTexture->GetImageView(),
@@ -650,20 +641,18 @@ namespace Core
         ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
             "Vulkan UI renderer is not initialized!");
             
-        std::array<VkClearValue, 2> clearValues{};
+        VkClearValue clearValue{};
+        clearValue.color = {{0.0f, 0.0f, 0.0f, 1.0f}};
         
-        clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        clearValues[1].depthStencil = {1.0f, 0};
 
         VkRenderPassBeginInfo passInfo{};
         passInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-        passInfo.renderPass = m_Pipeline.GetRenderPass();
+        passInfo.renderPass = m_SwapchainRenderPass.GetHandle();
         passInfo.framebuffer = m_Framebuffers[imageIndex]->GetHandle();
         passInfo.renderArea.offset = {0, 0};
         passInfo.renderArea.extent = m_Swapchain.GetExtent();
-        passInfo.clearValueCount =
-            static_cast<uint32_t>(clearValues.size());
-        passInfo.pClearValues = clearValues.data();
+        passInfo.clearValueCount = 1;
+        passInfo.pClearValues = &clearValue;
 
         vkCmdBeginRenderPass(
             commandBuffer,
@@ -676,52 +665,23 @@ namespace Core
 
         vkCmdEndRenderPass(commandBuffer);
     }
-    void VulkanContext::CreatePipeline()
-    {
-        const VkDevice device = m_VKDevice.GetLogicalDevice(); 
-        auto shader = CreateShared<VulkanShader>(device, "assets/shaders/Light.glsl");
-        m_Pipeline.Init(
-            device, 
-            m_Swapchain.GetFormat(), 
-            m_DepthFormat, 
-            m_MSAASamples,
-            *shader);
-    }
-
+ 
     void VulkanContext::CreateFramebuffers()
     {
         ENGINE_CORE_ASSERT(m_Framebuffers.empty(), "Destroy old framebuffers before creating new ones");
         
         const auto& views = m_Swapchain.GetImageViews();
-        const bool multisampled = m_MSAASamples != VK_SAMPLE_COUNT_1_BIT;
-
-        ENGINE_CORE_ASSERT(
-            views.size() == m_DepthImages.size(),
-            "Depth attachment count mismatch!");
-
-        ENGINE_CORE_ASSERT(
-            !multisampled || views.size() == m_ColorImages.size(),
-            "Color attachment count mismatch!");
 
         m_Framebuffers.reserve(views.size());
 
-        for (size_t i = 0; i < views.size(); i++)
+        for (VkImageView view : views)
         {
-            const std::array<VkImageView, 3> attachments = {
-                multisampled ? m_ColorImages[i]->GetView() : views[i],
-                m_DepthImages[i]->GetView(),
-                multisampled ? views[i] : VK_NULL_HANDLE
-            };
+            const std::array<VkImageView, 1> attachments{view};
             
-            const std::span<const VkImageView> usedAttachments{
-                attachments.data(),
-                multisampled ? 3u : 2u
-            };
-
             m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(
                 m_VKDevice.GetLogicalDevice(),
-                m_Pipeline.GetRenderPass(),
-                usedAttachments,
+                m_SwapchainRenderPass.GetHandle(),
+                attachments,
                 m_Swapchain.GetExtent()
             ));
 
@@ -746,122 +706,54 @@ namespace Core
         if (width <= 0 || height <= 0)
             return false;
 
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-
-        VkResult res = vkDeviceWaitIdle(device);
-        ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait before swapchain recreation!");
+        WaitIdle();
 
         for (const auto& frame : m_FrameResources)
         {
-            res = vkResetCommandBuffer(frame->GetCommandBuffer(), 0);
+            const VkResult res = vkResetCommandBuffer(frame->GetCommandBuffer(), 0);
             ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
         }
 
         const size_t oldImageCount = m_Swapchain.GetImageViews().size();
         const VkFormat oldFormat = m_Swapchain.GetFormat();
-        const VkSampleCountFlagBits oldSamples = m_MSAASamples;
 
         m_Framebuffers.clear();
-        m_DepthImages.clear();
-        m_ColorImages.clear();
 
         m_Swapchain.Shutdown();
         m_Swapchain.Init(m_Window, m_VKDevice, m_Surface);
 
         const VkFormat newFormat = m_Swapchain.GetFormat();
+        const bool formatChanged = newFormat != oldFormat;
 
-        m_MSAASamples = m_VKDevice.FindSupportedSampleCount(
-            m_Swapchain.GetFormat(),
-            m_DepthFormat);
-
-        const bool pipelineChanged = 
-            newFormat != oldFormat ||
-            m_MSAASamples != oldSamples;
-
-        if (pipelineChanged)
+        if (formatChanged)
         {
-            m_Pipeline.Shutdown();
-            CreatePipeline();
+            m_SwapchainRenderPass.Shutdown();
+            m_SwapchainRenderPass.Init(m_VKDevice.GetLogicalDevice(), newFormat);
         }
 
-        CreateColorResources();
-        CreateDepthResources();
         CreateFramebuffers();
-
-        m_SwapchainNeedsRebuild = false;
-
-        ENGINE_LOG_INFO("Swapchain recreated!");
 
         const auto support = VulkanSwapChain::QuerySwapChainSupport(
             m_VKDevice.GetPhysicalDevice(),
             m_Surface);
-        const uint32_t minImageCount = std::max(2u, support.capabilities.minImageCount);
-        const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
+        const uint32_t minImageCount = std::max(
+            2u, 
+            support.capabilities.minImageCount);
+        
+            const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
 
         if (m_ImGuiRenderer &&
-            (pipelineChanged || 
+            (formatChanged || 
             imageCountChanged 
             || minImageCount != m_UIMinImageCount))
         {
             m_UIRendererNeedsRebuild = true;
         }
+
+        m_SwapchainNeedsRebuild = false;
+        ENGINE_LOG_INFO("Swapchain recreated!");
+
         return true;
-    }
-
-    void VulkanContext::CreateDepthResources()
-    {
-        ENGINE_CORE_ASSERT(m_DepthImages.empty(), "Destroy old depth images before creating new ones!");
-        ENGINE_CORE_ASSERT(m_DepthFormat != VK_FORMAT_UNDEFINED, "Select a depth format before creating depth images!");
-
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
-        const VkPhysicalDevice physicalDevice = m_VKDevice.GetPhysicalDevice();
-        const VkExtent2D extent = m_Swapchain.GetExtent();
-        const size_t imageCount = m_Swapchain.GetImageViews().size();
-
-        m_DepthImages.reserve(imageCount);
-
-        for (size_t i = 0; i < imageCount; i++)
-        {
-            m_DepthImages.push_back(CreateUnique<VulkanImage>(
-                device,
-                physicalDevice,
-                extent.width,
-                extent.height,
-                m_DepthFormat,
-                VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-                VK_IMAGE_ASPECT_DEPTH_BIT,
-                1,
-                m_MSAASamples
-            ));
-        }
-    }
-
-    void VulkanContext::CreateColorResources()
-    {
-        ENGINE_CORE_ASSERT(m_ColorImages.empty(), "Destroy old color images first!");
-
-        if (m_MSAASamples == VK_SAMPLE_COUNT_1_BIT)
-            return;
-
-        const VkExtent2D extent = m_Swapchain.GetExtent();
-        const size_t imageCount = m_Swapchain.GetImageViews().size();
-
-        m_ColorImages.reserve(imageCount);
-
-        for(size_t i = 0; i< imageCount; i++)
-        {
-            m_ColorImages.push_back(CreateUnique<VulkanImage>(
-                m_VKDevice.GetLogicalDevice(),
-                m_VKDevice.GetPhysicalDevice(),
-                extent.width,
-                extent.height,
-                m_Swapchain.GetFormat(),
-                VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
-                VK_IMAGE_ASPECT_COLOR_BIT,
-                1,
-                m_MSAASamples
-            ));
-        }
     }
 
     void VulkanContext::CreateOffscreenResources()
