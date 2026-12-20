@@ -9,7 +9,6 @@
 
 namespace Core
 {
- 
     class VulkanDevice
     {
     public:
@@ -55,7 +54,7 @@ namespace Core
         const std::vector<const char*> m_DeviceExtensions = {
             VK_KHR_SWAPCHAIN_EXTENSION_NAME
         };
-        
+
         float m_SamplerAnisotropy = 1.0f;
     };
 }

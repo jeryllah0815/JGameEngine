@@ -25,7 +25,7 @@ namespace Core
     {
         if(m_LogicalDevice == VK_NULL_HANDLE) return;
         m_SamplerAnisotropy = 1.0f;
-        
+
         vkDestroyDevice(m_LogicalDevice, nullptr);
         m_LogicalDevice = VK_NULL_HANDLE;
         m_PhysicalDevice = VK_NULL_HANDLE;
@@ -77,7 +77,7 @@ namespace Core
             &colorProperties);
 
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported color attachment image format!");
-        
+
         VkImageFormatProperties depthProperties{};
         result = vkGetPhysicalDeviceImageFormatProperties(
             m_PhysicalDevice,
@@ -89,8 +89,8 @@ namespace Core
             &depthProperties);
 
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported depth attachment image format!");
-        
-        const VkSampleCountFlags supported = 
+
+        const VkSampleCountFlags supported =
             deviceProperties.limits.framebufferColorSampleCounts &
             deviceProperties.limits.framebufferDepthSampleCounts &
             colorProperties.sampleCounts &
@@ -110,43 +110,6 @@ namespace Core
 
         ENGINE_CORE_ASSERT(false, "No compatible sample count!");
         std::abort();
-    }
-
-    QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device) const
-    {
-        uint32_t queueFamilyCount = 0;
-        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
-        
-        std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
-        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
-
-        QueueFamilyIndices indices;
-        for (uint32_t i = 0; i < queueFamilyCount; i++)
-        {
-            const auto& family = queueFamilies[i];
-            if (family.queueCount == 0)
-                continue;
-
-            const bool graphicsSupported = (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
-
-            VkBool32 presentSupported = false;
-            VkResult result = vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupported);
-            
-            ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to query queue presentation support!");
-
-            if (graphicsSupported && presentSupported)
-            {
-                indices.graphicsFamily = i;
-                indices.presentFamily = i;
-                break;
-            }
-            if (graphicsSupported && !indices.graphicsFamily)
-                indices.graphicsFamily = i;
-
-            if (presentSupported && !indices.presentFamily)
-                indices.presentFamily = i;
-        }
-        return indices;
     }
 
     VkExtent2D VulkanDevice::FindRenderTargetExtentLimit(
@@ -212,7 +175,7 @@ namespace Core
                 usage,
                 0,
                 &imageProperties);
-            
+
             ENGINE_CORE_ASSERT(result == VK_SUCCESS,
                 "Unsupported render-target format and usage!");
 
@@ -227,7 +190,7 @@ namespace Core
                 extent.height,
                 imageProperties.maxExtent.height);
         };
-    
+
         intersectImageLimit(
             colorFormat,
             VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
@@ -239,7 +202,7 @@ namespace Core
             VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
             samples);
 
-        
+
         if (samples != VK_SAMPLE_COUNT_1_BIT)
         {
             intersectImageLimit(
@@ -259,17 +222,17 @@ namespace Core
         const auto devices = Vulkan::Utility::Enumerate<VkPhysicalDevice>(
             vkEnumeratePhysicalDevices,
             m_Instance);
-                
+
         ENGINE_CORE_ASSERT(!devices.empty(),
             "Failed to find GPUs with Vulkan support!");
 
         int bestScore = -1;
-        for (const auto& device : devices) 
+        for (const auto& device : devices)
         {
             const auto indices = FindQueueFamilies(device);
-            if (!IsDeviceSuitable(device, indices)) 
+            if (!IsDeviceSuitable(device, indices))
                 continue;
-            
+
             VkPhysicalDeviceProperties properties{};
             vkGetPhysicalDeviceProperties(device, &properties);
 
@@ -299,7 +262,7 @@ namespace Core
             }
         }
 
-        if (m_PhysicalDevice == VK_NULL_HANDLE) 
+        if (m_PhysicalDevice == VK_NULL_HANDLE)
         {
             ENGINE_CORE_ASSERT(false, "Failed to find a suitable GPU!");
         }
@@ -311,7 +274,7 @@ namespace Core
 
         const float queuePriority = 1.0f;
         auto queueCreateInfos = ConfigureQueueCreateInfo(indices, queuePriority);
-        
+
         VkDeviceCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
         createInfo.pQueueCreateInfos = queueCreateInfos.data();
@@ -336,21 +299,58 @@ namespace Core
 
             m_SamplerAnisotropy = std::min(requestedAnisotropy, properties.limits.maxSamplerAnisotropy);
         }
-        
+
         createInfo.pEnabledFeatures = &deviceFeatures;
         createInfo.enabledExtensionCount = static_cast<uint32_t>(m_DeviceExtensions.size());
         createInfo.ppEnabledExtensionNames = m_DeviceExtensions.data();
         createInfo.enabledLayerCount = 0;
         createInfo.ppEnabledLayerNames = nullptr;
 
-        if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_LogicalDevice) != VK_SUCCESS) 
+        if (vkCreateDevice(m_PhysicalDevice, &createInfo, nullptr, &m_LogicalDevice) != VK_SUCCESS)
         {
             ENGINE_CORE_ASSERT(false, "failed to create logical device!");
         }
         volkLoadDevice(m_LogicalDevice);
-        
+
         vkGetDeviceQueue(m_LogicalDevice, indices.graphicsFamily.value(), 0, &m_GraphicsQueue);
         vkGetDeviceQueue(m_LogicalDevice, indices.presentFamily.value(), 0, &m_PresentQueue);
+    }
+
+    QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device) const
+    {
+        uint32_t queueFamilyCount = 0;
+        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
+
+        std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
+        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
+
+        QueueFamilyIndices indices;
+        for (uint32_t i = 0; i < queueFamilyCount; i++)
+        {
+            const auto& family = queueFamilies[i];
+            if (family.queueCount == 0)
+                continue;
+
+            const bool graphicsSupported = (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
+
+            VkBool32 presentSupported = false;
+            VkResult result = vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupported);
+
+            ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to query queue presentation support!");
+
+            if (graphicsSupported && presentSupported)
+            {
+                indices.graphicsFamily = i;
+                indices.presentFamily = i;
+                break;
+            }
+            if (graphicsSupported && !indices.graphicsFamily)
+                indices.graphicsFamily = i;
+
+            if (presentSupported && !indices.presentFamily)
+                indices.presentFamily = i;
+        }
+        return indices;
     }
 
     bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device, const QueueFamilyIndices& indices)
@@ -363,7 +363,7 @@ namespace Core
 
         if (!CheckDeviceExtensionSupport(device))
             return false;
-        
+
         const auto support = VulkanSwapchain::QuerySwapchainSupport(device, m_Surface);
 
         return !support.formats.empty() && !support.presentModes.empty();
@@ -371,17 +371,17 @@ namespace Core
 
     bool VulkanDevice::CheckDeviceExtensionSupport(VkPhysicalDevice device)
     {
-        const auto availableExtensions = 
+        const auto availableExtensions =
             Vulkan::Utility::Enumerate<VkExtensionProperties>(
             vkEnumerateDeviceExtensionProperties,
             device,
             nullptr);
 
         std::set<std::string> requiredExtensions(
-            m_DeviceExtensions.begin(), 
+            m_DeviceExtensions.begin(),
             m_DeviceExtensions.end());
 
-        for (const auto& extension : availableExtensions) 
+        for (const auto& extension : availableExtensions)
             requiredExtensions.erase(extension.extensionName);
 
         return requiredExtensions.empty();
@@ -391,12 +391,12 @@ namespace Core
     {
         std::vector<VkDeviceQueueCreateInfo> queueCreateInfos{};
 
-        std::set<uint32_t> uniqueQueueFamilies = 
-        { 
-            indices.graphicsFamily.value(), 
-            indices.presentFamily.value() 
+        std::set<uint32_t> uniqueQueueFamilies =
+        {
+            indices.graphicsFamily.value(),
+            indices.presentFamily.value()
         };
-        
+
         for (uint32_t queueFamily : uniqueQueueFamilies) {
             VkDeviceQueueCreateInfo queueCreateInfo{};
             queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;

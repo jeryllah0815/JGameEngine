@@ -13,7 +13,7 @@
 
 namespace Core
 {
-    namespace 
+    namespace
     {
         VkCompositeAlphaFlagBitsKHR ChooseCompositeAlpha(
             VkCompositeAlphaFlagsKHR supported)
@@ -39,39 +39,9 @@ namespace Core
         Shutdown();
     }
 
-    void VulkanSwapchain::Shutdown()
-    {
-        if (!m_DeviceRef || m_DeviceRef->GetLogicalDevice() == VK_NULL_HANDLE)
-            return;
-
-        VkDevice device = m_DeviceRef->GetLogicalDevice();
-
-        for (VkSemaphore semaphore : m_RenderFinishedSemaphores)
-            vkDestroySemaphore(device, semaphore, nullptr);
-        m_RenderFinishedSemaphores.clear();
-
-        for (VkImageView imageView : m_SwapchainImageViews)
-            vkDestroyImageView(device, imageView, nullptr);
-        m_SwapchainImageViews.clear();
-
-        // Safely destroy root swapchain mapping allocation
-        if (m_Swapchain != VK_NULL_HANDLE)
-        {
-            vkDestroySwapchainKHR(device, m_Swapchain, nullptr);
-            m_Swapchain = VK_NULL_HANDLE;
-        }
-        
-        m_SwapchainImages.clear();
-        m_SwapchainImageFormat = VK_FORMAT_UNDEFINED;
-        m_SwapchainExtent = {0, 0};
-        m_MinImageCount = 0;
-
-        m_DeviceRef = nullptr;
-    }
-    
     void VulkanSwapchain::Init(
-        VulkanDevice& device, 
-        VkSurfaceKHR surface, 
+        VulkanDevice& device,
+        VkSurfaceKHR surface,
         const SwapchainSupportDetails& swapchainSupport,
         VkExtent2D extent)
     {
@@ -100,7 +70,7 @@ namespace Core
             "No supported swapchain presentation modes!");
 
         m_DeviceRef = &device;
-        
+
         const VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
 
         VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapchainSupport.formats);
@@ -121,17 +91,17 @@ namespace Core
         const auto& indices = m_DeviceRef->GetQueueFamilies();
         uint32_t queueFamilyIndices[] = {indices.graphicsFamily.value(), indices.presentFamily.value()};
 
-        if (indices.graphicsFamily != indices.presentFamily) 
+        if (indices.graphicsFamily != indices.presentFamily)
         {
             createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
             createInfo.queueFamilyIndexCount = 2;
             createInfo.pQueueFamilyIndices = queueFamilyIndices;
-        } 
-        else 
+        }
+        else
         {
             createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-            createInfo.queueFamilyIndexCount = 0; 
-            createInfo.pQueueFamilyIndices = nullptr; 
+            createInfo.queueFamilyIndexCount = 0;
+            createInfo.pQueueFamilyIndices = nullptr;
         }
 
         createInfo.preTransform = swapchainSupport.capabilities.currentTransform;
@@ -140,7 +110,7 @@ namespace Core
         createInfo.clipped = VK_TRUE;
         createInfo.oldSwapchain = VK_NULL_HANDLE;
 
-        if (vkCreateSwapchainKHR(logicalDevice, &createInfo, nullptr, &m_Swapchain) != VK_SUCCESS) 
+        if (vkCreateSwapchainKHR(logicalDevice, &createInfo, nullptr, &m_Swapchain) != VK_SUCCESS)
             ENGINE_CORE_ASSERT(false, "Failed to create swap chain!");
 
         m_SwapchainImageFormat = surfaceFormat.format;
@@ -168,50 +138,62 @@ namespace Core
         }
     }
 
-    
-    VkResult VulkanSwapchain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
+    void VulkanSwapchain::Shutdown()
     {
-        return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(), m_Swapchain, std::numeric_limits<uint64_t>::max(), imageAvailable, VK_NULL_HANDLE, &imageIndex);
-    }
+        if (!m_DeviceRef || m_DeviceRef->GetLogicalDevice() == VK_NULL_HANDLE)
+            return;
 
-    VkResult VulkanSwapchain::Present(VkQueue presentQueue, uint32_t imageIndex) const
-    {
-        const VkSemaphore renderFinished = m_RenderFinishedSemaphores.at(imageIndex);
+        VkDevice device = m_DeviceRef->GetLogicalDevice();
 
-        VkPresentInfoKHR presentInfo{};
+        for (VkSemaphore semaphore : m_RenderFinishedSemaphores)
+            vkDestroySemaphore(device, semaphore, nullptr);
+        m_RenderFinishedSemaphores.clear();
 
-        presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-        presentInfo.waitSemaphoreCount = 1;
-        presentInfo.pWaitSemaphores = &renderFinished;
-        presentInfo.swapchainCount = 1;
-        presentInfo.pSwapchains = &m_Swapchain;
-        presentInfo.pImageIndices = &imageIndex;
+        for (VkImageView imageView : m_SwapchainImageViews)
+            vkDestroyImageView(device, imageView, nullptr);
+        m_SwapchainImageViews.clear();
 
-        return vkQueuePresentKHR(presentQueue, &presentInfo);
-    }
-
-    VkSurfaceFormatKHR VulkanSwapchain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)
-    {
-        for (const auto& availFormat : availFormats)
+        // Safely destroy root swapchain mapping allocation
+        if (m_Swapchain != VK_NULL_HANDLE)
         {
-            if (availFormat.format == VK_FORMAT_B8G8R8A8_SRGB &&
-                availFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
-                return availFormat;
+            vkDestroySwapchainKHR(device, m_Swapchain, nullptr);
+            m_Swapchain = VK_NULL_HANDLE;
         }
 
-        return availFormats[0];
+        m_SwapchainImages.clear();
+        m_SwapchainImageFormat = VK_FORMAT_UNDEFINED;
+        m_SwapchainExtent = {0, 0};
+        m_MinImageCount = 0;
+
+        m_DeviceRef = nullptr;
     }
 
-    VkPresentModeKHR VulkanSwapchain::ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes)
+    SwapchainSupportDetails VulkanSwapchain::QuerySwapchainSupport(VkPhysicalDevice device, VkSurfaceKHR surface)
     {
-        for (const auto& availPresentMode : availPresentModes)
-        {
-            if (availPresentMode == VK_PRESENT_MODE_MAILBOX_KHR)
-                return availPresentMode;
-        }
-        return VK_PRESENT_MODE_FIFO_KHR;
+        SwapchainSupportDetails details;
+
+        const VkResult result =
+            vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
+                device,
+                surface,
+                &details.capabilities);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to query surface capabilities");
+
+        details.formats =
+            Vulkan::Utility::Enumerate<VkSurfaceFormatKHR>(
+                vkGetPhysicalDeviceSurfaceFormatsKHR,
+                device,
+                surface);
+
+        details.presentModes =
+            Vulkan::Utility::Enumerate<VkPresentModeKHR>(
+                vkGetPhysicalDeviceSurfacePresentModesKHR,
+                device,
+                surface);
+
+        return details;
     }
-    
+
     VkExtent2D VulkanSwapchain::ChooseSwapExtent(Window& window, const VkSurfaceCapabilitiesKHR& capabilities)
     {
         int width = 0;
@@ -224,7 +206,7 @@ namespace Core
 
         ENGINE_CORE_ASSERT(gotSize,
             "Failed to query window pixel size!");
-        
+
         if (width <= 0 || height <= 0)
             return {};
 
@@ -253,16 +235,25 @@ namespace Core
         };
     }
 
-    uint32_t VulkanSwapchain::ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities)
+    VkResult VulkanSwapchain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
     {
-        uint32_t imageCount = capabilities.minImageCount + 1;
-        
-        // maxImageCount = 0 means there is no upper frame budget restriction from the OS driver
-        if (capabilities.maxImageCount > 0 && imageCount > capabilities.maxImageCount)
-        {
-            imageCount = capabilities.maxImageCount;
-        }
-        return imageCount;
+        return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(), m_Swapchain, std::numeric_limits<uint64_t>::max(), imageAvailable, VK_NULL_HANDLE, &imageIndex);
+    }
+
+    VkResult VulkanSwapchain::Present(VkQueue presentQueue, uint32_t imageIndex) const
+    {
+        const VkSemaphore renderFinished = m_RenderFinishedSemaphores.at(imageIndex);
+
+        VkPresentInfoKHR presentInfo{};
+
+        presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+        presentInfo.waitSemaphoreCount = 1;
+        presentInfo.pWaitSemaphores = &renderFinished;
+        presentInfo.swapchainCount = 1;
+        presentInfo.pSwapchains = &m_Swapchain;
+        presentInfo.pImageIndices = &imageIndex;
+
+        return vkQueuePresentKHR(presentQueue, &presentInfo);
     }
 
     void VulkanSwapchain::CreateImageViews()
@@ -270,7 +261,7 @@ namespace Core
         VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
         m_SwapchainImageViews.resize(m_SwapchainImages.size());
 
-        for (size_t i = 0; i < m_SwapchainImages.size(); i++) 
+        for (size_t i = 0; i < m_SwapchainImages.size(); i++)
         {
             VkImageViewCreateInfo createInfo{};
             createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -283,43 +274,51 @@ namespace Core
             createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
             createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
             createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
-            
+
             createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
             createInfo.subresourceRange.baseMipLevel = 0;
             createInfo.subresourceRange.levelCount = 1;
             createInfo.subresourceRange.baseArrayLayer = 0;
             createInfo.subresourceRange.layerCount = 1;
-            
-            if (vkCreateImageView(logicalDevice, &createInfo, nullptr, &m_SwapchainImageViews[i]) != VK_SUCCESS) 
+
+            if (vkCreateImageView(logicalDevice, &createInfo, nullptr, &m_SwapchainImageViews[i]) != VK_SUCCESS)
             {
                 ENGINE_CORE_ASSERT(false, "Failed to create image views!");
             }
         }
     }
 
-    SwapchainSupportDetails VulkanSwapchain::QuerySwapchainSupport(VkPhysicalDevice device, VkSurfaceKHR surface)
+    VkSurfaceFormatKHR VulkanSwapchain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)
     {
-        SwapchainSupportDetails details;
+        for (const auto& availFormat : availFormats)
+        {
+            if (availFormat.format == VK_FORMAT_B8G8R8A8_SRGB &&
+                availFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+                return availFormat;
+        }
 
-        const VkResult result = 
-            vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-                device, 
-                surface, 
-                &details.capabilities);
-        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to query surface capabilities");
+        return availFormats[0];
+    }
 
-        details.formats = 
-            Vulkan::Utility::Enumerate<VkSurfaceFormatKHR>(
-                vkGetPhysicalDeviceSurfaceFormatsKHR,
-                device,
-                surface);
+    VkPresentModeKHR VulkanSwapchain::ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes)
+    {
+        for (const auto& availPresentMode : availPresentModes)
+        {
+            if (availPresentMode == VK_PRESENT_MODE_MAILBOX_KHR)
+                return availPresentMode;
+        }
+        return VK_PRESENT_MODE_FIFO_KHR;
+    }
 
-        details.presentModes = 
-            Vulkan::Utility::Enumerate<VkPresentModeKHR>(
-                vkGetPhysicalDeviceSurfacePresentModesKHR,
-                device,
-                surface);
+    uint32_t VulkanSwapchain::ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities)
+    {
+        uint32_t imageCount = capabilities.minImageCount + 1;
 
-        return details;
+        // maxImageCount = 0 means there is no upper frame budget restriction from the OS driver
+        if (capabilities.maxImageCount > 0 && imageCount > capabilities.maxImageCount)
+        {
+            imageCount = capabilities.maxImageCount;
+        }
+        return imageCount;
     }
 }

@@ -9,7 +9,8 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/pattern_formatter.h>
 
-namespace Core {
+namespace Core 
+{
     namespace
     {
         constexpr const char* s_LogPattern = "[%T] [%n] [%l] %v";

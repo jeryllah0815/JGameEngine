@@ -1,0 +1,47 @@
+BasedOnStyle: Microsoft
+Language: Cpp
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+
+ColumnLimit: 120
+
+BreakBeforeBraces: Allman
+NamespaceIndentation: All
+FixNamespaceComments: false
+
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: false
+SpacesInAngles: Never
+
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+EmptyLineBeforeAccessModifier: Always
+EmptyLineAfterAccessModifier: Never
+
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+
+BinPackArguments: false
+BinPackParameters: false
+
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+
+SortIncludes: Never
+
+IndentPPDirectives: None
+InsertNewlineAtEOF: true

@@ -14,7 +14,7 @@ namespace Core
     namespace
     {
         Unique<VulkanImage> UploadImageRGBA8(
-            VulkanDevice& vkDevice, 
+            VulkanDevice& vkDevice,
             const ImageData& imageData,
             VkFormat format)
         {
@@ -75,62 +75,6 @@ namespace Core
             return image;
         }
     }
-    
-    Unique<VulkanTexture2D> VulkanTexture2D::Create(
-        VulkanDevice& device, 
-        const ImageData& imageData, 
-        TextureColorSpace colorSpace)
-    {
-        ENGINE_CORE_ASSERT(device.GetLogicalDevice() != VK_NULL_HANDLE && device.GetPhysicalDevice() != VK_NULL_HANDLE, "Texture Creation requires an initialized device!");
-
-        const VkFormat format = colorSpace == TextureColorSpace::SRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
-        auto image = UploadImageRGBA8(
-            device,
-            imageData,
-            format);
-
-        return CreateUnique<VulkanTexture2D>(device.GetLogicalDevice(), std::move(image), device.GetSamplerAnisotropy());
-    }
-
-    Unique<VulkanTexture2D> VulkanTexture2D::CreateColorAttachment(
-        VulkanDevice& device,
-        uint32_t width,
-        uint32_t height,
-        VkFormat format)
-    {
-        ENGINE_CORE_ASSERT(
-            width > 0 && height > 0,
-            "Color attachment dimensions must be positive!");
-        
-        ENGINE_CORE_ASSERT(
-            format != VK_FORMAT_UNDEFINED,
-            "Color attachment requires a valid format!");
-
-        const VkDevice logicalDevice = device.GetLogicalDevice();
-        const VkPhysicalDevice physicalDevice = device.GetPhysicalDevice();
-        
-        ENGINE_CORE_ASSERT(
-            logicalDevice != VK_NULL_HANDLE &&
-            physicalDevice != VK_NULL_HANDLE,
-            "Color attachment requires an initialized device!");
-
-        auto image = CreateUnique<VulkanImage>(
-            logicalDevice,
-            physicalDevice,
-            width,
-            height,
-            format,
-            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-            VK_IMAGE_ASPECT_COLOR_BIT,
-            1,
-            VK_SAMPLE_COUNT_1_BIT);
-
-        return CreateUnique<VulkanTexture2D>(
-            logicalDevice,
-            std::move(image),
-            1.0f,
-            VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);
-    }
 
     VulkanTexture2D::VulkanTexture2D(
         VkDevice device,
@@ -157,12 +101,68 @@ namespace Core
             vkDestroySampler(m_Device, m_Sampler, nullptr);
     }
 
+    Unique<VulkanTexture2D> VulkanTexture2D::Create(
+        VulkanDevice& device,
+        const ImageData& imageData,
+        TextureColorSpace colorSpace)
+    {
+        ENGINE_CORE_ASSERT(device.GetLogicalDevice() != VK_NULL_HANDLE && device.GetPhysicalDevice() != VK_NULL_HANDLE, "Texture Creation requires an initialized device!");
+
+        const VkFormat format = colorSpace == TextureColorSpace::SRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
+        auto image = UploadImageRGBA8(
+            device,
+            imageData,
+            format);
+
+        return CreateUnique<VulkanTexture2D>(device.GetLogicalDevice(), std::move(image), device.GetSamplerAnisotropy());
+    }
+
+    Unique<VulkanTexture2D> VulkanTexture2D::CreateColorAttachment(
+        VulkanDevice& device,
+        uint32_t width,
+        uint32_t height,
+        VkFormat format)
+    {
+        ENGINE_CORE_ASSERT(
+            width > 0 && height > 0,
+            "Color attachment dimensions must be positive!");
+
+        ENGINE_CORE_ASSERT(
+            format != VK_FORMAT_UNDEFINED,
+            "Color attachment requires a valid format!");
+
+        const VkDevice logicalDevice = device.GetLogicalDevice();
+        const VkPhysicalDevice physicalDevice = device.GetPhysicalDevice();
+
+        ENGINE_CORE_ASSERT(
+            logicalDevice != VK_NULL_HANDLE &&
+            physicalDevice != VK_NULL_HANDLE,
+            "Color attachment requires an initialized device!");
+
+        auto image = CreateUnique<VulkanImage>(
+            logicalDevice,
+            physicalDevice,
+            width,
+            height,
+            format,
+            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+            VK_IMAGE_ASPECT_COLOR_BIT,
+            1,
+            VK_SAMPLE_COUNT_1_BIT);
+
+        return CreateUnique<VulkanTexture2D>(
+            logicalDevice,
+            std::move(image),
+            1.0f,
+            VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);
+    }
+
     void VulkanTexture2D::CreateSampler(float anisotropy, VkSamplerAddressMode addressMode)
-    {  
+    {
         ENGINE_CORE_ASSERT(
             anisotropy >= 1.0f,
             "Sampler anisotropy must be at least 1!");
-        
+
         VkSamplerCreateInfo samplerInfo{};
         samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
         samplerInfo.magFilter = VK_FILTER_LINEAR;
@@ -174,7 +174,7 @@ namespace Core
 
         samplerInfo.anisotropyEnable = anisotropy > 1.0f ? VK_TRUE : VK_FALSE;
         samplerInfo.maxAnisotropy = anisotropy;
-        
+
         samplerInfo.compareEnable = VK_FALSE;
         samplerInfo.compareOp = VK_COMPARE_OP_ALWAYS;
 

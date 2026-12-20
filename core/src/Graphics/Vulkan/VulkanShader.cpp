@@ -26,7 +26,7 @@ namespace Core
     , m_FilePath(filepath)
     {
         ENGINE_CORE_ASSERT(m_Device != VK_NULL_HANDLE, "Cannot create a shader without a valid device!");
-        
+
         auto lastSlash = filepath.find_last_of("/\\");
         lastSlash = lastSlash == std::string::npos ? 0 : lastSlash + 1;
         auto lastDot = filepath.rfind('.');
@@ -44,6 +44,18 @@ namespace Core
         {
             vkDestroyShaderModule(m_Device, module, nullptr);
         }
+    }
+
+    std::string VulkanShader::ReadFile(const std::string& filepath)
+    {
+        std::ifstream file(filepath, std::ios::binary);
+        ENGINE_CORE_ASSERT(file.is_open(), std::format("Could not open shader '{}'", filepath));
+
+        std::string source((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        ENGINE_CORE_ASSERT(!file.bad(), std::format("Failed while reading shader file '{}'", filepath));
+
+        ENGINE_CORE_ASSERT(!source.empty(), std::format("Shader file '{}' is empty",filepath));
+        return source;
     }
 
     //Parses a single file into .vert and .frag based on #type token
@@ -66,7 +78,7 @@ namespace Core
             shaderc_shader_kind kind;
             if (type == "vertex")
                 kind = shaderc_glsl_vertex_shader;
-            else if (type == "fragment" || type == "pixel") 
+            else if (type == "fragment" || type == "pixel")
                 kind = shaderc_glsl_fragment_shader;
             else
             {
@@ -76,9 +88,9 @@ namespace Core
 
             size_t nextLinePos = source.find_first_not_of("\r\n", eol);
             ENGINE_CORE_ASSERT(nextLinePos != std::string::npos, std::format("Missing source for shader stage '{}' in '{}'", type, m_FilePath));
-            
+
             pos = source.find(typeToken, nextLinePos);
-            
+
             const size_t length = pos == std::string::npos ? std::string::npos : pos - nextLinePos;
             std::string stageSource = source.substr(nextLinePos, length);
             ENGINE_CORE_ASSERT(stageSource.find_first_not_of(" \t\r\n") != std::string::npos,
@@ -86,7 +98,7 @@ namespace Core
 
             shaderSources.emplace(kind, std::move(stageSource));
         }
-        
+
         ENGINE_CORE_ASSERT(
             shaderSources.contains(shaderc_glsl_vertex_shader),
             std::format(
@@ -98,7 +110,7 @@ namespace Core
             std::format(
                 "Shader '{}' is missing its fragment stage",
                 m_FilePath));
-        
+
         return shaderSources;
     }
 
@@ -129,7 +141,7 @@ namespace Core
     void VulkanShader::CreateShaderModules(const std::unordered_map<shaderc_shader_kind, std::vector<uint32_t>>& spirvData)
     {
         m_ShaderStages.clear();
-        
+
         for (auto&& [kind, source] : spirvData)
         {
             VkShaderModuleCreateInfo createInfo{};
@@ -138,7 +150,7 @@ namespace Core
             createInfo.pCode = source.data();
 
             VkShaderModule shaderModule;
-            if (vkCreateShaderModule(m_Device, &createInfo, nullptr, &shaderModule) != VK_SUCCESS) 
+            if (vkCreateShaderModule(m_Device, &createInfo, nullptr, &shaderModule) != VK_SUCCESS)
             {
                 ENGINE_CORE_ASSERT(false, "Failed to create shader module!");
             }
@@ -154,17 +166,5 @@ namespace Core
             m_ShaderStages.push_back(stageInfo);
         }
 
-    }
-
-    std::string VulkanShader::ReadFile(const std::string& filepath)
-    {
-        std::ifstream file(filepath, std::ios::binary);
-        ENGINE_CORE_ASSERT(file.is_open(), std::format("Could not open shader '{}'", filepath));
-
-        std::string source((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-        ENGINE_CORE_ASSERT(!file.bad(), std::format("Failed while reading shader file '{}'", filepath));
-
-        ENGINE_CORE_ASSERT(!source.empty(), std::format("Shader file '{}' is empty",filepath));
-        return source;
     }
 }

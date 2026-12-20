@@ -1,9 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
-#include <cstdint>
 #include <spdlog/spdlog.h>
 
 #include "Core/Export.h"
@@ -22,7 +22,8 @@
 #define LOG_ERROR(...)           ::Core::Logger::GetClientLogger()->error(__VA_ARGS__)
 #define LOG_CRITICAL(...)        ::Core::Logger::GetClientLogger()->critical(__VA_ARGS__)
 
-namespace Core {
+namespace Core
+{
     struct LogMessage
     {
         uint64_t ID = 0;

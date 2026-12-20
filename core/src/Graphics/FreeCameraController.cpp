@@ -49,68 +49,10 @@ namespace Core
         SetMouseLookActive(false);
     }
 
-    bool FreeCameraController::IsMouseLookActive() const
-    {
-        return m_Window.IsRelativeMouseModeEnabled();
-    }
-
-    void FreeCameraController::SetMouseLookActive(bool enabled)
-    {
-        m_Window.SetRelativeMouseMode(enabled);
-        Input::ResetMouseDelta();
-    }
-
-    void FreeCameraController::SetInputWindow(WindowHandle window)
-    {
-        if(window.GetID() == m_Window.GetID())
-            return;
-
-        SetMouseLookActive(false);
-
-        m_Window = window;
-    }
-
-    void FreeCameraController::OnEvent(Event& event)
-    {
-        switch (event.type)
-        {
-            case EventType::MouseButtonReleased:
-            {
-                const auto& mouseEvent =
-                    static_cast<const MouseButtonReleasedEvent&>(event);
-
-                if (mouseEvent.button == Mouse::Right)
-                    SetMouseLookActive(false);
-
-                break;
-            }
-
-            case EventType::KeyPressed:
-            {
-                const auto& keyEvent =
-                    static_cast<const KeyPressedEvent&>(event);
-
-                if (keyEvent.keycode == Key::Escape)
-                    SetMouseLookActive(false);
-
-                break;
-            }
-
-            case EventType::WindowLostFocus:
-            {
-                SetMouseLookActive(false);
-                break;
-            }
-
-            default:
-                break;
-        }
-    }
-
     void FreeCameraController::Update(PerspectiveCamera& camera, float deltaTimeSeconds)
     {
         ENGINE_CORE_ASSERT(
-            std::isfinite(deltaTimeSeconds) && 
+            std::isfinite(deltaTimeSeconds) &&
             deltaTimeSeconds >= 0.0f,
             "Camera delta time must be finite and nonnegative!");
 
@@ -126,8 +68,6 @@ namespace Core
             return;
 
         UpdateLook(camera);
-        
-        const auto& view = camera.GetView();
 
         const Math::Vec3 right = camera.GetRight();
         const Math::Vec3 forward = camera.GetForward();
@@ -181,9 +121,19 @@ namespace Core
             SetMouseLookActive(false);
     }
 
+    void FreeCameraController::SetInputWindow(WindowHandle window)
+    {
+        if(window.GetID() == m_Window.GetID())
+            return;
+
+        SetMouseLookActive(false);
+
+        m_Window = window;
+    }
+
     void FreeCameraController::StartMouseLook()
     {
-        if (!m_InputEnabled || 
+        if (!m_InputEnabled ||
             !m_Window.HasInputFocus() ||
             !Input::IsMouseButtonPressed(Mouse::Right))
         {
@@ -192,6 +142,54 @@ namespace Core
 
         if (!IsMouseLookActive())
             SetMouseLookActive(true);
+    }
+
+    bool FreeCameraController::IsMouseLookActive() const
+    {
+        return m_Window.IsRelativeMouseModeEnabled();
+    }
+
+    void FreeCameraController::OnEvent(Event& event)
+    {
+        switch (event.type)
+        {
+            case EventType::MouseButtonReleased:
+            {
+                const auto& mouseEvent =
+                    static_cast<const MouseButtonReleasedEvent&>(event);
+
+                if (mouseEvent.button == Mouse::Right)
+                    SetMouseLookActive(false);
+
+                break;
+            }
+
+            case EventType::KeyPressed:
+            {
+                const auto& keyEvent =
+                    static_cast<const KeyPressedEvent&>(event);
+
+                if (keyEvent.keycode == Key::Escape)
+                    SetMouseLookActive(false);
+
+                break;
+            }
+
+            case EventType::WindowLostFocus:
+            {
+                SetMouseLookActive(false);
+                break;
+            }
+
+            default:
+                break;
+        }
+    }
+
+    void FreeCameraController::SetMouseLookActive(bool enabled)
+    {
+        m_Window.SetRelativeMouseMode(enabled);
+        Input::ResetMouseDelta();
     }
 
     void FreeCameraController::UpdateLook(PerspectiveCamera& camera)

@@ -2,8 +2,8 @@
 #include "Application.h"
 
 #include <algorithm>
-#include <format>
 #include <chrono>
+#include <format>
 
 #include <SDL3/SDL.h>
 
@@ -21,24 +21,24 @@
 #include "UI/ImGuiLayer.h"
 #include "UI/UIRenderer.h"
 
-namespace Core {
-    
+namespace Core
+{
     Application::Application(const std::string& name, CommandLineArgs args)
         : m_Name(name)
         , m_CommandLineArgs(args)
     {
         Logger::Init();
-            
+
         ENGINE_CORE_ASSERT(!s_HasInstance, "Application already exists!");
         s_HasInstance = true;
     }
 
-    Application::~Application() 
+    Application::~Application()
     {
         s_HasInstance = false;
     }
 
-    void Application::Init() 
+    void Application::Init()
     {
         Renderer::SetAPI(RendererAPI::Vulkan);
 
@@ -59,7 +59,7 @@ namespace Core {
         m_GraphicsContext->InitUI();
 
         m_EventDispatcher->Subscribe(
-            EventType::WindowClose, 
+            EventType::WindowClose,
             [this](Event& e) { OnWindowClose(e); });
 
         m_CameraController = CreateUnique<FreeCameraController>(
@@ -76,7 +76,7 @@ namespace Core {
         //Temporary event loop
         m_IsRunning = true;
         auto previousFrameTime = std::chrono::steady_clock::now();
-        while (m_IsRunning) 
+        while (m_IsRunning)
         {
             Input::BeginFrame();
 
@@ -89,7 +89,7 @@ namespace Core {
             }
 
             HandleEvent();
-           
+
             const auto currentFrameTime = std::chrono::steady_clock::now();
             const float elapsedSeconds = std::chrono::duration<float>(currentFrameTime - previousFrameTime).count();
             previousFrameTime = currentFrameTime;
@@ -97,7 +97,7 @@ namespace Core {
 
             if (!m_IsRunning)
                 break;
-        
+
             if (!m_ImGuiLayer->HasVisibleWindows())
                 continue;
 
@@ -105,7 +105,7 @@ namespace Core {
             Update(m_DeltaTimeSeconds);
             DrawFrame();
         }
-        
+
         m_GraphicsContext->WaitIdle();
 
         m_CameraController.reset();
@@ -121,7 +121,7 @@ namespace Core {
         SDL_Quit();
     }
 
-    void Application::HandleEvent() 
+    void Application::HandleEvent()
     {
         SDL_Event event;
 
@@ -164,15 +164,15 @@ namespace Core {
             case SDL_EVENT_MOUSE_BUTTON_UP:
             {
                 Input::UpdateMouseButtonState(event.button.button, false);
-                DispatchEvent<MouseButtonReleasedEvent>(event.button.button); 
+                DispatchEvent<MouseButtonReleasedEvent>(event.button.button);
                 break;
             }
             case SDL_EVENT_MOUSE_MOTION:
             {
-                Input::UpdateMousePosition(event.motion.x, event.motion.y);    
+                Input::UpdateMousePosition(event.motion.x, event.motion.y);
                 Input::AccumulateMouseDelta(event.motion.xrel, event.motion.yrel);
                 break;
-            } 
+            }
             case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
             {
                 if (event.window.windowID == mainWindowID && m_GraphicsContext)
@@ -227,12 +227,12 @@ namespace Core {
         const float aspectRatio =
             static_cast<float>(sceneTexture.GetWidth()) /
             static_cast<float>(sceneTexture.GetHeight());
-    
+
         m_Camera.SetPerspective(
             Math::ToRadians(45.0f),
             aspectRatio,
             0.1f, 10.0f);
-        
+
         RenderFrameData frameData{};
 
         frameData.View = m_Camera.GetView();
@@ -242,7 +242,7 @@ namespace Core {
         m_GraphicsContext->RenderFrame(GetDrawCommands(), frameData);
     }
 
-    void Application::OnWindowClose(Event& event) 
+    void Application::OnWindowClose(Event& event)
     {
         m_IsRunning = false;
     }

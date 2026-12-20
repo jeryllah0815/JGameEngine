@@ -18,12 +18,12 @@ namespace Core
         m_Context = ImGui::CreateContext();
 
         ENGINE_CORE_ASSERT(m_Context != nullptr, "Failed to create ImGui context!");
-        
+
         ImGuiIO& io = ImGui::GetIO();
 
-        io.ConfigFlags |= 
+        io.ConfigFlags |=
             ImGuiConfigFlags_NavEnableKeyboard |
-            ImGuiConfigFlags_DockingEnable | 
+            ImGuiConfigFlags_DockingEnable |
             ImGuiConfigFlags_ViewportsEnable;
 
         ImGui::StyleColorsDark();
@@ -32,7 +32,7 @@ namespace Core
 
         style.WindowRounding = 0.0f;
         style.Colors[ImGuiCol_WindowBg].w = 1.0f;
-     
+
         InitPlatformBackend(window);
     }
 
@@ -98,6 +98,14 @@ namespace Core
         return false;
     }
 
+    WindowHandle ImGuiLayer::GetWindowHandle(const ImGuiViewport& viewport)
+    {
+        const auto windowID = static_cast<uint32_t>(
+            reinterpret_cast<std::uintptr_t>(viewport.PlatformHandle));
+
+        return WindowHandle(windowID);
+    }
+
     void ImGuiLayer::InitPlatformBackend(Window& window)
     {
         bool initialized = false;
@@ -112,13 +120,5 @@ namespace Core
         }
 
         ENGINE_CORE_ASSERT(initialized, "Failed to initialize ImGui SDL3 backend!");
-    }
-
-    WindowHandle ImGuiLayer::GetWindowHandle(const ImGuiViewport& viewport)
-    {
-        const auto windowID = static_cast<uint32_t>(
-            reinterpret_cast<std::uintptr_t>(viewport.PlatformHandle));
-
-        return WindowHandle(windowID);
     }
 }

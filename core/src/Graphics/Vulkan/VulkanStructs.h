@@ -1,11 +1,13 @@
 #pragma once
-#include <volk.h>
-#include <vector>
+
 #include <optional>
+#include <vector>
+
+#include <volk.h>
 
 namespace Core
 {
-    struct QueueFamilyIndices 
+    struct QueueFamilyIndices
     {
         std::optional<uint32_t> graphicsFamily;
         std::optional<uint32_t> presentFamily;
@@ -13,7 +15,7 @@ namespace Core
         bool IsComplete() const { return graphicsFamily.has_value() && presentFamily.has_value(); }
     };
 
-    struct SwapchainSupportDetails 
+    struct SwapchainSupportDetails
     {
         VkSurfaceCapabilitiesKHR capabilities;
         std::vector<VkSurfaceFormatKHR> formats;

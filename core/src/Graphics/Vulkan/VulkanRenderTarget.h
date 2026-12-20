@@ -27,7 +27,7 @@ namespace Core
 
         ~VulkanRenderTarget();
 
-        VkFramebuffer GetFrameBuffer() const { return m_Framebuffer->GetHandle(); }
+        VkFramebuffer GetFramebuffer() const { return m_Framebuffer->GetHandle(); }
         const VulkanTexture2D& GetColorTexture() const { return *m_ColorTexture; }
 
         VulkanRenderTarget(const VulkanRenderTarget&) = delete;

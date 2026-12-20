@@ -1,8 +1,8 @@
 #pragma once
 
+#include <array>
 #include <span>
 #include <vector>
-#include <array>
 
 #include <volk.h>
 
@@ -21,7 +21,7 @@
 namespace Core
 {
     class VulkanImGuiRenderer;
-    
+
     class VulkanContext : public GraphicsContext
     {
     public:
@@ -32,30 +32,30 @@ namespace Core
         void RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData) override;
         void WaitIdle() override;
         void Shutdown() override;
-        void RequestResize() override { m_SwapchainNeedsRebuild = true; }
+        void RequestResize() override;
         void RequestSceneResize(uint32_t width, uint32_t height) override;
         void PrepareFrame() override;
         void InitUI() override;
         void ShutdownUI() override;
-        
+
 
         Unique<Texture2D> CreateTexture2D(
             const ImageData& imageData,
             TextureColorSpace colorSpace = TextureColorSpace::SRGB) override;
         Unique<Mesh> CreateMesh(const MeshData& meshData) override;
         Unique<Material> CreateMaterial(
-            const Texture2D& texture, 
-            const Texture2D& normalTexture, 
+            const Texture2D& texture,
+            const Texture2D& normalTexture,
             const MaterialProperties& properties = {}) override;
-        
-        bool NeedsUIRebuild() const override { return m_UIRendererNeedsRebuild; }
+
+        bool NeedsUIRebuild() const override;
         const Texture2D& GetSceneColorTexture() const override;
         UIRenderer& GetUIRenderer() override;
     private:
         void CreateInstance();
         void RecordCommandBuffer(
-            uint32_t imageIndex, 
-            VulkanFrameResource& frame, 
+            uint32_t imageIndex,
+            VulkanFrameResource& frame,
             std::span<const DrawCommand> draws,
             bool renderMainWindow);
         void RecordScenePass(
@@ -75,16 +75,16 @@ namespace Core
         void ApplyPendingSceneResize();
         VkExtent2D ClampSceneExtent(VkExtent2D extent) const;
         void RenderPlatformWindows();
-        
+
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
-    
+
         Window* m_Window = nullptr;
 
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
-        VulkanValidator m_Validator;  
-        VulkanDevice m_Device;  
+        VulkanValidator m_Validator;
+        VulkanDevice m_Device;
         VulkanSwapchain m_Swapchain;
         VulkanSwapchainRenderPass m_SwapchainRenderPass;
         VulkanPipeline m_OffscreenPipeline;
@@ -94,16 +94,16 @@ namespace Core
 
         std::array<Unique<VulkanRenderTarget>, s_MaxFramesInFlight> m_OffscreenTargets{};
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
-        
+
         VulkanRenderTargetSpecification m_OffscreenSpecification{};
 
         VkExtent2D m_MaxOffscreenExtent{};
         VkExtent2D m_OffscreenExtent{1280, 720};
         VkExtent2D m_PendingOffscreenExtent{};
-        
+
         uint32_t m_CurrentFrame = 0;
         uint32_t m_UIMinImageCount = 0;
-        
+
         bool m_SwapchainNeedsRebuild = false;
         bool m_UIRendererNeedsRebuild = false;
     };

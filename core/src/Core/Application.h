@@ -12,7 +12,8 @@
 
 union SDL_Event;
 
-namespace Core {
+namespace Core 
+{
     class ImGuiLayer;
 
     struct CommandLineArgs

@@ -20,13 +20,13 @@ namespace Core
         ~VulkanSwapchain();
 
         void Init(
-            VulkanDevice& device, 
+            VulkanDevice& device,
             VkSurfaceKHR surface,
             const SwapchainSupportDetails& swapchainSupport,
             VkExtent2D);
 
         void Shutdown();
-        
+
         static SwapchainSupportDetails QuerySwapchainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);
         static VkExtent2D ChooseSwapExtent(Window& window, const VkSurfaceCapabilitiesKHR& capabilities);
 
@@ -45,12 +45,12 @@ namespace Core
         VulkanSwapchain(VulkanSwapchain&&) = delete;
         VulkanSwapchain& operator=(VulkanSwapchain&&) = delete;
     private:
+        void CreateImageViews();
+
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);
         uint32_t ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities);
-        
-        void CreateImageViews();
-    private:    
+    private:
         VulkanDevice* m_DeviceRef = nullptr;
 
         VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;

@@ -5,7 +5,8 @@
 #include <SDL3/SDL.h>
 
 #include "Graphics/Renderer.h"
-namespace Core {
+namespace Core 
+{
     Window::Window(const WindowProps& props)
     {
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
