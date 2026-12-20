@@ -7,6 +7,8 @@
 #include <iterator>
 #include <utility>
 
+#include "Core/base.h"
+
 namespace Core
 {
     static VkShaderStageFlagBits ShaderStageToVulkan(shaderc_shader_kind kind)
@@ -33,7 +35,7 @@ namespace Core
 
         std::string source = ReadFile(filepath);
         auto shaderSources = PreProcess(source);
-        CompileOrCacheSPIRV(shaderSources);
+        CompileSPIRV(shaderSources);
     }
 
     VulkanShader::~VulkanShader()
@@ -42,15 +44,6 @@ namespace Core
         {
             vkDestroyShaderModule(m_Device, module, nullptr);
         }
-    }
-    void VulkanShader::Bind() const
-    {
-
-    }
-
-    void VulkanShader::Unbind() const
-    {
-
     }
 
     //Parses a single file into .vert and .frag based on #type token
@@ -109,7 +102,7 @@ namespace Core
         return shaderSources;
     }
 
-    void VulkanShader::CompileOrCacheSPIRV(const std::unordered_map<shaderc_shader_kind, std::string>& shaderSources)
+    void VulkanShader::CompileSPIRV(const std::unordered_map<shaderc_shader_kind, std::string>& shaderSources)
     {
         shaderc::Compiler compiler;
         shaderc::CompileOptions options;

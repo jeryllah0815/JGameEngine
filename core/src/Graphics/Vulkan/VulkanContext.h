@@ -52,7 +52,6 @@ namespace Core
         virtual bool NeedsUIRebuild() override { return m_UIRendererNeedsRebuild; }
         const Texture2D& GetSceneColorTexture() const override;
         UIRenderer& GetUIRenderer() override;
-        static VulkanDevice* GetDevice() { return s_ActiveContext ? &s_ActiveContext->m_VKDevice : nullptr; }
     private:
         void CreateInstance();
         void RecordCommandBuffer(
@@ -80,7 +79,6 @@ namespace Core
         
     private:
         static constexpr uint32_t s_MaxFramesInFlight = 2;
-        inline static VulkanContext* s_ActiveContext = nullptr;
     
         Window* m_Window = nullptr;
 

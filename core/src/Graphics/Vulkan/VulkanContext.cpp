@@ -8,6 +8,7 @@
 #include <imgui.h>
 #include <imgui_impl_vulkan.h>
 
+#include "VulkanShader.h"
 #include "VulkanImage.h"
 #include "VulkanTexture2D.h"
 #include "VulkanMaterial.h"
@@ -15,17 +16,11 @@
 
 namespace Core
 {   
-    VulkanContext::VulkanContext() 
-    {
-        ENGINE_CORE_ASSERT(s_ActiveContext == nullptr, "VulkanContext already exists!");
-        s_ActiveContext = this;
-    }
+    VulkanContext::VulkanContext() = default;
 
     VulkanContext::~VulkanContext()
     {
         Shutdown();
-        if (s_ActiveContext == this)
-            s_ActiveContext = nullptr;
     }
 
     void VulkanContext::Init(Window* window)
