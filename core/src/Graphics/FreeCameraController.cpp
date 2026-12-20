@@ -129,23 +129,9 @@ namespace Core
         
         const auto& view = camera.GetView();
 
-        const Math::Vec3 right{
-            view[0][0],
-            view[1][0],
-            view[2][0]
-        };
-
-        const Math::Vec3 forward{
-            -view[0][2],
-            -view[1][2],
-            -view[2][2]
-        };
-
-        const Math::Vec3 cameraUp{
-            view[0][1],
-            view[1][1],
-            view[2][1]
-        };
+        const Math::Vec3 right = camera.GetRight();
+        const Math::Vec3 forward = camera.GetForward();
+        const Math::Vec3 cameraUp = camera.GetUp();
 
         const Math::Vec3 worldUp{0.0f, 1.0f, 0.0f};
 
@@ -218,14 +204,7 @@ namespace Core
         if (deltaX == 0.0f && deltaY == 0.0f)
             return;
 
-        const auto& view = camera.GetView();
-
-        const Math::Vec3 currentForward = Math::Normalize(
-            Math::Vec3{
-                -view[0][2],
-                -view[1][2],
-                -view[2][2]
-            });
+        const Math::Vec3 currentForward = Math::Normalize(camera.GetForward());
 
         float yaw = Math::Atan2(currentForward.z, currentForward.x);
 

@@ -41,6 +41,31 @@ namespace Core
         const Math::Mat4& GetView() const { return m_View; }
         const Math::Mat4& GetProjection() const { return m_Projection; }
         const Math::Vec3& GetPosition() const { return m_Position; }
+        
+        Math::Vec3 GetForward() const
+        {
+            return {
+                -m_View[0][2],
+                -m_View[1][2],
+                -m_View[2][2]
+            };
+        }
+        Math::Vec3 GetRight() const
+        {
+            return {
+                m_View[0][0],
+                m_View[1][0],
+                m_View[2][0]
+            };
+        }
+        Math::Vec3 GetUp() const
+        {
+            return {
+                m_View[0][1],
+                m_View[1][1],
+                m_View[2][1]
+            };
+        }
     private:
         Math::Vec3 m_Position{0.0f};
         Math::Mat4 m_View{1.0f};

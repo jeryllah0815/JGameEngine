@@ -62,9 +62,9 @@ namespace Core {
         void OnWindowClose(Event& event);
         
         template <typename T, typename... Args>
-        static T DispatchEvent(Args&&... args);
+        void DispatchEvent(Args&&... args);
     private:
-        static Application* s_Instance;
+        inline static bool s_HasInstance = false;
 
         std::string m_Name;
         CommandLineArgs m_CommandLineArgs;

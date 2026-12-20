@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "Core/UI/UIRenderer.h"
+#include "Core/UI/ImGuiLayer.h"
 #include "Graphics/GraphicsContext.h"
 
 
@@ -28,14 +29,9 @@ namespace Editor
 
         const ImGuiViewport* viewport = ImGui::GetWindowViewport();
 
-        const uint32_t windowID = static_cast<uint32_t>(
-            reinterpret_cast<std::uintptr_t>(
-                viewport->PlatformHandle));
+        m_InputWindow = Core::ImGuiLayer::GetWindowHandle(*viewport);
 
-        m_InputWindow = Core::WindowHandle(windowID);
-
-        const ImVec2 framebufferScale =
-            ImGui::GetWindowViewport()->FramebufferScale;
+        const ImVec2 framebufferScale = ImGui::GetWindowViewport()->FramebufferScale;
 
         const uint32_t pixelWidth = std::max(
             1u,

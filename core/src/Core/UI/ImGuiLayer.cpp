@@ -73,9 +73,7 @@ namespace Core
     {
         for (const ImGuiViewport* viewport : ImGui::GetPlatformIO().Viewports)
         {
-            const auto id = static_cast<SDL_WindowID>(
-                reinterpret_cast<std::uintptr_t>(
-                    viewport->PlatformHandle));
+            const auto id = GetWindowHandle(*viewport).GetID();
 
             SDL_Window* window = id != 0 ? SDL_GetWindowFromID(id) : nullptr;
 
@@ -114,5 +112,13 @@ namespace Core
         }
 
         ENGINE_CORE_ASSERT(initialized, "Failed to initialize ImGui SDL3 backend!");
+    }
+
+    WindowHandle ImGuiLayer::GetWindowHandle(const ImGuiViewport& viewport)
+    {
+        const auto windowID = static_cast<uint32_t>(
+            reinterpret_cast<std::uintptr_t>(viewport.PlatformHandle));
+
+        return WindowHandle(windowID);
     }
 }

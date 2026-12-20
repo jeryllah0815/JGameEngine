@@ -1,8 +1,10 @@
 #pragma once
 
 #include "Core/base.h"
+#include "Core/WindowHandle.h"
 
 struct ImGuiContext;
+struct ImGuiViewport;
 union SDL_Event;
 
 namespace Core
@@ -24,6 +26,8 @@ namespace Core
 
         bool HasVisibleWindows() const;
         
+        static WindowHandle GetWindowHandle(const ImGuiViewport& viewport);
+
         ImGuiLayer(const ImGuiLayer&) = delete;
         ImGuiLayer& operator=(const ImGuiLayer&) = delete;
         ImGuiLayer(ImGuiLayer&&) = delete;

@@ -21,24 +21,19 @@
 
 namespace Core {
     
-    Application* Application::s_Instance = nullptr;
-
     Application::Application(const std::string& name, CommandLineArgs args)
         : m_Name(name)
         , m_CommandLineArgs(args)
     {
         Logger::Init();
-        if (s_Instance) 
-        {
-            ENGINE_LOG_ERROR("Application already exists!");
-            exit(1);
-        }
-        s_Instance = this;
+            
+        ENGINE_CORE_ASSERT(!s_HasInstance, "Application already exists!");
+        s_HasInstance = true;
     }
 
     Application::~Application() 
     {
-        s_Instance = nullptr;
+        s_HasInstance = false;
     }
 
     void Application::Init() 
@@ -143,31 +138,31 @@ namespace Core {
         {
             case SDL_EVENT_QUIT:
             {
-                Application::DispatchEvent<Core::Event>(EventType::WindowClose);
+                DispatchEvent<Core::Event>(EventType::WindowClose);
                 break;
             }
             case SDL_EVENT_KEY_DOWN:
             {
                 Input::UpdateKeyState(event.key.scancode, true);
-                Application::DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
+                DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
                 break;
             }
             case SDL_EVENT_KEY_UP:
             {
                 Input::UpdateKeyState(event.key.scancode, false);
-                Application::DispatchEvent<KeyReleasedEvent>(event.key.scancode);
+                DispatchEvent<KeyReleasedEvent>(event.key.scancode);
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
             {
                 Input::UpdateMouseButtonState(event.button.button, true);
-                Application::DispatchEvent<MouseButtonPressedEvent>(event.button.button);
+                DispatchEvent<MouseButtonPressedEvent>(event.button.button);
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
             {
                 Input::UpdateMouseButtonState(event.button.button, false);
-                Application::DispatchEvent<MouseButtonReleasedEvent>(event.button.button); 
+                DispatchEvent<MouseButtonReleasedEvent>(event.button.button); 
                 break;
             }
             case SDL_EVENT_MOUSE_MOTION:
@@ -185,13 +180,13 @@ namespace Core {
             case SDL_EVENT_WINDOW_FOCUS_LOST:
             {
                 Input::ResetPressedState();
-                Application::DispatchEvent<Core::Event>(EventType::WindowLostFocus);
+                DispatchEvent<Core::Event>(EventType::WindowLostFocus);
                 break;
             }
             case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
             {
                 if (event.window.windowID == mainWindowID)
-                    Application::DispatchEvent<Core::Event>(EventType::WindowClose);
+                    DispatchEvent<Core::Event>(EventType::WindowClose);
 
                 break;
             }
@@ -251,10 +246,9 @@ namespace Core {
     }
 
     template <typename T, typename... Args>
-    T Application::DispatchEvent(Args&&... args)
+    void Application::DispatchEvent(Args&&... args)
     {
         T event(std::forward<Args>(args)...);
-        s_Instance->m_EventDispatcher->Dispatch(event);
-        return event;
+        m_EventDispatcher->Dispatch(event);
     }
 }
