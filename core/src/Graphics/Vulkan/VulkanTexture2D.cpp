@@ -6,7 +6,6 @@
 
 #include "VulkanDevice.h"
 #include "VulkanBuffer.h"
-#include "VulkanCommandBuffer.h"
 #include "VulkanUtility.h"
 #include "Graphics/ImageLoader.h"
 
@@ -15,13 +14,12 @@ namespace Core
     namespace
     {
         Unique<VulkanImage> UploadImageRGBA8(
-            VkDevice device, 
-            VkPhysicalDevice physicalDevice, 
-            uint32_t graphicFamily, 
-            VkQueue graphicQueue, 
+            VulkanDevice& vkDevice, 
             const ImageData& imageData,
             VkFormat format)
         {
+            const VkDevice device = vkDevice.GetLogicalDevice();
+            const VkPhysicalDevice physicalDevice = vkDevice.GetPhysicalDevice();
             ENGINE_CORE_ASSERT(imageData.Width > 0 && imageData.Height > 0, "Image upload requires positive dimensions!");
 
             const uint32_t width = imageData.Width, height = imageData.Height;
@@ -52,64 +50,27 @@ namespace Core
                 VK_IMAGE_ASPECT_COLOR_BIT,
                 mipLevels);
 
-            VulkanCommandBuffer commands(
-                device,
-                graphicFamily);
 
-            const VkCommandBuffer commandBuffer = commands.GetHandle();
+            Vulkan::Utility::SubmitImmediate(
+                vkDevice,
+                [&](VkCommandBuffer commandBuffer)
+                {
+                    image->TransitionLayout(
+                        commandBuffer,
+                        VK_IMAGE_LAYOUT_UNDEFINED,
+                        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
-            VkCommandBufferBeginInfo beginInfo{};
-            beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-            beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+                    Vulkan::Utility::CopyBufferToImage(
+                        commandBuffer,
+                        stagingBuffer.GetHandle(),
+                        image->GetHandle(),
+                        width,
+                        height);
 
-            VkResult result = vkBeginCommandBuffer(
-                commandBuffer,
-                &beginInfo);
-
-            ENGINE_CORE_ASSERT(
-                result == VK_SUCCESS,
-                "Failed to begin image-upload commands!");
-
-            image->TransitionLayout(
-                commandBuffer,
-                VK_IMAGE_LAYOUT_UNDEFINED,
-                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-
-            Vulkan::Utility::CopyBufferToImage(
-                commandBuffer,
-                stagingBuffer.GetHandle(),
-                image->GetHandle(),
-                width,
-                height);
-
-            image->GenerateMipmaps(commandBuffer, physicalDevice);
-            
-            result = vkEndCommandBuffer(commandBuffer);
-
-            ENGINE_CORE_ASSERT(
-                result == VK_SUCCESS,
-                "Failed to end image-upload commands!");
-
-            VkSubmitInfo submitInfo{};
-            submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-            submitInfo.commandBufferCount = 1;
-            submitInfo.pCommandBuffers = &commandBuffer;
-
-            result = vkQueueSubmit(
-                graphicQueue,
-                1,
-                &submitInfo,
-                VK_NULL_HANDLE);
-
-            ENGINE_CORE_ASSERT(
-                result == VK_SUCCESS,
-                "Failed to submit image-upload commands!");
-
-            result = vkQueueWaitIdle(graphicQueue);
-
-            ENGINE_CORE_ASSERT(
-                result == VK_SUCCESS,
-                "Failed to wait for image upload!");
+                    image->GenerateMipmaps(
+                        commandBuffer,
+                        physicalDevice);
+                });
 
             return image;
         }
@@ -122,18 +83,9 @@ namespace Core
     {
         ENGINE_CORE_ASSERT(device.GetLogicalDevice() != VK_NULL_HANDLE && device.GetPhysicalDevice() != VK_NULL_HANDLE, "Texture Creation requires an initialized device!");
 
-        const VkPhysicalDevice physicalDevice = device.GetPhysicalDevice();
-
-        const auto& queueFamilies = device.GetQueueFamilies();
-
-        ENGINE_CORE_ASSERT(queueFamilies.graphicsFamily.has_value(), "Texture upload requires a graphics queue!");
-
         const VkFormat format = colorSpace == TextureColorSpace::SRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
         auto image = UploadImageRGBA8(
-            device.GetLogicalDevice(),
-            physicalDevice,
-            queueFamilies.graphicsFamily.value(),
-            device.GetGraphicsQueue(),
+            device,
             imageData,
             format);
 

@@ -3,6 +3,7 @@
 #include <volk.h>
 #include <vector>
 #include <format>
+#include <functional>
 
 #include "Core/base.h"
 
@@ -59,6 +60,10 @@ namespace Core
             }
         }
 
+
+        void SubmitImmediate(
+            VulkanDevice& device, 
+            const std::function<void(VkCommandBuffer)>& record);
 
         void CopyBuffer(
             VulkanDevice& device,
