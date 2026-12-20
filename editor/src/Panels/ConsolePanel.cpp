@@ -44,76 +44,14 @@ namespace Editor
 
     void ConsolePanel::OnDraw()
     {
-        constexpr std::array<const char*, 6> levelNames{
-            "Trace",
-            "Debug",
-            "Info",
-            "Warning",
-            "Error",
-            "Critical"
-        };
-
-        ImGui::SetNextItemWidth(120.0f);
-        if (ImGui::BeginCombo("##severity", "Log Level"))
-        {
-            for (size_t i = 0; i < levelNames.size(); ++i)
-            {
-                ImGui::PushStyleColor(
-                    ImGuiCol_Text,
-                    GetLogColor(
-                        static_cast<spdlog::level::level_enum>(i)));
-
-                ImGui::Selectable(
-                    levelNames[i],
-                    &m_LevelEnabled[i],
-                    ImGuiSelectableFlags_NoAutoClosePopups);
-
-                ImGui::PopStyleColor();
-            }
-
-            ImGui::EndCombo();
-        }
-
-        ImGui::SameLine();
-        ImGui::TextDisabled("|");
-
-        ImGui::SameLine();
-        ImGui::TextUnformatted("Filter");
-        
-        ImGui::SameLine();
-        m_Filter.Draw("##Filter", 200.0f);
-
-        ImGui::SameLine();
-        ImGui::Checkbox("Auto-scroll", &m_AutoScroll);
-
-        ImGui::SameLine();
-        if (ImGui::Button("Clear"))
-        {
-            Core::Logger::ClearRecentMessages();
-            m_SelectedMessageIDs.clear();
-            m_SelectionAnchorID = 0;
-        }
+        DrawToolBar();
 
         const auto messages = Core::Logger::GetRecentMessages();
 
-        std::unordered_set<uint64_t> availableIDs;
-        availableIDs.reserve(messages.size());
-        
-        for (const auto& message : messages)
-            availableIDs.insert(message.ID);
-
-        for (auto it = m_SelectedMessageIDs.begin(); it != m_SelectedMessageIDs.end();)
-        {
-            if (!availableIDs.contains(*it))
-                it = m_SelectedMessageIDs.erase(it);
-            else
-                ++it;
-        }
-
-        if (!availableIDs.contains(m_SelectionAnchorID))
-            m_SelectionAnchorID = 0;
+        PruneSelection(messages);
 
         ImGui::SameLine();
+
         const bool copyVisible = ImGui::Button("Copy visible");
 
         ImGui::SameLine();
@@ -130,23 +68,12 @@ namespace Editor
             copySelected = true;
         }
 
-        const auto passesFilters =
-            [this](const Core::LogMessage& message)
-            {
-                const auto level = static_cast<size_t>(message.Level);
-
-                return
-                    level < m_LevelEnabled.size() &&
-                    m_LevelEnabled[level] &&
-                    m_Filter.PassFilter(message.Text.c_str());
-            };
-
         std::vector<uint64_t> visibleIDs;
         visibleIDs.reserve(messages.size());
 
         for (const auto& message : messages)
         {
-            if (passesFilters(message))
+            if (MatchesFilters(message))
                 visibleIDs.push_back(message.ID);
         }
 
@@ -164,7 +91,7 @@ namespace Editor
 
             for (const auto& message : messages)
             {
-                if (!passesFilters(message))
+                if (!MatchesFilters(message))
                     continue;
             
                 const std::string widgetID = std::to_string(message.ID);
@@ -263,7 +190,7 @@ namespace Editor
             for (const auto& message : messages)
             {
                 const bool include = copyVisible
-                    ? passesFilters(message)
+                    ? MatchesFilters(message)
                     : m_SelectedMessageIDs.contains(message.ID);
 
                 if (!include)
@@ -277,5 +204,96 @@ namespace Editor
 
             ImGui::SetClipboardText(clipboardText.c_str());
         }
+    }
+
+    void ConsolePanel::DrawLevelFilter()
+    {
+        constexpr std::array<const char*, 6> levelNames{
+            "Trace",
+            "Debug",
+            "Info",
+            "Warning",
+            "Error",
+            "Critical"
+        };
+
+        ImGui::SetNextItemWidth(120.0f);
+        if (ImGui::BeginCombo("##severity", "Log Level"))
+        {
+            for (size_t i = 0; i < levelNames.size(); ++i)
+            {
+                ImGui::PushStyleColor(
+                    ImGuiCol_Text,
+                    GetLogColor(
+                        static_cast<spdlog::level::level_enum>(i)));
+
+                ImGui::Selectable(
+                    levelNames[i],
+                    &m_LevelEnabled[i],
+                    ImGuiSelectableFlags_NoAutoClosePopups);
+
+                ImGui::PopStyleColor();
+            }
+
+            ImGui::EndCombo();
+        }
+
+    }
+
+    void ConsolePanel::DrawToolBar()
+    {
+        DrawLevelFilter();
+
+          ImGui::SameLine();
+        ImGui::TextDisabled("|");
+
+        ImGui::SameLine();
+        ImGui::TextUnformatted("Filter");
+        
+        ImGui::SameLine();
+        m_Filter.Draw("##Filter", 200.0f);
+
+        ImGui::SameLine();
+        ImGui::Checkbox("Auto-scroll", &m_AutoScroll);
+
+        ImGui::SameLine();
+        if (ImGui::Button("Clear"))
+        {
+            Core::Logger::ClearRecentMessages();
+            m_SelectedMessageIDs.clear();
+            m_SelectionAnchorID = 0;
+        }
+    }
+
+    void ConsolePanel::PruneSelection(std::span<const Core::LogMessage> messages)
+    {
+        if (messages.empty())
+        {
+            m_SelectedMessageIDs.clear();
+            m_SelectionAnchorID = 0;
+            return;
+        }
+
+        const uint64_t oldestID = messages.front().ID;
+
+        std::erase_if(
+            m_SelectedMessageIDs,
+            [oldestID](uint64_t id)
+            {
+                return id < oldestID;
+            });
+
+        if (m_SelectionAnchorID < oldestID)
+            m_SelectionAnchorID = 0;
+    }
+
+    bool ConsolePanel::MatchesFilters(const Core::LogMessage& message) const
+    {
+        const auto level = static_cast<size_t>(message.Level);
+
+        return
+            level < m_LevelEnabled.size() &&
+            m_LevelEnabled[level] &&
+            m_Filter.PassFilter(message.Text.c_str());
     }
 }
