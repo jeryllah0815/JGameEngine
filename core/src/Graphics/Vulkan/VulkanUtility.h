@@ -1,6 +1,10 @@
 #pragma once
 
 #include <volk.h>
+#include <vector>
+#include <format>
+
+#include "Core/base.h"
 
 namespace Core
 {
@@ -8,6 +12,54 @@ namespace Core
 
     namespace Vulkan::Utility
     {
+        template<typename T, typename Function, typename... Args>
+        std::vector<T> Enumerate(
+            Function function,
+            Args... args)
+        {
+            std::vector<T> items;
+
+            while (true)
+            {
+                uint32_t count = 0;
+
+                VkResult result = function(
+                    args...,
+                    &count,
+                    nullptr);
+
+                ENGINE_CORE_ASSERT(
+                    result == VK_SUCCESS,
+                    std::format(
+                        "Failed to query Vulkan item count: {}",
+                        static_cast<int>(result)));
+
+                if (count == 0)
+                    return {};
+
+                items.resize(count);
+
+                result = function(
+                    args...,
+                    &count,
+                    items.data());
+
+                if (result == VK_INCOMPLETE)
+                    continue;
+
+                ENGINE_CORE_ASSERT(
+                    result == VK_SUCCESS,
+                    std::format(
+                        "Failed to enumerate Vulkan items: {}",
+                        static_cast<int>(result)));
+
+                items.resize(count);
+
+                return items;
+            }
+        }
+
+
         void CopyBuffer(
             VulkanDevice& device,
             VkBuffer source,

@@ -1,9 +1,11 @@
 #include "pch.h"
 #include "VulkanDevice.h"
-#include "VulkanSwapChain.h"
 #include <set>
 #include <cmath>
 #include <algorithm>
+
+#include "VulkanSwapChain.h"
+#include "VulkanUtility.h"
 
 namespace Core
 {
@@ -250,16 +252,12 @@ namespace Core
 
     void VulkanDevice::PickPhysicalDevice()
     {
-        uint32_t deviceCount = 0;
-        vkEnumeratePhysicalDevices(m_Instance, &deviceCount, nullptr);
-
-        if (deviceCount <= 0)
-        {
-            ENGINE_CORE_ASSERT(false, "Failed to find GPUs with Vulkan Support!");
-        }
-
-        std::vector<VkPhysicalDevice> devices(deviceCount);
-        vkEnumeratePhysicalDevices(m_Instance, &deviceCount, devices.data());
+        const auto devices = Vulkan::Utility::Enumerate<VkPhysicalDevice>(
+            vkEnumeratePhysicalDevices,
+            m_Instance);
+                
+        ENGINE_CORE_ASSERT(!devices.empty(),
+            "Failed to find GPUs with Vulkan support!");
 
         int bestScore = -1;
         for (const auto& device : devices) 
@@ -369,18 +367,18 @@ namespace Core
 
     bool VulkanDevice::CheckDeviceExtensionSupport(VkPhysicalDevice device)
     {
-        uint32_t extensionCount;
-        vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, nullptr);
+        const auto availableExtensions = 
+            Vulkan::Utility::Enumerate<VkExtensionProperties>(
+            vkEnumerateDeviceExtensionProperties,
+            device,
+            nullptr);
 
-        std::vector<VkExtensionProperties> availableExtensions(extensionCount);
-        vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, availableExtensions.data());
-
-        std::set<std::string> requiredExtensions(m_DeviceExtensions.begin(), m_DeviceExtensions.end());
+        std::set<std::string> requiredExtensions(
+            m_DeviceExtensions.begin(), 
+            m_DeviceExtensions.end());
 
         for (const auto& extension : availableExtensions) 
-        {
             requiredExtensions.erase(extension.extensionName);
-        }
 
         return requiredExtensions.empty();
     }

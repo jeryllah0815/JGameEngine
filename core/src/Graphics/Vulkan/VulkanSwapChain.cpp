@@ -4,6 +4,8 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 
+#include "VulkanUtility.h"
+
 namespace Core
 {
     VulkanSwapChain::~VulkanSwapChain()
@@ -66,6 +68,10 @@ namespace Core
         VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
 
         SwapChainSupportDetails swapChainSupport = QuerySwapChainSupport(physicalDevice, surface);
+        ENGINE_CORE_ASSERT(!swapChainSupport.formats.empty(),
+            "No supported swapchain surface formats!");
+        ENGINE_CORE_ASSERT(!swapChainSupport.presentModes.empty(),
+            "No supported swapchain presentation modes!");
 
         VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapChainSupport.formats);
         VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);
@@ -111,10 +117,12 @@ namespace Core
         m_SwapchainImageFormat = surfaceFormat.format;
         m_SwapchainExtent = extent;
 
-        uint32_t imageCount = 0;
-        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, nullptr);
-        m_SwapchainImages.resize(imageCount);
-        vkGetSwapchainImagesKHR(logicalDevice, m_Swapchain, &imageCount, m_SwapchainImages.data());
+        m_SwapchainImages = Vulkan::Utility::Enumerate<VkImage>(
+            vkGetSwapchainImagesKHR,
+            logicalDevice,
+            m_Swapchain);
+        ENGINE_CORE_ASSERT(!m_SwapchainImages.empty(),
+            "Swapchain returned no images!");
 
         CreateImageViews();
 
@@ -242,28 +250,24 @@ namespace Core
     {
         SwapChainSupportDetails details;
 
-        //Capabilities
-        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &details.capabilities);
-        
-        //Format
-        uint32_t formatCount;
-        vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
+        const VkResult result = 
+            vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
+                device, 
+                surface, 
+                &details.capabilities);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to query surface capabilities");
 
-        if (formatCount != 0) 
-        {
-            details.formats.resize(formatCount);
-            vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, details.formats.data());
-        }
+        details.formats = 
+            Vulkan::Utility::Enumerate<VkSurfaceFormatKHR>(
+                vkGetPhysicalDeviceSurfaceFormatsKHR,
+                device,
+                surface);
 
-        //Present Mode
-        uint32_t presentModeCount;
-        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, nullptr);
-
-        if (presentModeCount != 0) 
-        {
-            details.presentModes.resize(presentModeCount);
-            vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, details.presentModes.data());
-        }
+        details.presentModes = 
+            Vulkan::Utility::Enumerate<VkPresentModeKHR>(
+                vkGetPhysicalDeviceSurfacePresentModesKHR,
+                device,
+                surface);
 
         return details;
     }
