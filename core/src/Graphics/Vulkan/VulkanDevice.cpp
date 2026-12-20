@@ -22,6 +22,8 @@ namespace Core
         
         vkDestroyDevice(m_LogicalDevice, nullptr);
         m_LogicalDevice = VK_NULL_HANDLE;
+        m_PhysicalDevice = VK_NULL_HANDLE;
+        m_QueueFamilies = {};
         m_GraphicsQueue= VK_NULL_HANDLE;
         m_PresentQueue = VK_NULL_HANDLE;
     }
@@ -104,7 +106,7 @@ namespace Core
         std::abort();
     }
 
-    QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device)
+    QueueFamilyIndices VulkanDevice::FindQueueFamilies(VkPhysicalDevice device) const
     {
         uint32_t queueFamilyCount = 0;
         vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
@@ -113,23 +115,30 @@ namespace Core
         vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
 
         QueueFamilyIndices indices;
-        int i = 0;
-        for (const auto& queueFamily : queueFamilies)
+        for (uint32_t i = 0; i < queueFamilyCount; i++)
         {
-            if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
+            const auto& family = queueFamilies[i];
+            if (family.queueCount == 0)
+                continue;
+
+            const bool graphicsSupported = (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
+
+            VkBool32 presentSupported = false;
+            VkResult result = vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupported);
+            
+            ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to query queue presentation support!");
+
+            if (graphicsSupported && presentSupported)
+            {
+                indices.graphicsFamily = i;
+                indices.presentFamily = i;
+                break;
+            }
+            if (graphicsSupported && !indices.graphicsFamily)
                 indices.graphicsFamily = i;
 
-            VkBool32 presentSupport = false;
-            vkGetPhysicalDeviceSurfaceSupportKHR(device, i, m_Surface, &presentSupport);
-            
-            if (presentSupport)
+            if (presentSupported && !indices.presentFamily)
                 indices.presentFamily = i;
-
-
-            if (indices.IsComplete()) 
-                break;
-
-            i++;
         }
         return indices;
     }
@@ -252,10 +261,11 @@ namespace Core
         std::vector<VkPhysicalDevice> devices(deviceCount);
         vkEnumeratePhysicalDevices(m_Instance, &deviceCount, devices.data());
 
-        int bestscore = -1;
+        int bestScore = -1;
         for (const auto& device : devices) 
         {
-            if (!IsDeviceSuitable(device)) 
+            const auto indices = FindQueueFamilies(device);
+            if (!IsDeviceSuitable(device, indices)) 
                 continue;
             
             VkPhysicalDeviceProperties properties{};
@@ -279,10 +289,11 @@ namespace Core
                 break;
             }
 
-            if (score > bestscore)
+            if (score > bestScore)
             {
-                bestscore = score;
+                bestScore = score;
                 m_PhysicalDevice = device;
+                m_QueueFamilies = indices;
             }
         }
 
@@ -294,7 +305,7 @@ namespace Core
 
     void VulkanDevice::CreateLogicalDevice()
     {
-        QueueFamilyIndices indices = FindQueueFamilies(m_PhysicalDevice);
+        const auto& indices = m_QueueFamilies;
 
         const float queuePriority = 1.0f;
         auto queueCreateInfos = ConfigureQueueCreateInfo(indices, queuePriority);
@@ -340,11 +351,12 @@ namespace Core
         vkGetDeviceQueue(m_LogicalDevice, indices.presentFamily.value(), 0, &m_PresentQueue);
     }
 
-    bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device)
+    bool VulkanDevice::IsDeviceSuitable(VkPhysicalDevice device, const QueueFamilyIndices& indices)
     {
-        const auto indices = FindQueueFamilies(device);
-
         if (!indices.IsComplete())
+            return false;
+
+        if (indices.graphicsFamily != indices.presentFamily)
             return false;
 
         if (!CheckDeviceExtensionSupport(device))

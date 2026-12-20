@@ -14,7 +14,6 @@ namespace Core
         void Init(VkInstance instance, VkSurfaceKHR surface);
         void Shutdown();
 
-        QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device);
         VkFormat FindDepthFormat() const;
         VkSampleCountFlagBits FindSupportedSampleCount(VkFormat colorFormat, VkFormat depthFormat) const;
         VkExtent2D FindRenderTargetExtentLimit(VkFormat colorFormat, VkFormat depthFormat, VkSampleCountFlagBits samples) const;
@@ -24,6 +23,7 @@ namespace Core
         VkQueue GetGraphicsQueue() const { return m_GraphicsQueue; }
         VkQueue GetPresentQueue() const { return m_PresentQueue; }
         float GetSamplerAnisotropy() const { return m_SamplerAnisotropy; }
+        const QueueFamilyIndices& GetQueueFamilies() const { return m_QueueFamilies; }
 
         VulkanDevice(const VulkanDevice&) = delete;
         VulkanDevice& operator=(const VulkanDevice&) = delete;
@@ -32,7 +32,8 @@ namespace Core
     private:
         void PickPhysicalDevice();
         void CreateLogicalDevice();
-        bool IsDeviceSuitable(VkPhysicalDevice device);
+        QueueFamilyIndices FindQueueFamilies(VkPhysicalDevice device) const;
+        bool IsDeviceSuitable(VkPhysicalDevice device, const QueueFamilyIndices& indices);
         bool CheckDeviceExtensionSupport(VkPhysicalDevice device);
 
         std::vector<VkDeviceQueueCreateInfo> ConfigureQueueCreateInfo(QueueFamilyIndices indices, const float& queuePriority);
@@ -40,6 +41,7 @@ namespace Core
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
         VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;
+        QueueFamilyIndices m_QueueFamilies{};
 
         VkDevice m_LogicalDevice = VK_NULL_HANDLE;
         VkQueue m_GraphicsQueue = VK_NULL_HANDLE;

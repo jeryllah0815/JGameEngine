@@ -15,7 +15,7 @@ namespace Core::Vulkan::Utility
         VkAccessFlags destinationAccess)
     {
         ENGINE_CORE_ASSERT(size > 0, "Copy size must be nonzero!");
-        const auto families = device.FindQueueFamilies(device.GetPhysicalDevice());
+        const auto& families = device.GetQueueFamilies();
 
         VulkanCommandBuffer commands(device.GetLogicalDevice(), families.graphicsFamily.value());
         const VkCommandBuffer commandBuffer = commands.GetHandle();

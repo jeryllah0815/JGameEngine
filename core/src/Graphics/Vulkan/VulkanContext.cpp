@@ -46,7 +46,7 @@ namespace Core
         m_VKDevice.Init(m_Instance, m_Surface);
 
         m_DepthFormat = m_VKDevice.FindDepthFormat();
-        const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
+        const auto& queueFamilies = m_VKDevice.GetQueueFamilies();
 
         m_Swapchain.Init(window, m_VKDevice, m_Surface);
         m_SwapchainRenderPass.Init(m_VKDevice.GetLogicalDevice(), m_Swapchain.GetFormat());
@@ -326,7 +326,7 @@ namespace Core
             m_ImGuiRenderer == nullptr,
             "Vulkan UI renderer is already initialized!");
 
-        const auto queueFamilies = m_VKDevice.FindQueueFamilies(m_VKDevice.GetPhysicalDevice());
+        const auto& queueFamilies = m_VKDevice.GetQueueFamilies();
 
         VkBool32 presentationSupported = VK_FALSE;
 

@@ -124,7 +124,7 @@ namespace Core
 
         const VkPhysicalDevice physicalDevice = device.GetPhysicalDevice();
 
-        const auto queueFamilies = device.FindQueueFamilies(physicalDevice);
+        const auto& queueFamilies = device.GetQueueFamilies();
 
         ENGINE_CORE_ASSERT(queueFamilies.graphicsFamily.has_value(), "Texture upload requires a graphics queue!");
 
