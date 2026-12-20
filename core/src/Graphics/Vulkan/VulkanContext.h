@@ -96,14 +96,17 @@ namespace Core
         std::array<Unique<VulkanRenderTarget>, s_MaxFramesInFlight> m_OffscreenTargets{};
         std::array<Unique<VulkanFrameResource>, s_MaxFramesInFlight> m_FrameResources{};
         
-        VkFormat m_DepthFormat = VK_FORMAT_UNDEFINED;
+        VulkanRenderTargetSpecification m_OffscreenSpecification{};
+
         VkFormat m_UIViewportColorFormat = VK_FORMAT_UNDEFINED;
-        VkSampleCountFlagBits m_OffscreenSamples = VK_SAMPLE_COUNT_1_BIT;
+        
         VkExtent2D m_MaxOffscreenExtent{};
         VkExtent2D m_OffscreenExtent{1280, 720};
         VkExtent2D m_PendingOffscreenExtent{};
+        
         uint32_t m_CurrentFrame = 0;
         uint32_t m_UIMinImageCount = 0;
+        
         bool m_SwapchainNeedsRebuild = false;
         bool m_UIRendererNeedsRebuild = false;
     };

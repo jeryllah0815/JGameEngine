@@ -9,6 +9,13 @@ namespace Core
 {
     class VulkanDevice;
 
+    struct VulkanRenderTargetSpecification
+    {
+        VkFormat ColorFormat = VK_FORMAT_R8G8B8A8_SRGB;
+        VkFormat DepthFormat = VK_FORMAT_UNDEFINED;
+        VkSampleCountFlagBits Samples = VK_SAMPLE_COUNT_1_BIT;
+    };
+
     class VulkanRenderTarget
     {
     public:
@@ -16,8 +23,7 @@ namespace Core
             VulkanDevice& device,
             VkRenderPass renderPass,
             VkExtent2D extent,
-            VkFormat depthFormat,
-            VkSampleCountFlagBits samples);
+            const VulkanRenderTargetSpecification& specification);
 
         ~VulkanRenderTarget();
 

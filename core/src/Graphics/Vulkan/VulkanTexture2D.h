@@ -27,7 +27,8 @@ namespace Core
         static Unique<VulkanTexture2D> CreateColorAttachment(
             VulkanDevice& device,
             uint32_t width,
-            uint32_t height
+            uint32_t height,
+            VkFormat format
         );
 
         uint32_t GetWidth() const override { return m_Image->GetWidth(); }

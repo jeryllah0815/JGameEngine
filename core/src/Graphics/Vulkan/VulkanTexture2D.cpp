@@ -95,11 +95,16 @@ namespace Core
     Unique<VulkanTexture2D> VulkanTexture2D::CreateColorAttachment(
         VulkanDevice& device,
         uint32_t width,
-        uint32_t height)
+        uint32_t height,
+        VkFormat format)
     {
         ENGINE_CORE_ASSERT(
             width > 0 && height > 0,
             "Color attachment dimensions must be positive!");
+        
+        ENGINE_CORE_ASSERT(
+            format != VK_FORMAT_UNDEFINED,
+            "Color attachment requires a valid format!");
 
         const VkDevice logicalDevice = device.GetLogicalDevice();
         const VkPhysicalDevice physicalDevice = device.GetPhysicalDevice();
@@ -114,7 +119,7 @@ namespace Core
             physicalDevice,
             width,
             height,
-            VK_FORMAT_R8G8B8A8_SRGB,
+            format,
             VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
             VK_IMAGE_ASPECT_COLOR_BIT,
             1,

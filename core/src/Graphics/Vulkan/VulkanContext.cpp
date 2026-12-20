@@ -40,7 +40,6 @@ namespace Core
 
         m_VKDevice.Init(m_Instance, m_Surface);
 
-        m_DepthFormat = m_VKDevice.FindDepthFormat();
         const auto& queueFamilies = m_VKDevice.GetQueueFamilies();
 
         m_Swapchain.Init(window, m_VKDevice, m_Surface);
@@ -753,14 +752,18 @@ namespace Core
 
     void VulkanContext::CreateOffscreenResources()
     {
-        constexpr VkFormat colorFormat = VK_FORMAT_R8G8B8A8_SRGB;
+        auto& specification = m_OffscreenSpecification;
 
-        m_OffscreenSamples = m_VKDevice.FindSupportedSampleCount(colorFormat, m_DepthFormat);
+        specification.DepthFormat = m_VKDevice.FindDepthFormat();
+
+        specification.Samples = m_VKDevice.FindSupportedSampleCount(
+            specification.ColorFormat,
+            specification.DepthFormat);
 
         m_MaxOffscreenExtent = m_VKDevice.FindRenderTargetExtentLimit(
-            colorFormat,
-            m_DepthFormat,
-            m_OffscreenSamples);
+            specification.ColorFormat,
+            specification.DepthFormat,
+            specification.Samples);
 
         m_OffscreenExtent = ClampSceneExtent(m_OffscreenExtent);
 
@@ -770,9 +773,9 @@ namespace Core
 
         m_OffscreenPipeline.Init(
             m_VKDevice.GetLogicalDevice(),
-            colorFormat,
-            m_DepthFormat,
-            m_OffscreenSamples,
+            specification.ColorFormat,
+            specification.DepthFormat,
+            specification.Samples,
             *shader,
             VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
@@ -787,8 +790,7 @@ namespace Core
                 m_VKDevice,
                 m_OffscreenPipeline.GetRenderPass(),
                 m_OffscreenExtent,
-                m_DepthFormat,
-                m_OffscreenSamples);
+                m_OffscreenSpecification);
         }
     }
 }

@@ -12,15 +12,14 @@ namespace Core
         VulkanDevice& device,
         VkRenderPass renderPass,
         VkExtent2D extent,
-        VkFormat depthFormat,
-        VkSampleCountFlagBits samples)
+        const VulkanRenderTargetSpecification& specification)
     {
         ENGINE_CORE_ASSERT(
             renderPass != VK_NULL_HANDLE,
             "Render target requires a valid render pass!");
 
         ENGINE_CORE_ASSERT(
-            depthFormat != VK_FORMAT_UNDEFINED,
+            specification.DepthFormat != VK_FORMAT_UNDEFINED,
             "Render target requires a depth format!");
 
         const VkDevice logicalDevice = device.GetLogicalDevice();
@@ -29,34 +28,35 @@ namespace Core
         m_ColorTexture = VulkanTexture2D::CreateColorAttachment(
             device,
             extent.width,
-            extent.height);
+            extent.height,
+            specification.ColorFormat);
 
         m_DepthImage = CreateUnique<VulkanImage>(
             logicalDevice,
             physicalDevice,
             extent.width,
             extent.height,
-            depthFormat,
+            specification.DepthFormat,
             VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
             VK_IMAGE_ASPECT_DEPTH_BIT,
             1,
-            samples);
+            specification.Samples);
 
         std::array<VkImageView, 3> attachments{};
         uint32_t attachmentCount = 2;
 
-        if (samples != VK_SAMPLE_COUNT_1_BIT)
+        if (specification.Samples != VK_SAMPLE_COUNT_1_BIT)
         {
             m_MSAAColorImage = CreateUnique<VulkanImage>(
                 logicalDevice,
                 physicalDevice,
                 extent.width,
                 extent.height,
-                VK_FORMAT_R8G8B8A8_SRGB,
+                specification.ColorFormat,
                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
                 VK_IMAGE_ASPECT_COLOR_BIT,
                 1,
-                samples);
+                specification.Samples);
 
 
             attachments[0] = m_MSAAColorImage->GetView();
