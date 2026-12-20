@@ -22,8 +22,11 @@ namespace Editor
         void OnDraw() override;
     private:
         void DrawLevelFilter();
-        void DrawToolBar();
+        void DrawToolbar();
+        void DrawMessages(std::span<const Core::LogMessage> messages);
+        void HandleSelection(uint64_t messageID, std::span<const Core::LogMessage> messages);
         void PruneSelection(std::span<const Core::LogMessage> messages);
+        void CopyMessages(std::span<const Core::LogMessage> messages, bool selectedOnly) const;
 
         bool MatchesFilters(const Core::LogMessage& message) const;
     private:
