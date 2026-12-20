@@ -8,7 +8,7 @@
 #include <cmath>
 #include <algorithm>
 
-#include "VulkanSwapChain.h"
+#include "VulkanSwapchain.h"
 #include "VulkanUtility.h"
 
 namespace Core
@@ -332,9 +332,9 @@ namespace Core
                 m_PhysicalDevice,
                 &properties);
 
-            const float requestedAnisostropy = 8.0f;
+            const float requestedAnisotropy = 8.0f;
 
-            m_SamplerAnisotropy = std::min(requestedAnisostropy, properties.limits.maxSamplerAnisotropy);
+            m_SamplerAnisotropy = std::min(requestedAnisotropy, properties.limits.maxSamplerAnisotropy);
         }
         
         createInfo.pEnabledFeatures = &deviceFeatures;
@@ -364,7 +364,7 @@ namespace Core
         if (!CheckDeviceExtensionSupport(device))
             return false;
         
-        const auto support = VulkanSwapChain::QuerySwapChainSupport(device, m_Surface);
+        const auto support = VulkanSwapchain::QuerySwapchainSupport(device, m_Surface);
 
         return !support.formats.empty() && !support.presentModes.empty();
     }

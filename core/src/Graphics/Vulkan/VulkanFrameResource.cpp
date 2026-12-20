@@ -117,7 +117,7 @@ namespace Core
         allocateInfo.pSetLayouts = &layout;
 
         result = vkAllocateDescriptorSets(m_Device, &allocateInfo, &m_DescriptorSet);
-        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocte frame descriptor set!");
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocate frame descriptor set!");
 
         VkDescriptorBufferInfo bufferInfo{};
         bufferInfo.buffer = m_UniformBuffer->GetHandle();

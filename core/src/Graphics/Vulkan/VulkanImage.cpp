@@ -32,7 +32,7 @@ namespace Core
         
         const uint32_t largestDimension = width > height ? width : height;
         const uint32_t maxMipLevels = std::bit_width(largestDimension);
-        ENGINE_CORE_ASSERT(mipLevels > 0 && mipLevels <= maxMipLevels, "Invalid mip-level count for image dimensons!");
+        ENGINE_CORE_ASSERT(mipLevels > 0 && mipLevels <= maxMipLevels, "Invalid mip-level count for image dimensions!");
 
         VkImageCreateInfo imageInfo{};
         imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;

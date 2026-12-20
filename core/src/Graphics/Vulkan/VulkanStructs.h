@@ -13,7 +13,7 @@ namespace Core
         bool IsComplete() const { return graphicsFamily.has_value() && presentFamily.has_value(); }
     };
 
-    struct SwapChainSupportDetails 
+    struct SwapchainSupportDetails 
     {
         VkSurfaceCapabilitiesKHR capabilities;
         std::vector<VkSurfaceFormatKHR> formats;

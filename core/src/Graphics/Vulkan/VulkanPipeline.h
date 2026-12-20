@@ -50,7 +50,7 @@ namespace Core
         VkPipelineMultisampleStateCreateInfo ConfigureMultiSamplingInfo();
         VkPipelineDepthStencilStateCreateInfo ConfigureDepthStencilInfo();
         VkPipelineColorBlendAttachmentState ConfigureColorBlendAttachmentState();
-        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorblendAttachment);
+        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorBlendAttachment);
         
     private:
         VkDevice m_Device = VK_NULL_HANDLE;

@@ -423,14 +423,14 @@ namespace Core
         return colorBlendAttachment;
     }
 
-    VkPipelineColorBlendStateCreateInfo VulkanPipeline::ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorblendAttachment)
+    VkPipelineColorBlendStateCreateInfo VulkanPipeline::ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorBlendAttachment)
     {
         VkPipelineColorBlendStateCreateInfo colorBlending{};
         colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
         colorBlending.logicOpEnable = VK_FALSE;
         colorBlending.logicOp = VK_LOGIC_OP_COPY;
         colorBlending.attachmentCount = 1;
-        colorBlending.pAttachments = &colorblendAttachment;
+        colorBlending.pAttachments = &colorBlendAttachment;
         colorBlending.blendConstants[0] = 0.0f; 
         colorBlending.blendConstants[1] = 0.0f; 
         colorBlending.blendConstants[2] = 0.0f; 

@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "VulkanSwapChain.h"
+#include "VulkanSwapchain.h"
 
 #include <limits>
 #include <algorithm>
@@ -34,12 +34,12 @@ namespace Core
         }
     }
 
-    VulkanSwapChain::~VulkanSwapChain()
+    VulkanSwapchain::~VulkanSwapchain()
     {
         Shutdown();
     }
 
-    void VulkanSwapChain::Shutdown()
+    void VulkanSwapchain::Shutdown()
     {
         if (!m_DeviceRef || m_DeviceRef->GetLogicalDevice() == VK_NULL_HANDLE)
             return;
@@ -69,10 +69,10 @@ namespace Core
         m_DeviceRef = nullptr;
     }
     
-    void VulkanSwapChain::Init(
+    void VulkanSwapchain::Init(
         VulkanDevice& device, 
         VkSurfaceKHR surface, 
-        const SwapChainSupportDetails& swapChainSupport,
+        const SwapchainSupportDetails& swapchainSupport,
         VkExtent2D extent)
     {
         ENGINE_CORE_ASSERT(
@@ -92,20 +92,20 @@ namespace Core
             "Swapchain requires a valid surface!");
 
         ENGINE_CORE_ASSERT(
-            !swapChainSupport.formats.empty(),
+            !swapchainSupport.formats.empty(),
             "No supported swapchain surface formats!");
 
         ENGINE_CORE_ASSERT(
-            !swapChainSupport.presentModes.empty(),
+            !swapchainSupport.presentModes.empty(),
             "No supported swapchain presentation modes!");
 
         m_DeviceRef = &device;
         
         const VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
 
-        VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapChainSupport.formats);
-        VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);
-        uint32_t minImageCount = ComputeImageCount(swapChainSupport.capabilities);
+        VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapchainSupport.formats);
+        VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapchainSupport.presentModes);
+        uint32_t minImageCount = ComputeImageCount(swapchainSupport.capabilities);
 
         VkSwapchainCreateInfoKHR createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
@@ -134,8 +134,8 @@ namespace Core
             createInfo.pQueueFamilyIndices = nullptr; 
         }
 
-        createInfo.preTransform = swapChainSupport.capabilities.currentTransform;
-        createInfo.compositeAlpha = ChooseCompositeAlpha(swapChainSupport.capabilities.supportedCompositeAlpha);
+        createInfo.preTransform = swapchainSupport.capabilities.currentTransform;
+        createInfo.compositeAlpha = ChooseCompositeAlpha(swapchainSupport.capabilities.supportedCompositeAlpha);
         createInfo.presentMode = presentMode;
         createInfo.clipped = VK_TRUE;
         createInfo.oldSwapchain = VK_NULL_HANDLE;
@@ -145,7 +145,7 @@ namespace Core
 
         m_SwapchainImageFormat = surfaceFormat.format;
         m_SwapchainExtent = extent;
-        m_MinImageCount = swapChainSupport.capabilities.minImageCount;
+        m_MinImageCount = swapchainSupport.capabilities.minImageCount;
 
         m_SwapchainImages = Vulkan::Utility::Enumerate<VkImage>(
             vkGetSwapchainImagesKHR,
@@ -169,12 +169,12 @@ namespace Core
     }
 
     
-    VkResult VulkanSwapChain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
+    VkResult VulkanSwapchain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
     {
         return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(), m_Swapchain, std::numeric_limits<uint64_t>::max(), imageAvailable, VK_NULL_HANDLE, &imageIndex);
     }
 
-    VkResult VulkanSwapChain::Present(VkQueue presentQueue, uint32_t imageIndex) const
+    VkResult VulkanSwapchain::Present(VkQueue presentQueue, uint32_t imageIndex) const
     {
         const VkSemaphore renderFinished = m_RenderFinishedSemaphores.at(imageIndex);
 
@@ -190,7 +190,7 @@ namespace Core
         return vkQueuePresentKHR(presentQueue, &presentInfo);
     }
 
-    VkSurfaceFormatKHR VulkanSwapChain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)
+    VkSurfaceFormatKHR VulkanSwapchain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats)
     {
         for (const auto& availFormat : availFormats)
         {
@@ -202,7 +202,7 @@ namespace Core
         return availFormats[0];
     }
 
-    VkPresentModeKHR VulkanSwapChain::ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes)
+    VkPresentModeKHR VulkanSwapchain::ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes)
     {
         for (const auto& availPresentMode : availPresentModes)
         {
@@ -212,7 +212,7 @@ namespace Core
         return VK_PRESENT_MODE_FIFO_KHR;
     }
     
-    VkExtent2D VulkanSwapChain::ChooseSwapExtent(Window& window, const VkSurfaceCapabilitiesKHR& capabilities)
+    VkExtent2D VulkanSwapchain::ChooseSwapExtent(Window& window, const VkSurfaceCapabilitiesKHR& capabilities)
     {
         int width = 0;
         int height = 0;
@@ -253,7 +253,7 @@ namespace Core
         };
     }
 
-    uint32_t VulkanSwapChain::ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities)
+    uint32_t VulkanSwapchain::ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities)
     {
         uint32_t imageCount = capabilities.minImageCount + 1;
         
@@ -265,7 +265,7 @@ namespace Core
         return imageCount;
     }
 
-    void VulkanSwapChain::CreateImageViews()
+    void VulkanSwapchain::CreateImageViews()
     {
         VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
         m_SwapchainImageViews.resize(m_SwapchainImages.size());
@@ -297,9 +297,9 @@ namespace Core
         }
     }
 
-    SwapChainSupportDetails VulkanSwapChain::QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface)
+    SwapchainSupportDetails VulkanSwapchain::QuerySwapchainSupport(VkPhysicalDevice device, VkSurfaceKHR surface)
     {
-        SwapChainSupportDetails details;
+        SwapchainSupportDetails details;
 
         const VkResult result = 
             vkGetPhysicalDeviceSurfaceCapabilitiesKHR(

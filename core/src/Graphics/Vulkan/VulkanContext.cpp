@@ -40,15 +40,15 @@ namespace Core
         
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
-        m_VKDevice.Init(m_Instance, m_Surface);
+        m_Device.Init(m_Instance, m_Surface);
 
-        const auto& queueFamilies = m_VKDevice.GetQueueFamilies();
+        const auto& queueFamilies = m_Device.GetQueueFamilies();
 
-        const auto support = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
-        const auto extent = VulkanSwapChain::ChooseSwapExtent(*m_Window, support.capabilities);
-        m_Swapchain.Init(m_VKDevice, m_Surface, support, extent);
+        const auto support = VulkanSwapchain::QuerySwapchainSupport(m_Device.GetPhysicalDevice(), m_Surface);
+        const auto extent = VulkanSwapchain::ChooseSwapExtent(*m_Window, support.capabilities);
+        m_Swapchain.Init(m_Device, m_Surface, support, extent);
 
-        m_SwapchainRenderPass.Init(m_VKDevice.GetLogicalDevice(), m_Swapchain.GetFormat());
+        m_SwapchainRenderPass.Init(m_Device.GetLogicalDevice(), m_Swapchain.GetFormat());
 
         CreateFramebuffers();
         CreateOffscreenResources();
@@ -56,8 +56,8 @@ namespace Core
         for (auto& frame : m_FrameResources)
         {
             frame = CreateUnique<VulkanFrameResource>(
-                m_VKDevice.GetLogicalDevice(), 
-                m_VKDevice.GetPhysicalDevice(), 
+                m_Device.GetLogicalDevice(), 
+                m_Device.GetPhysicalDevice(), 
                 queueFamilies.graphicsFamily.value(),
                 m_OffscreenPipeline.GetCameraDescriptorSetLayout());
         }
@@ -142,7 +142,7 @@ namespace Core
         
         RecordCommandBuffer(imageIndex, frame, draws, renderMainWindow);
 
-        const VkCommandBuffer commandbuffer = frame.GetCommandBuffer();
+        const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
         const VkSemaphore renderFinished = renderMainWindow 
             ? m_Swapchain.GetRenderFinishedSemaphore(imageIndex) 
             : VK_NULL_HANDLE;
@@ -159,16 +159,16 @@ namespace Core
         submitInfo.pSignalSemaphores = renderMainWindow ? &renderFinished : nullptr;
 
         submitInfo.commandBufferCount = 1;
-        submitInfo.pCommandBuffers = &commandbuffer;
+        submitInfo.pCommandBuffers = &commandBuffer;
 
         frame.ResetFence();
-        res = vkQueueSubmit(m_VKDevice.GetGraphicsQueue(), 1, &submitInfo, frame.GetFrameFence());
+        res = vkQueueSubmit(m_Device.GetGraphicsQueue(), 1, &submitInfo, frame.GetFrameFence());
         
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to submit graphics commands!");
 
         if (renderMainWindow)
         {
-            res = m_Swapchain.Present(m_VKDevice.GetPresentQueue(), imageIndex);
+            res = m_Swapchain.Present(m_Device.GetPresentQueue(), imageIndex);
             if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR)
                 m_SwapchainNeedsRebuild = true;
             else
@@ -187,7 +187,7 @@ namespace Core
 
     void VulkanContext::WaitIdle()
     {
-        const VkDevice device = m_VKDevice.GetLogicalDevice();
+        const VkDevice device = m_Device.GetLogicalDevice();
         if (device == VK_NULL_HANDLE) 
             return;
 
@@ -219,7 +219,7 @@ namespace Core
 
         m_SwapchainRenderPass.Shutdown();
         m_Swapchain.Shutdown();
-        m_VKDevice.Shutdown();
+        m_Device.Shutdown();
 
         vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
         m_Surface = VK_NULL_HANDLE;
@@ -325,12 +325,12 @@ namespace Core
             m_ImGuiRenderer == nullptr,
             "Vulkan UI renderer is already initialized!");
 
-        const auto& queueFamilies = m_VKDevice.GetQueueFamilies();
+        const auto& queueFamilies = m_Device.GetQueueFamilies();
 
         VkBool32 presentationSupported = VK_FALSE;
 
         const VkResult presentationResult = vkGetPhysicalDeviceSurfaceSupportKHR(
-            m_VKDevice.GetPhysicalDevice(),
+            m_Device.GetPhysicalDevice(),
             queueFamilies.graphicsFamily.value(),
             m_Surface,
             &presentationSupported);
@@ -342,11 +342,11 @@ namespace Core
 
         VulkanImGuiRendererSpecification specification{};
         specification.Instance = m_Instance;
-        specification.PhysicalDevice = m_VKDevice.GetPhysicalDevice();
-        specification.Device = m_VKDevice.GetLogicalDevice();
+        specification.PhysicalDevice = m_Device.GetPhysicalDevice();
+        specification.Device = m_Device.GetLogicalDevice();
 
         specification.QueueFamily = queueFamilies.graphicsFamily.value();
-        specification.Queue = m_VKDevice.GetGraphicsQueue();
+        specification.Queue = m_Device.GetGraphicsQueue();
 
         specification.RenderPass = m_SwapchainRenderPass.GetHandle();
         specification.ColorFormat = m_Swapchain.GetFormat();
@@ -416,12 +416,12 @@ namespace Core
 
     Unique<Texture2D> VulkanContext::CreateTexture2D(const ImageData& imageData, TextureColorSpace colorSpace)
     {
-        return VulkanTexture2D::Create(m_VKDevice, imageData, colorSpace);
+        return VulkanTexture2D::Create(m_Device, imageData, colorSpace);
     }
 
     Unique<Mesh> VulkanContext::CreateMesh(const MeshData& meshData)
     {
-        return CreateUnique<VulkanMesh>(m_VKDevice, meshData);
+        return CreateUnique<VulkanMesh>(m_Device, meshData);
     }
     
     Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture, const Texture2D& normalTexture, const MaterialProperties& properties)
@@ -434,7 +434,7 @@ namespace Core
             "Vulkan material requires a VulkanTexture2D!");
 
         return CreateUnique<VulkanMaterial>(
-            m_VKDevice.GetLogicalDevice(),
+            m_Device.GetLogicalDevice(),
             m_OffscreenPipeline.GetTextureDescriptorSetLayout(),
             vulkanTexture->GetImageView(),
             vulkanTexture->GetSampler(),
@@ -650,7 +650,7 @@ namespace Core
             const std::array<VkImageView, 1> attachments{view};
             
             m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(
-                m_VKDevice.GetLogicalDevice(),
+                m_Device.GetLogicalDevice(),
                 m_SwapchainRenderPass.GetHandle(),
                 attachments,
                 m_Swapchain.GetExtent()
@@ -667,11 +667,11 @@ namespace Core
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
             return false;
 
-        const auto support = VulkanSwapChain::QuerySwapChainSupport(
-            m_VKDevice.GetPhysicalDevice(),
+        const auto support = VulkanSwapchain::QuerySwapchainSupport(
+            m_Device.GetPhysicalDevice(),
             m_Surface);
 
-        const auto extent = VulkanSwapChain::ChooseSwapExtent(
+        const auto extent = VulkanSwapchain::ChooseSwapExtent(
             *m_Window,
             support.capabilities);
 
@@ -683,7 +683,7 @@ namespace Core
         for (const auto& frame : m_FrameResources)
         {
             const VkResult res = vkResetCommandBuffer(frame->GetCommandBuffer(), 0);
-            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swappchain recreation!");
+            ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to reset command buffer before swapchain recreation!");
         }
 
         const size_t oldImageCount = m_Swapchain.GetImageViews().size();
@@ -692,7 +692,7 @@ namespace Core
         m_Framebuffers.clear();
 
         m_Swapchain.Shutdown();
-        m_Swapchain.Init(m_VKDevice, m_Surface, support, extent);
+        m_Swapchain.Init(m_Device, m_Surface, support, extent);
 
         const VkFormat newFormat = m_Swapchain.GetFormat();
         const bool formatChanged = newFormat != oldFormat;
@@ -700,7 +700,7 @@ namespace Core
         if (formatChanged)
         {
             m_SwapchainRenderPass.Shutdown();
-            m_SwapchainRenderPass.Init(m_VKDevice.GetLogicalDevice(), newFormat);
+            m_SwapchainRenderPass.Init(m_Device.GetLogicalDevice(), newFormat);
         }
 
         CreateFramebuffers();
@@ -728,13 +728,13 @@ namespace Core
     {
         auto& specification = m_OffscreenSpecification;
 
-        specification.DepthFormat = m_VKDevice.FindDepthFormat();
+        specification.DepthFormat = m_Device.FindDepthFormat();
 
-        specification.Samples = m_VKDevice.FindSupportedSampleCount(
+        specification.Samples = m_Device.FindSupportedSampleCount(
             specification.ColorFormat,
             specification.DepthFormat);
 
-        m_MaxOffscreenExtent = m_VKDevice.FindRenderTargetExtentLimit(
+        m_MaxOffscreenExtent = m_Device.FindRenderTargetExtentLimit(
             specification.ColorFormat,
             specification.DepthFormat,
             specification.Samples);
@@ -742,11 +742,11 @@ namespace Core
         m_OffscreenExtent = ClampSceneExtent(m_OffscreenExtent);
 
         auto shader = CreateShared<VulkanShader>(
-            m_VKDevice.GetLogicalDevice(),
+            m_Device.GetLogicalDevice(),
             "assets/shaders/Light.glsl");
 
         m_OffscreenPipeline.Init(
-            m_VKDevice.GetLogicalDevice(),
+            m_Device.GetLogicalDevice(),
             specification.ColorFormat,
             specification.DepthFormat,
             specification.Samples,
@@ -761,7 +761,7 @@ namespace Core
         for (auto& target : m_OffscreenTargets)
         {
             target = CreateUnique<VulkanRenderTarget>(
-                m_VKDevice,
+                m_Device,
                 m_OffscreenPipeline.GetRenderPass(),
                 m_OffscreenExtent,
                 m_OffscreenSpecification);

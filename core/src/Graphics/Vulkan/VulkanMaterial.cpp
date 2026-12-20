@@ -66,7 +66,7 @@ namespace Core
         allocateInfo.pSetLayouts = &layout;
 
         result = vkAllocateDescriptorSets(m_Device, &allocateInfo, &m_DescriptorSet);
-        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocte material descriptor set!");
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocate material descriptor set!");
         
         std::array<VkDescriptorImageInfo, 2> imageInfos{};
 

@@ -20,7 +20,7 @@ namespace
         bool operator==(const VertexKey&) const = default;
     };
 
-    // Custome hasher utilising classic Boost hash_combine pattern
+    // Custom hasher utilising classic Boost hash_combine pattern
     // Hex value derived from the golden ratio
     struct VertexKeyHash
     {

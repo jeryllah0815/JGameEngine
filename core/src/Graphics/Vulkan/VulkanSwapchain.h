@@ -13,21 +13,21 @@ namespace Core
 {
     class Window;
 
-    class VulkanSwapChain
+    class VulkanSwapchain
     {
     public:
-        VulkanSwapChain() = default;
-        ~VulkanSwapChain();
+        VulkanSwapchain() = default;
+        ~VulkanSwapchain();
 
         void Init(
             VulkanDevice& device, 
             VkSurfaceKHR surface,
-            const SwapChainSupportDetails& swapChainSupport,
+            const SwapchainSupportDetails& swapchainSupport,
             VkExtent2D);
 
         void Shutdown();
         
-        static SwapChainSupportDetails QuerySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);
+        static SwapchainSupportDetails QuerySwapchainSupport(VkPhysicalDevice device, VkSurfaceKHR surface);
         static VkExtent2D ChooseSwapExtent(Window& window, const VkSurfaceCapabilitiesKHR& capabilities);
 
         VkResult AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const;
@@ -40,10 +40,10 @@ namespace Core
         std::span<const VkImageView> GetImageViews() const { return m_SwapchainImageViews; }
         VkSwapchainKHR GetHandle() const { return m_Swapchain; }
 
-        VulkanSwapChain(const VulkanSwapChain&) = delete;
-        VulkanSwapChain& operator=(const VulkanSwapChain&) = delete;
-        VulkanSwapChain(VulkanSwapChain&&) = delete;
-        VulkanSwapChain& operator=(VulkanSwapChain&&) = delete;
+        VulkanSwapchain(const VulkanSwapchain&) = delete;
+        VulkanSwapchain& operator=(const VulkanSwapchain&) = delete;
+        VulkanSwapchain(VulkanSwapchain&&) = delete;
+        VulkanSwapchain& operator=(VulkanSwapchain&&) = delete;
     private:
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);

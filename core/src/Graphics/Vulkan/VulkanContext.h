@@ -11,7 +11,7 @@
 #include "Graphics/Texture2D.h"
 #include "VulkanValidator.h"
 #include "VulkanDevice.h"
-#include "VulkanSwapChain.h"
+#include "VulkanSwapchain.h"
 #include "VulkanPipeline.h"
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
@@ -84,8 +84,8 @@ namespace Core
         VkInstance m_Instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
         VulkanValidator m_Validator;  
-        VulkanDevice m_VKDevice;  
-        VulkanSwapChain m_Swapchain;
+        VulkanDevice m_Device;  
+        VulkanSwapchain m_Swapchain;
         VulkanSwapchainRenderPass m_SwapchainRenderPass;
         VulkanPipeline m_OffscreenPipeline;
         Unique<VulkanImGuiRenderer> m_ImGuiRenderer;
