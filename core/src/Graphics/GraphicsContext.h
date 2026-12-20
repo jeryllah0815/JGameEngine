@@ -2,7 +2,6 @@
 #include <span>
 
 #include "Core/base.h"
-#include "Core/Window.h"
 
 #include "Graphics/DrawCommand.h"
 #include "Graphics/Texture2D.h"
@@ -10,13 +9,13 @@
 
 namespace Core
 {
-    class Texture2D;
-    struct ImageData;
+    class Window;
     class Mesh;
+    class UIRenderer;
+    
+    struct ImageData;
     struct MeshData;
     struct RenderFrameData;
-    class Material;
-    class UIRenderer;
     
     class GraphicsContext
     {

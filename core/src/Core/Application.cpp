@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <format>
+#include <chrono>
+
 #include <SDL3/SDL.h>
 
 #include "Events/KeyEvents.h"

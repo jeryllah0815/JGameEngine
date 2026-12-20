@@ -2,13 +2,16 @@
 #include "VulkanContext.h"
 
 #include <array>
+#include <cmath>
 #include <format>
 #include <algorithm>
 #include <SDL3/SDL_vulkan.h>
 #include <imgui.h>
 
+#include "Core/Window.h"
+#include "Graphics/RenderFrameData.h"
+#include "VulkanMesh.h"
 #include "VulkanShader.h"
-#include "VulkanImage.h"
 #include "VulkanTexture2D.h"
 #include "VulkanMaterial.h"
 #include "VulkanImGuiRenderer.h"

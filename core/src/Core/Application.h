@@ -8,7 +8,6 @@
 #include "Graphics/DrawCommand.h"
 
 #include <string>
-#include <chrono>
 #include <span>
 
 union SDL_Event;

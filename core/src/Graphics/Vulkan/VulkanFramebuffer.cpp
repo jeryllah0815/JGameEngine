@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "VulkanFramebuffer.h"
-#include "VulkanContext.h"
+
+#include "Core/base.h"
+
 namespace Core
 {
     VulkanFramebuffer::VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, std::span<const VkImageView> attachments, VkExtent2D extent)

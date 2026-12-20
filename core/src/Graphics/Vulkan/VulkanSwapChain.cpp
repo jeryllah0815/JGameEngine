@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 
 #include "VulkanUtility.h"
+#include "Core/Window.h"
 
 namespace Core
 {

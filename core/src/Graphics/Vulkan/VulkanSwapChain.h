@@ -1,18 +1,18 @@
 #pragma once
 
-#include <vector>
 #include <span>
+#include <vector>
 
 #include <volk.h>
 
 #include "Core/base.h"
-#include "Core/Window.h"
 #include "VulkanDevice.h"
 #include "VulkanStructs.h"
 
 namespace Core
 {
-    
+    class Window;
+
     class VulkanSwapChain
     {
     public:

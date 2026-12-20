@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Window.h"
 
-#include <format>
+#include <cstdlib>
 #include <SDL3/SDL.h>
 
 #include "Graphics/Renderer.h"
@@ -17,7 +17,7 @@ namespace Core {
                 break;
             default:
                 ENGINE_LOG_ERROR("Unsupported Renderer API!");
-                exit(1);
+                std::exit(EXIT_FAILURE);
         }
 
         m_Window = SDL_CreateWindow(
@@ -30,7 +30,7 @@ namespace Core {
         if (!m_Window) 
         {
             ENGINE_LOG_ERROR("Failed to create window: {0}", SDL_GetError());
-            exit(1);
+            std::exit(EXIT_FAILURE);
         }
     }
 

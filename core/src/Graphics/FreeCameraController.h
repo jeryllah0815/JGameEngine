@@ -1,5 +1,8 @@
 #pragma once
 
+#include <utility>
+#include <vector>
+
 #include "Core/base.h"
 #include "Core/WindowHandle.h"
 #include "Events/EventDispatcher.h"

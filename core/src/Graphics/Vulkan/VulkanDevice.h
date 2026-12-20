@@ -1,7 +1,12 @@
 #pragma once
-#include "Core/base.h"
+
+#include <vector>
 #include <volk.h>
+
+#include "Core/base.h"
+
 #include "VulkanStructs.h"
+
 namespace Core
 {
  

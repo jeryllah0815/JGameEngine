@@ -1,4 +1,6 @@
 #pragma once
+
+#include <span>
 #include <vector>
 #include <array>
 
@@ -7,15 +9,12 @@
 #include "Core/base.h"
 #include "Graphics/GraphicsContext.h"
 #include "Graphics/Texture2D.h"
-#include "Graphics/RenderFrameData.h"
 #include "VulkanValidator.h"
 #include "VulkanDevice.h"
 #include "VulkanSwapChain.h"
 #include "VulkanPipeline.h"
 #include "VulkanFramebuffer.h"
 #include "VulkanFrameResource.h"
-#include "VulkanImage.h"
-#include "VulkanMesh.h"
 #include "VulkanRenderTarget.h"
 #include "VulkanSwapchainRenderPass.h"
 
