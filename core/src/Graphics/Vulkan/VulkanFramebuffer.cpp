@@ -5,7 +5,10 @@
 
 namespace Core
 {
-    VulkanFramebuffer::VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, std::span<const VkImageView> attachments, VkExtent2D extent)
+    VulkanFramebuffer::VulkanFramebuffer(VkDevice device,
+                                         VkRenderPass renderPass,
+                                         std::span<const VkImageView> attachments,
+                                         VkExtent2D extent)
         : m_Device(device)
         , m_Extent(extent)
     {
@@ -20,7 +23,6 @@ namespace Core
 
         if (vkCreateFramebuffer(m_Device, &framebufferInfo, nullptr, &m_Framebuffer) != VK_SUCCESS)
             ENGINE_CORE_ASSERT(false, "Failed to create framebuffer!");
-
     }
 
     VulkanFramebuffer::~VulkanFramebuffer()

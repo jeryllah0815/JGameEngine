@@ -9,7 +9,10 @@ namespace Core
     class VulkanFramebuffer : public Framebuffer
     {
     public:
-        VulkanFramebuffer(VkDevice device, VkRenderPass renderPass, std::span<const VkImageView> attachments, VkExtent2D extent);
+        VulkanFramebuffer(VkDevice device,
+                          VkRenderPass renderPass,
+                          std::span<const VkImageView> attachments,
+                          VkExtent2D extent);
         ~VulkanFramebuffer() override;
 
         uint32_t GetWidth() const override { return m_Extent.width; }
@@ -18,9 +21,10 @@ namespace Core
 
         VulkanFramebuffer(const VulkanFramebuffer&) = delete;
         VulkanFramebuffer& operator=(const VulkanFramebuffer&) = delete;
+
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
         VkFramebuffer m_Framebuffer = VK_NULL_HANDLE;
-        VkExtent2D m_Extent{}; 
+        VkExtent2D m_Extent{};
     };
 }

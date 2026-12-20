@@ -25,15 +25,17 @@ namespace Core
         void RestartPlatformBackend(Window& window);
 
         bool HasVisibleWindows() const;
-        
+
         static WindowHandle GetWindowHandle(const ImGuiViewport& viewport);
 
         ImGuiLayer(const ImGuiLayer&) = delete;
         ImGuiLayer& operator=(const ImGuiLayer&) = delete;
         ImGuiLayer(ImGuiLayer&&) = delete;
         ImGuiLayer& operator=(ImGuiLayer&&) = delete;
+
     private:
         void InitPlatformBackend(Window& window);
+
     private:
         ImGuiContext* m_Context = nullptr;
     };

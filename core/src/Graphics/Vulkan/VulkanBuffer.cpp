@@ -9,10 +9,14 @@
 
 namespace Core
 {
-    VulkanBuffer::VulkanBuffer(VkDevice device, VkPhysicalDevice physicalDevice, VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags memoryProperties)
-    : m_Device(device)
-    , m_Size(size)
-    , m_MemoryProperties(memoryProperties)
+    VulkanBuffer::VulkanBuffer(VkDevice device,
+                               VkPhysicalDevice physicalDevice,
+                               VkDeviceSize size,
+                               VkBufferUsageFlags usage,
+                               VkMemoryPropertyFlags memoryProperties)
+        : m_Device(device)
+        , m_Size(size)
+        , m_MemoryProperties(memoryProperties)
     {
         VkBufferCreateInfo bufferInfo{};
         bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
@@ -29,32 +33,36 @@ namespace Core
         VkMemoryAllocateInfo allocInfo{};
         allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
         allocInfo.allocationSize = requirements.size;
-        allocInfo.memoryTypeIndex = Vulkan::Utility::FindMemoryType(physicalDevice, requirements.memoryTypeBits, memoryProperties);
+        allocInfo.memoryTypeIndex =
+            Vulkan::Utility::FindMemoryType(physicalDevice, requirements.memoryTypeBits, memoryProperties);
 
         result = vkAllocateMemory(m_Device, &allocInfo, nullptr, &m_Memory);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocate buffer memory!");
-        
+
         result = vkBindBufferMemory(m_Device, m_Buffer, m_Memory, 0);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to bind buffer memory!");
     }
 
     VulkanBuffer::~VulkanBuffer()
     {
-        if(m_Buffer != VK_NULL_HANDLE)
+        if (m_Buffer != VK_NULL_HANDLE)
             vkDestroyBuffer(m_Device, m_Buffer, nullptr);
-        if(m_Memory != VK_NULL_HANDLE)
+        if (m_Memory != VK_NULL_HANDLE)
             vkFreeMemory(m_Device, m_Memory, nullptr);
     }
- 
+
     void VulkanBuffer::Upload(const void* data, VkDeviceSize size, VkDeviceSize offset)
     {
-        const VkMemoryPropertyFlags requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-        ENGINE_CORE_ASSERT((m_MemoryProperties & requiredProperties) == requiredProperties, "Upload requires host-visible, host-coherent memory!");
-        
+        const VkMemoryPropertyFlags requiredProperties =
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+        ENGINE_CORE_ASSERT((m_MemoryProperties & requiredProperties) == requiredProperties,
+                           "Upload requires host-visible, host-coherent memory!");
+
         ENGINE_CORE_ASSERT(offset <= m_Size, "Buffer upload offset is out of bounds!");
         ENGINE_CORE_ASSERT(size <= m_Size - offset, "Buffer upload exceeds buffer size!");
-        
-        if (size == 0) return;
+
+        if (size == 0)
+            return;
 
         ENGINE_CORE_ASSERT(data != nullptr, "Buffer upload data must not be null");
 

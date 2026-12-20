@@ -23,14 +23,15 @@ namespace Core
 
     void VulkanDevice::Shutdown()
     {
-        if(m_LogicalDevice == VK_NULL_HANDLE) return;
+        if (m_LogicalDevice == VK_NULL_HANDLE)
+            return;
         m_SamplerAnisotropy = 1.0f;
 
         vkDestroyDevice(m_LogicalDevice, nullptr);
         m_LogicalDevice = VK_NULL_HANDLE;
         m_PhysicalDevice = VK_NULL_HANDLE;
         m_QueueFamilies = {};
-        m_GraphicsQueue= VK_NULL_HANDLE;
+        m_GraphicsQueue = VK_NULL_HANDLE;
         m_PresentQueue = VK_NULL_HANDLE;
     }
 
@@ -39,10 +40,7 @@ namespace Core
         ENGINE_CORE_ASSERT(m_PhysicalDevice != VK_NULL_HANDLE, "Depth format selection requires a physical device!");
 
         constexpr std::array<VkFormat, 3> candidates = {
-            VK_FORMAT_D32_SFLOAT,
-            VK_FORMAT_D32_SFLOAT_S8_UINT,
-            VK_FORMAT_D24_UNORM_S8_UINT
-        };
+            VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT};
 
         constexpr VkFormatFeatureFlags requiredFeatures = VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT;
 
@@ -67,40 +65,33 @@ namespace Core
         vkGetPhysicalDeviceProperties(m_PhysicalDevice, &deviceProperties);
 
         VkImageFormatProperties colorProperties{};
-        VkResult result = vkGetPhysicalDeviceImageFormatProperties(
-            m_PhysicalDevice,
-            colorFormat,
-            VK_IMAGE_TYPE_2D,
-            VK_IMAGE_TILING_OPTIMAL,
-            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
-            0,
-            &colorProperties);
+        VkResult result = vkGetPhysicalDeviceImageFormatProperties(m_PhysicalDevice,
+                                                                   colorFormat,
+                                                                   VK_IMAGE_TYPE_2D,
+                                                                   VK_IMAGE_TILING_OPTIMAL,
+                                                                   VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+                                                                   0,
+                                                                   &colorProperties);
 
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported color attachment image format!");
 
         VkImageFormatProperties depthProperties{};
-        result = vkGetPhysicalDeviceImageFormatProperties(
-            m_PhysicalDevice,
-            depthFormat,
-            VK_IMAGE_TYPE_2D,
-            VK_IMAGE_TILING_OPTIMAL,
-            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-            0,
-            &depthProperties);
+        result = vkGetPhysicalDeviceImageFormatProperties(m_PhysicalDevice,
+                                                          depthFormat,
+                                                          VK_IMAGE_TYPE_2D,
+                                                          VK_IMAGE_TILING_OPTIMAL,
+                                                          VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+                                                          0,
+                                                          &depthProperties);
 
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported depth attachment image format!");
 
-        const VkSampleCountFlags supported =
-            deviceProperties.limits.framebufferColorSampleCounts &
-            deviceProperties.limits.framebufferDepthSampleCounts &
-            colorProperties.sampleCounts &
-            depthProperties.sampleCounts;
+        const VkSampleCountFlags supported = deviceProperties.limits.framebufferColorSampleCounts &
+                                             deviceProperties.limits.framebufferDepthSampleCounts &
+                                             colorProperties.sampleCounts & depthProperties.sampleCounts;
 
         constexpr std::array<VkSampleCountFlagBits, 3> candidates = {
-            VK_SAMPLE_COUNT_4_BIT,
-            VK_SAMPLE_COUNT_2_BIT,
-            VK_SAMPLE_COUNT_1_BIT
-        };
+            VK_SAMPLE_COUNT_4_BIT, VK_SAMPLE_COUNT_2_BIT, VK_SAMPLE_COUNT_1_BIT};
 
         for (const auto sampleCount : candidates)
         {
@@ -112,119 +103,72 @@ namespace Core
         std::abort();
     }
 
-    VkExtent2D VulkanDevice::FindRenderTargetExtentLimit(
-        VkFormat colorFormat,
-        VkFormat depthFormat,
-        VkSampleCountFlagBits samples) const
+    VkExtent2D VulkanDevice::FindRenderTargetExtentLimit(VkFormat colorFormat,
+                                                         VkFormat depthFormat,
+                                                         VkSampleCountFlagBits samples) const
     {
-        ENGINE_CORE_ASSERT(m_PhysicalDevice != VK_NULL_HANDLE,
-            "Render-target limits require a physical device!");
+        ENGINE_CORE_ASSERT(m_PhysicalDevice != VK_NULL_HANDLE, "Render-target limits require a physical device!");
 
         VkPhysicalDeviceProperties properties{};
         vkGetPhysicalDeviceProperties(m_PhysicalDevice, &properties);
 
         const auto& limits = properties.limits;
 
-        ENGINE_CORE_ASSERT(
-            (limits.framebufferColorSampleCounts & samples) != 0 &&
-            (limits.framebufferDepthSampleCounts & samples) != 0,
-            "Unsupported render-target sample count!");
-
+        ENGINE_CORE_ASSERT((limits.framebufferColorSampleCounts & samples) != 0 &&
+                               (limits.framebufferDepthSampleCounts & samples) != 0,
+                           "Unsupported render-target sample count!");
 
         VkExtent2D extent{
-            std::min({
-                limits.maxImageDimension2D,
-                limits.maxFramebufferWidth,
-                limits.maxViewportDimensions[0]
-            }),
-            std::min({
-                limits.maxImageDimension2D,
-                limits.maxFramebufferHeight,
-                limits.maxViewportDimensions[1]
-            })
-        };
+            std::min({limits.maxImageDimension2D, limits.maxFramebufferWidth, limits.maxViewportDimensions[0]}),
+            std::min({limits.maxImageDimension2D, limits.maxFramebufferHeight, limits.maxViewportDimensions[1]})};
 
         const double viewportUpperBound = std::floor(static_cast<double>(limits.viewportBoundsRange[1]));
 
-        ENGINE_CORE_ASSERT(
-            std::isfinite(viewportUpperBound) &&
-            viewportUpperBound >= 1.0 &&
-            limits.viewportBoundsRange[0] <= 0.0f,
-            "Unsupported device viewport bounds!");
+        ENGINE_CORE_ASSERT(std::isfinite(viewportUpperBound) && viewportUpperBound >= 1.0 &&
+                               limits.viewportBoundsRange[0] <= 0.0f,
+                           "Unsupported device viewport bounds!");
 
-        extent.width = static_cast<uint32_t>(std::min(
-            static_cast<double>(extent.width),
-            viewportUpperBound));
+        extent.width = static_cast<uint32_t>(std::min(static_cast<double>(extent.width), viewportUpperBound));
 
-        extent.height = static_cast<uint32_t>(std::min(
-            static_cast<double>(extent.height),
-            viewportUpperBound));
+        extent.height = static_cast<uint32_t>(std::min(static_cast<double>(extent.height), viewportUpperBound));
 
-        const auto intersectImageLimit = [&](
-            VkFormat format,
-            VkImageUsageFlags usage,
-            VkSampleCountFlagBits imageSamples)
+        const auto intersectImageLimit =
+            [&](VkFormat format, VkImageUsageFlags usage, VkSampleCountFlagBits imageSamples)
         {
             VkImageFormatProperties imageProperties{};
 
             const VkResult result = vkGetPhysicalDeviceImageFormatProperties(
-                m_PhysicalDevice,
-                format,
-                VK_IMAGE_TYPE_2D,
-                VK_IMAGE_TILING_OPTIMAL,
-                usage,
-                0,
-                &imageProperties);
+                m_PhysicalDevice, format, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL, usage, 0, &imageProperties);
 
-            ENGINE_CORE_ASSERT(result == VK_SUCCESS,
-                "Unsupported render-target format and usage!");
+            ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Unsupported render-target format and usage!");
 
-            ENGINE_CORE_ASSERT((imageProperties.sampleCounts & imageSamples) != 0,
-                "Unsupported image sample count!");
+            ENGINE_CORE_ASSERT((imageProperties.sampleCounts & imageSamples) != 0, "Unsupported image sample count!");
 
-            extent.width = std::min(
-                extent.width,
-                imageProperties.maxExtent.width);
+            extent.width = std::min(extent.width, imageProperties.maxExtent.width);
 
-            extent.height = std::min(
-                extent.height,
-                imageProperties.maxExtent.height);
+            extent.height = std::min(extent.height, imageProperties.maxExtent.height);
         };
 
         intersectImageLimit(
-            colorFormat,
-            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
-                VK_IMAGE_USAGE_SAMPLED_BIT,
-            VK_SAMPLE_COUNT_1_BIT);
+            colorFormat, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, VK_SAMPLE_COUNT_1_BIT);
 
-        intersectImageLimit(
-            depthFormat,
-            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-            samples);
-
+        intersectImageLimit(depthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, samples);
 
         if (samples != VK_SAMPLE_COUNT_1_BIT)
         {
-            intersectImageLimit(
-                colorFormat,
-                VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
-                samples);
+            intersectImageLimit(colorFormat, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, samples);
         }
 
-        ENGINE_CORE_ASSERT(extent.width > 0 && extent.height > 0,
-            "Device reported an empty render-target limit!");
+        ENGINE_CORE_ASSERT(extent.width > 0 && extent.height > 0, "Device reported an empty render-target limit!");
 
         return extent;
     }
 
     void VulkanDevice::PickPhysicalDevice()
     {
-        const auto devices = Vulkan::Utility::Enumerate<VkPhysicalDevice>(
-            vkEnumeratePhysicalDevices,
-            m_Instance);
+        const auto devices = Vulkan::Utility::Enumerate<VkPhysicalDevice>(vkEnumeratePhysicalDevices, m_Instance);
 
-        ENGINE_CORE_ASSERT(!devices.empty(),
-            "Failed to find GPUs with Vulkan support!");
+        ENGINE_CORE_ASSERT(!devices.empty(), "Failed to find GPUs with Vulkan support!");
 
         int bestScore = -1;
         for (const auto& device : devices)
@@ -291,9 +235,7 @@ namespace Core
             deviceFeatures.samplerAnisotropy = VK_TRUE;
 
             VkPhysicalDeviceProperties properties{};
-            vkGetPhysicalDeviceProperties(
-                m_PhysicalDevice,
-                &properties);
+            vkGetPhysicalDeviceProperties(m_PhysicalDevice, &properties);
 
             const float requestedAnisotropy = 8.0f;
 
@@ -372,14 +314,9 @@ namespace Core
     bool VulkanDevice::CheckDeviceExtensionSupport(VkPhysicalDevice device)
     {
         const auto availableExtensions =
-            Vulkan::Utility::Enumerate<VkExtensionProperties>(
-            vkEnumerateDeviceExtensionProperties,
-            device,
-            nullptr);
+            Vulkan::Utility::Enumerate<VkExtensionProperties>(vkEnumerateDeviceExtensionProperties, device, nullptr);
 
-        std::set<std::string> requiredExtensions(
-            m_DeviceExtensions.begin(),
-            m_DeviceExtensions.end());
+        std::set<std::string> requiredExtensions(m_DeviceExtensions.begin(), m_DeviceExtensions.end());
 
         for (const auto& extension : availableExtensions)
             requiredExtensions.erase(extension.extensionName);
@@ -387,17 +324,15 @@ namespace Core
         return requiredExtensions.empty();
     }
 
-    std::vector<VkDeviceQueueCreateInfo> VulkanDevice::ConfigureQueueCreateInfo(QueueFamilyIndices indices, const float& queuePriority)
+    std::vector<VkDeviceQueueCreateInfo> VulkanDevice::ConfigureQueueCreateInfo(QueueFamilyIndices indices,
+                                                                                const float& queuePriority)
     {
         std::vector<VkDeviceQueueCreateInfo> queueCreateInfos{};
 
-        std::set<uint32_t> uniqueQueueFamilies =
-        {
-            indices.graphicsFamily.value(),
-            indices.presentFamily.value()
-        };
+        std::set<uint32_t> uniqueQueueFamilies = {indices.graphicsFamily.value(), indices.presentFamily.value()};
 
-        for (uint32_t queueFamily : uniqueQueueFamilies) {
+        for (uint32_t queueFamily : uniqueQueueFamilies)
+        {
             VkDeviceQueueCreateInfo queueCreateInfo{};
             queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
             queueCreateInfo.queueFamilyIndex = queueFamily;

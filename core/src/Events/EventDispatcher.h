@@ -16,18 +16,20 @@ namespace Core
     {
     public:
         using EventCallback = std::function<void(Event&)>;
-        
+
         ListenerID Subscribe(EventType type, EventCallback callback);
         void Unsubscribe(EventType type, ListenerID listenerID);
 
         void Dispatch(Event& event);
 
     private:
-        struct Listener {
+        struct Listener
+        {
             ListenerID id;
             EventCallback callback;
             bool active = true;
         };
+
     private:
         std::unordered_map<EventType, std::vector<Shared<Listener>>> m_Listeners;
         ListenerID m_NextID = 0;

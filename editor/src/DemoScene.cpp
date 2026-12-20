@@ -30,30 +30,16 @@ namespace Editor
         properties.Shininess = 16.0f;
         properties.NormalStrength = 1.0f;
 
-        m_Material = context.CreateMaterial(
-            *m_ColorTexture,
-            *m_NormalTexture,
-            properties);
-        
+        m_Material = context.CreateMaterial(*m_ColorTexture, *m_NormalTexture, properties);
+
         auto comparisonProperties = properties;
         comparisonProperties.NormalStrength = 2.0f;
 
-        m_ComparisonMaterial = context.CreateMaterial(
-            *m_ColorTexture,
-            *m_NormalTexture,
-            comparisonProperties);
+        m_ComparisonMaterial = context.CreateMaterial(*m_ColorTexture, *m_NormalTexture, comparisonProperties);
 
-        m_DrawCommands[0] = {
-            m_Mesh.get(),
-            m_Material.get(),
-            Math::Mat4{1.0f}
-        };
+        m_DrawCommands[0] = {m_Mesh.get(), m_Material.get(), Math::Mat4{1.0f}};
 
-        m_DrawCommands[1] = {
-            m_Mesh.get(),
-            m_ComparisonMaterial.get(),
-            Math::Mat4{1.0f}
-        };
+        m_DrawCommands[1] = {m_Mesh.get(), m_ComparisonMaterial.get(), Math::Mat4{1.0f}};
     }
 
     DemoScene::~DemoScene() = default;
@@ -70,10 +56,7 @@ namespace Editor
 
         const Math::Mat4 scale = Math::CreateScale(Math::Vec3{0.005f});
 
-        const Math::Mat4 model =
-            Math::CreateRotationY(angle) *
-            scale *
-            centerToOrigin;
+        const Math::Mat4 model = Math::CreateRotationY(angle) * scale * centerToOrigin;
 
         m_DrawCommands[0].Model = Math::CreateTranslation(Math::Vec3{-2.0f, 0.0f, 0.0f}) * model;
         m_DrawCommands[1].Model = Math::CreateTranslation(Math::Vec3{1.0f, 0.0f, 0.0f}) * model;

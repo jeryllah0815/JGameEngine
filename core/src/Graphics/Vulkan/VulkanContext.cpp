@@ -28,7 +28,7 @@ namespace Core
     void VulkanContext::Init(Window* window)
     {
         m_Window = window;
-        if(volkInitialize() != VK_SUCCESS)
+        if (volkInitialize() != VK_SUCCESS)
             ENGINE_CORE_ASSERT(false, "Failed to initialize Volk!");
 
         CreateInstance();
@@ -36,7 +36,8 @@ namespace Core
         m_Validator.InitializeDebugMessenger(m_Instance);
 
         if (!SDL_Vulkan_CreateSurface(window->GetSDLWindow(), m_Instance, nullptr, &m_Surface))
-            ENGINE_CORE_ASSERT(false, std::format("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError()));
+            ENGINE_CORE_ASSERT(false,
+                               std::format("Failed to create cross-platform Vulkan Surface: {0}", SDL_GetError()));
 
         ENGINE_LOG_INFO("Vulkan instance created successfully!");
 
@@ -55,11 +56,10 @@ namespace Core
 
         for (auto& frame : m_FrameResources)
         {
-            frame = CreateUnique<VulkanFrameResource>(
-                m_Device.GetLogicalDevice(),
-                m_Device.GetPhysicalDevice(),
-                queueFamilies.graphicsFamily.value(),
-                m_OffscreenPipeline.GetCameraDescriptorSetLayout());
+            frame = CreateUnique<VulkanFrameResource>(m_Device.GetLogicalDevice(),
+                                                      m_Device.GetPhysicalDevice(),
+                                                      queueFamilies.graphicsFamily.value(),
+                                                      m_OffscreenPipeline.GetCameraDescriptorSetLayout());
         }
 
         m_CurrentFrame = 0;
@@ -74,14 +74,10 @@ namespace Core
 
         const bool gotSize = SDL_GetWindowSizeInPixels(window, &width, &height);
 
-        ENGINE_CORE_ASSERT(
-            gotSize,
-            "Failed to query window pixel size!");
+        ENGINE_CORE_ASSERT(gotSize, "Failed to query window pixel size!");
 
         bool renderMainWindow =
-            !(SDL_GetWindowFlags(window) &
-            (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) &&
-            width > 0 && height > 0;
+            !(SDL_GetWindowFlags(window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) && width > 0 && height > 0;
 
         if (!renderMainWindow)
             m_SwapchainNeedsRebuild = true;
@@ -102,9 +98,7 @@ namespace Core
 
         if (renderMainWindow)
         {
-            res = m_Swapchain.AcquireNextImage(
-                imageAvailable,
-                imageIndex);
+            res = m_Swapchain.AcquireNextImage(imageAvailable, imageIndex);
 
             if (res == VK_ERROR_OUT_OF_DATE_KHR)
             {
@@ -113,10 +107,7 @@ namespace Core
             }
             else
             {
-                ENGINE_CORE_ASSERT(
-                    res == VK_SUCCESS ||
-                    res == VK_SUBOPTIMAL_KHR,
-                    "Failed to acquire swapchain image!");
+                ENGINE_CORE_ASSERT(res == VK_SUCCESS || res == VK_SUBOPTIMAL_KHR, "Failed to acquire swapchain image!");
 
                 isSuboptimal = res == VK_SUBOPTIMAL_KHR;
             }
@@ -130,25 +121,17 @@ namespace Core
             frameData.LightDirection,
             frameData.AmbientStrength,
         };
-        uniforms.LightIntensity = Math::Vec4{
-            frameData.LightColor,
-            frameData.LightIntensity
-        };
-        uniforms.CameraPosition = Math::Vec4{
-            frameData.CameraPosition,
-            1.0f
-        };
+        uniforms.LightIntensity = Math::Vec4{frameData.LightColor, frameData.LightIntensity};
+        uniforms.CameraPosition = Math::Vec4{frameData.CameraPosition, 1.0f};
         frame.UpdateUniformBuffer(uniforms);
 
         RecordCommandBuffer(imageIndex, frame, draws, renderMainWindow);
 
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
-        const VkSemaphore renderFinished = renderMainWindow
-            ? m_Swapchain.GetRenderFinishedSemaphore(imageIndex)
-            : VK_NULL_HANDLE;
+        const VkSemaphore renderFinished =
+            renderMainWindow ? m_Swapchain.GetRenderFinishedSemaphore(imageIndex) : VK_NULL_HANDLE;
 
-        const VkPipelineStageFlags waitStage =
-            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        const VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
 
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -172,7 +155,7 @@ namespace Core
             if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR)
                 m_SwapchainNeedsRebuild = true;
             else
-               ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
+                ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
 
             if (isSuboptimal)
                 m_SwapchainNeedsRebuild = true;
@@ -198,7 +181,8 @@ namespace Core
 
     void VulkanContext::Shutdown()
     {
-        if (m_Instance == VK_NULL_HANDLE) return;
+        if (m_Instance == VK_NULL_HANDLE)
+            return;
 
         ENGINE_LOG_INFO("Shutting down Vulkan context...");
 
@@ -250,24 +234,17 @@ namespace Core
 
     void VulkanContext::InitUI()
     {
-        ENGINE_CORE_ASSERT(
-            m_ImGuiRenderer == nullptr,
-            "Vulkan UI renderer is already initialized!");
+        ENGINE_CORE_ASSERT(m_ImGuiRenderer == nullptr, "Vulkan UI renderer is already initialized!");
 
         const auto& queueFamilies = m_Device.GetQueueFamilies();
 
         VkBool32 presentationSupported = VK_FALSE;
 
         const VkResult presentationResult = vkGetPhysicalDeviceSurfaceSupportKHR(
-            m_Device.GetPhysicalDevice(),
-            queueFamilies.graphicsFamily.value(),
-            m_Surface,
-            &presentationSupported);
+            m_Device.GetPhysicalDevice(), queueFamilies.graphicsFamily.value(), m_Surface, &presentationSupported);
 
-        ENGINE_CORE_ASSERT(
-            presentationResult == VK_SUCCESS &&
-            presentationSupported == VK_TRUE,
-            "ImGui platform windows require a graphics queue with presentation support!");
+        ENGINE_CORE_ASSERT(presentationResult == VK_SUCCESS && presentationSupported == VK_TRUE,
+                           "ImGui platform windows require a graphics queue with presentation support!");
 
         VulkanImGuiRendererSpecification specification{};
         specification.Instance = m_Instance;
@@ -308,23 +285,22 @@ namespace Core
         return CreateUnique<VulkanMesh>(m_Device, meshData);
     }
 
-    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture, const Texture2D& normalTexture, const MaterialProperties& properties)
+    Unique<Material> VulkanContext::CreateMaterial(const Texture2D& texture,
+                                                   const Texture2D& normalTexture,
+                                                   const MaterialProperties& properties)
     {
         const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
         const auto* vulkanNormalTexture = dynamic_cast<const VulkanTexture2D*>(&normalTexture);
-        ENGINE_CORE_ASSERT(
-            vulkanTexture != nullptr &&
-            vulkanNormalTexture != nullptr,
-            "Vulkan material requires a VulkanTexture2D!");
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr && vulkanNormalTexture != nullptr,
+                           "Vulkan material requires a VulkanTexture2D!");
 
-        return CreateUnique<VulkanMaterial>(
-            m_Device.GetLogicalDevice(),
-            m_OffscreenPipeline.GetTextureDescriptorSetLayout(),
-            vulkanTexture->GetImageView(),
-            vulkanTexture->GetSampler(),
-            vulkanNormalTexture->GetImageView(),
-            vulkanNormalTexture->GetSampler(),
-            properties);
+        return CreateUnique<VulkanMaterial>(m_Device.GetLogicalDevice(),
+                                            m_OffscreenPipeline.GetTextureDescriptorSetLayout(),
+                                            vulkanTexture->GetImageView(),
+                                            vulkanTexture->GetSampler(),
+                                            vulkanNormalTexture->GetImageView(),
+                                            vulkanNormalTexture->GetSampler(),
+                                            properties);
     }
 
     bool VulkanContext::NeedsUIRebuild() const
@@ -342,8 +318,7 @@ namespace Core
 
     UIRenderer& VulkanContext::GetUIRenderer()
     {
-        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
-            "Vulkan UI renderer is not initialized!");
+        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr, "Vulkan UI renderer is not initialized!");
 
         return *m_ImGuiRenderer;
     }
@@ -388,7 +363,10 @@ namespace Core
         }
     }
 
-    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex, VulkanFrameResource& frame, std::span<const DrawCommand> draws, bool renderMainWindow)
+    void VulkanContext::RecordCommandBuffer(uint32_t imageIndex,
+                                            VulkanFrameResource& frame,
+                                            std::span<const DrawCommand> draws,
+                                            bool renderMainWindow)
     {
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
@@ -406,28 +384,21 @@ namespace Core
         ENGINE_CORE_ASSERT(m_OffscreenTargets[m_CurrentFrame] != nullptr, "Offscreen target is not initialized!");
         const auto& target = *m_OffscreenTargets[m_CurrentFrame];
 
-        RecordScenePass(
-            commandBuffer,
-            m_OffscreenPipeline,
-            target.GetFramebuffer(),
-            m_OffscreenExtent,
-            frame,
-            draws);
+        RecordScenePass(commandBuffer, m_OffscreenPipeline, target.GetFramebuffer(), m_OffscreenExtent, frame, draws);
 
-        if(renderMainWindow)
+        if (renderMainWindow)
             RecordUIPass(commandBuffer, imageIndex);
 
         res = vkEndCommandBuffer(commandBuffer);
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to end command buffer!");
     }
 
-    void VulkanContext::RecordScenePass(
-        VkCommandBuffer commandBuffer,
-        const VulkanPipeline& pipeline,
-        VkFramebuffer framebuffer,
-        VkExtent2D extent,
-        const VulkanFrameResource& frame,
-        std::span<const DrawCommand> draws)
+    void VulkanContext::RecordScenePass(VkCommandBuffer commandBuffer,
+                                        const VulkanPipeline& pipeline,
+                                        VkFramebuffer framebuffer,
+                                        VkExtent2D extent,
+                                        const VulkanFrameResource& frame,
+                                        std::span<const DrawCommand> draws)
     {
         std::array<VkClearValue, 2> clearValues{};
         clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
@@ -449,14 +420,7 @@ namespace Core
         const VkDescriptorSet cameraSet = frame.GetDescriptorSet();
 
         vkCmdBindDescriptorSets(
-            commandBuffer,
-            VK_PIPELINE_BIND_POINT_GRAPHICS,
-            pipeline.GetPipelineLayout(),
-            0,
-            1,
-            &cameraSet,
-            0,
-            nullptr);
+            commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline.GetPipelineLayout(), 0, 1, &cameraSet, 0, nullptr);
 
         VkViewport viewport{};
         viewport.x = 0.0f;
@@ -487,63 +451,43 @@ namespace Core
             ENGINE_CORE_ASSERT(material != nullptr, "Draw command requires a VulkanMaterial!");
 
             const VkDescriptorSet materialSet = material->GetDescriptorSet();
-            vkCmdBindDescriptorSets(
-                commandBuffer,
-                VK_PIPELINE_BIND_POINT_GRAPHICS,
-                pipeline.GetPipelineLayout(),
-                1,
-                1,
-                &materialSet,
-                0,
-                nullptr
-            );
-            vkCmdPushConstants(
-                commandBuffer,
-                pipeline.GetPipelineLayout(),
-                VK_SHADER_STAGE_VERTEX_BIT,
-                0,
-                static_cast<uint32_t>(sizeof(Math::Mat4)),
-                &draw.Model
-            );
+            vkCmdBindDescriptorSets(commandBuffer,
+                                    VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                    pipeline.GetPipelineLayout(),
+                                    1,
+                                    1,
+                                    &materialSet,
+                                    0,
+                                    nullptr);
+            vkCmdPushConstants(commandBuffer,
+                               pipeline.GetPipelineLayout(),
+                               VK_SHADER_STAGE_VERTEX_BIT,
+                               0,
+                               static_cast<uint32_t>(sizeof(Math::Mat4)),
+                               &draw.Model);
 
             const MaterialProperties& properties = material->GetProperties();
-            const Math::Vec4 surfaceParameters {
-                properties.SpecularStrength,
-                properties.Shininess,
-                properties.NormalStrength,
-                0.0f
-            };
-            vkCmdPushConstants(
-                commandBuffer,
-                pipeline.GetPipelineLayout(),
-                VK_SHADER_STAGE_FRAGMENT_BIT,
-                static_cast<uint32_t>(sizeof(Math::Mat4)),
-                static_cast<uint32_t>(sizeof(surfaceParameters)),
-                &surfaceParameters
-            );
+            const Math::Vec4 surfaceParameters{
+                properties.SpecularStrength, properties.Shininess, properties.NormalStrength, 0.0f};
+            vkCmdPushConstants(commandBuffer,
+                               pipeline.GetPipelineLayout(),
+                               VK_SHADER_STAGE_FRAGMENT_BIT,
+                               static_cast<uint32_t>(sizeof(Math::Mat4)),
+                               static_cast<uint32_t>(sizeof(surfaceParameters)),
+                               &surfaceParameters);
 
-            vkCmdDrawIndexed(
-                commandBuffer,
-                mesh->GetIndexCount(),
-                1,
-                0,
-                0,
-                0);
+            vkCmdDrawIndexed(commandBuffer, mesh->GetIndexCount(), 1, 0, 0, 0);
         }
 
         vkCmdEndRenderPass(commandBuffer);
     }
 
-    void VulkanContext::RecordUIPass(
-        VkCommandBuffer commandBuffer,
-        uint32_t imageIndex)
+    void VulkanContext::RecordUIPass(VkCommandBuffer commandBuffer, uint32_t imageIndex)
     {
-        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr,
-            "Vulkan UI renderer is not initialized!");
+        ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr, "Vulkan UI renderer is not initialized!");
 
         VkClearValue clearValue{};
         clearValue.color = {{0.0f, 0.0f, 0.0f, 1.0f}};
-
 
         VkRenderPassBeginInfo passInfo{};
         passInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -554,14 +498,9 @@ namespace Core
         passInfo.clearValueCount = 1;
         passInfo.pClearValues = &clearValue;
 
-        vkCmdBeginRenderPass(
-            commandBuffer,
-            &passInfo,
-            VK_SUBPASS_CONTENTS_INLINE);
+        vkCmdBeginRenderPass(commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-        m_ImGuiRenderer->Render(
-            ImGui::GetDrawData(),
-            commandBuffer);
+        m_ImGuiRenderer->Render(ImGui::GetDrawData(), commandBuffer);
 
         vkCmdEndRenderPass(commandBuffer);
     }
@@ -579,14 +518,8 @@ namespace Core
             const std::array<VkImageView, 1> attachments{view};
 
             m_Framebuffers.push_back(CreateUnique<VulkanFramebuffer>(
-                m_Device.GetLogicalDevice(),
-                m_SwapchainRenderPass.GetHandle(),
-                attachments,
-                m_Swapchain.GetExtent()
-            ));
-
+                m_Device.GetLogicalDevice(), m_SwapchainRenderPass.GetHandle(), attachments, m_Swapchain.GetExtent()));
         }
-
     }
 
     bool VulkanContext::RecreateSwapchain()
@@ -596,13 +529,9 @@ namespace Core
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
             return false;
 
-        const auto support = VulkanSwapchain::QuerySwapchainSupport(
-            m_Device.GetPhysicalDevice(),
-            m_Surface);
+        const auto support = VulkanSwapchain::QuerySwapchainSupport(m_Device.GetPhysicalDevice(), m_Surface);
 
-        const auto extent = VulkanSwapchain::ChooseSwapExtent(
-            *m_Window,
-            support.capabilities);
+        const auto extent = VulkanSwapchain::ChooseSwapExtent(*m_Window, support.capabilities);
 
         if (extent.width == 0 || extent.height == 0)
             return false;
@@ -638,10 +567,7 @@ namespace Core
 
         const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
 
-        if (m_ImGuiRenderer &&
-            (formatChanged ||
-            imageCountChanged
-            || minImageCount != m_UIMinImageCount))
+        if (m_ImGuiRenderer && (formatChanged || imageCountChanged || minImageCount != m_UIMinImageCount))
         {
             m_UIRendererNeedsRebuild = true;
         }
@@ -659,28 +585,21 @@ namespace Core
 
         specification.DepthFormat = m_Device.FindDepthFormat();
 
-        specification.Samples = m_Device.FindSupportedSampleCount(
-            specification.ColorFormat,
-            specification.DepthFormat);
+        specification.Samples = m_Device.FindSupportedSampleCount(specification.ColorFormat, specification.DepthFormat);
 
         m_MaxOffscreenExtent = m_Device.FindRenderTargetExtentLimit(
-            specification.ColorFormat,
-            specification.DepthFormat,
-            specification.Samples);
+            specification.ColorFormat, specification.DepthFormat, specification.Samples);
 
         m_OffscreenExtent = ClampSceneExtent(m_OffscreenExtent);
 
-        auto shader = CreateShared<VulkanShader>(
-            m_Device.GetLogicalDevice(),
-            "assets/shaders/Light.glsl");
+        auto shader = CreateShared<VulkanShader>(m_Device.GetLogicalDevice(), "assets/shaders/Light.glsl");
 
-        m_OffscreenPipeline.Init(
-            m_Device.GetLogicalDevice(),
-            specification.ColorFormat,
-            specification.DepthFormat,
-            specification.Samples,
-            *shader,
-            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        m_OffscreenPipeline.Init(m_Device.GetLogicalDevice(),
+                                 specification.ColorFormat,
+                                 specification.DepthFormat,
+                                 specification.Samples,
+                                 *shader,
+                                 VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
         CreateOffscreenTargets();
     }
@@ -690,10 +609,7 @@ namespace Core
         for (auto& target : m_OffscreenTargets)
         {
             target = CreateUnique<VulkanRenderTarget>(
-                m_Device,
-                m_OffscreenPipeline.GetRenderPass(),
-                m_OffscreenExtent,
-                m_OffscreenSpecification);
+                m_Device, m_OffscreenPipeline.GetRenderPass(), m_OffscreenExtent, m_OffscreenSpecification);
         }
     }
 
@@ -712,12 +628,9 @@ namespace Core
 
         for (auto& frame : m_FrameResources)
         {
-            const VkResult result = vkResetCommandBuffer(
-                frame->GetCommandBuffer(),
-                0);
+            const VkResult result = vkResetCommandBuffer(frame->GetCommandBuffer(), 0);
 
-            ENGINE_CORE_ASSERT(result == VK_SUCCESS,
-                "Failed to reset command buffer before scene resize!");
+            ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to reset command buffer before scene resize!");
         }
 
         for (auto& target : m_OffscreenTargets)
@@ -738,29 +651,15 @@ namespace Core
         if (extent.width == 0 || extent.height == 0)
             return {};
 
-        ENGINE_CORE_ASSERT(
-            m_MaxOffscreenExtent.width > 0 &&
-            m_MaxOffscreenExtent.height > 0,
-            "Scene extent limits are not initialized!");
+        ENGINE_CORE_ASSERT(m_MaxOffscreenExtent.width > 0 && m_MaxOffscreenExtent.height > 0,
+                           "Scene extent limits are not initialized!");
 
-        const double scale = std::min({
-            1.0,
-            static_cast<double>(m_MaxOffscreenExtent.width) / extent.width,
-            static_cast<double>(m_MaxOffscreenExtent.height) / extent.height
-        });
+        const double scale = std::min({1.0,
+                                       static_cast<double>(m_MaxOffscreenExtent.width) / extent.width,
+                                       static_cast<double>(m_MaxOffscreenExtent.height) / extent.height});
 
-        return {
-            std::clamp(
-                static_cast<uint32_t>(std::floor(extent.width * scale)),
-                1u,
-                m_MaxOffscreenExtent.width
-            ),
-            std::clamp(
-                static_cast<uint32_t>(std::floor(extent.height * scale)),
-                1u,
-                m_MaxOffscreenExtent.height
-            )
-        };
+        return {std::clamp(static_cast<uint32_t>(std::floor(extent.width * scale)), 1u, m_MaxOffscreenExtent.width),
+                std::clamp(static_cast<uint32_t>(std::floor(extent.height * scale)), 1u, m_MaxOffscreenExtent.height)};
     }
 
     void VulkanContext::RenderPlatformWindows()

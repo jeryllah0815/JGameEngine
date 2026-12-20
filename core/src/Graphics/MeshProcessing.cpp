@@ -22,10 +22,7 @@ namespace
         return *static_cast<CornerList*>(context->m_pUserData);
     }
 
-    Core::Vertex& GetCorner(
-        const SMikkTSpaceContext* context,
-        int face,
-        int corner)
+    Core::Vertex& GetCorner(const SMikkTSpaceContext* context, int face, int corner)
     {
         return GetCorners(context)[static_cast<size_t>(face) * 3 + static_cast<size_t>(corner)];
     }
@@ -35,15 +32,11 @@ namespace Core::MeshProcessing
 {
     void GenerateTangents(MeshData& mesh)
     {
-        ENGINE_CORE_ASSERT(
-            !mesh.Indices.empty() &&
-            mesh.Indices.size() % 3 == 0,
-            "Tangent generation requires indexed triangles!");
+        ENGINE_CORE_ASSERT(!mesh.Indices.empty() && mesh.Indices.size() % 3 == 0,
+                           "Tangent generation requires indexed triangles!");
 
-        ENGINE_CORE_ASSERT(
-            mesh.Indices.size() / 3 <= 
-                static_cast<size_t>(std::numeric_limits<int>::max()),
-            "Too many triangles for MikkTSpace!");
+        ENGINE_CORE_ASSERT(mesh.Indices.size() / 3 <= static_cast<size_t>(std::numeric_limits<int>::max()),
+                           "Too many triangles for MikkTSpace!");
 
         CornerList corners;
         corners.reserve(mesh.Indices.size());
@@ -81,72 +74,34 @@ namespace Core::MeshProcessing
             {
                 value = static_cast<float>(value / normalLength);
             }
-            
+
             corners.push_back(vertex);
         }
 
         SMikkTSpaceInterface interface{};
 
-        interface.m_getNumFaces = 
-            [](const SMikkTSpaceContext* context) -> int
-            {
-                return static_cast<int>(GetCorners(context).size() / 3);
-            };
+        interface.m_getNumFaces = [](const SMikkTSpaceContext* context) -> int
+        { return static_cast<int>(GetCorners(context).size() / 3); };
 
-        interface.m_getNumVerticesOfFace = 
-            [](const SMikkTSpaceContext*, int) -> int
-            {
-                return 3;
-            };
-    
-        interface.m_getPosition = 
-            [](const SMikkTSpaceContext* context,
-                float output[],
-                int face,
-                int corner)
-            {
-                std::copy_n(
-                    GetCorner(context, face, corner).Position,
-                    3,
-                    output);
-            };
+        interface.m_getNumVerticesOfFace = [](const SMikkTSpaceContext*, int) -> int { return 3; };
 
-        interface.m_getNormal = 
-            [](const SMikkTSpaceContext* context,
-                float output[],
-                int face,
-                int corner)
-            {
-                std::copy_n(
-                GetCorner(context, face, corner).Normal,
-                3,
-                output);
-            };
+        interface.m_getPosition = [](const SMikkTSpaceContext* context, float output[], int face, int corner)
+        { std::copy_n(GetCorner(context, face, corner).Position, 3, output); };
 
-        interface.m_getTexCoord = 
-            [](const SMikkTSpaceContext* context,
-                float output[],
-                int face,
-                int corner)
-            {
-                std::copy_n(
-                GetCorner(context, face, corner).TexCoord,
-                2,
-                output);
-            };
-    
-        interface.m_setTSpaceBasic = 
-            [](const SMikkTSpaceContext* context,
-                const float tangent[],
-                float sign,
-                int face,
-                int corner)
-            {
-                auto& vertex = GetCorner(context, face, corner);
+        interface.m_getNormal = [](const SMikkTSpaceContext* context, float output[], int face, int corner)
+        { std::copy_n(GetCorner(context, face, corner).Normal, 3, output); };
 
-                std::copy_n(tangent, 3, vertex.Tangent);
-                vertex.Tangent[3] = sign;
-            };
+        interface.m_getTexCoord = [](const SMikkTSpaceContext* context, float output[], int face, int corner)
+        { std::copy_n(GetCorner(context, face, corner).TexCoord, 2, output); };
+
+        interface.m_setTSpaceBasic =
+            [](const SMikkTSpaceContext* context, const float tangent[], float sign, int face, int corner)
+        {
+            auto& vertex = GetCorner(context, face, corner);
+
+            std::copy_n(tangent, 3, vertex.Tangent);
+            vertex.Tangent[3] = sign;
+        };
 
         SMikkTSpaceContext context{};
         context.m_pInterface = &interface;
@@ -163,7 +118,7 @@ namespace Core::MeshProcessing
         MeshData result;
         result.Vertices.reserve(corners.size());
         result.Indices.reserve(corners.size());
-    
+
         for (size_t corner = 0; corner < corners.size(); corner++)
         {
             const Vertex& vertex = corners[corner];
@@ -173,15 +128,8 @@ namespace Core::MeshProcessing
                 ENGINE_CORE_ASSERT(std::isfinite(value), "MikkTSpace produced an invalid tangent!");
             }
 
-            const VertexKey key {
-                mesh.Indices[corner],
-                {
-                    vertex.Tangent[0],
-                    vertex.Tangent[1],
-                    vertex.Tangent[2],
-                    vertex.Tangent[3]
-                }
-            };
+            const VertexKey key{mesh.Indices[corner],
+                                {vertex.Tangent[0], vertex.Tangent[1], vertex.Tangent[2], vertex.Tangent[3]}};
 
             const auto existing = uniqueVertices.find(key);
 
@@ -191,10 +139,9 @@ namespace Core::MeshProcessing
                 continue;
             }
 
-            ENGINE_CORE_ASSERT(
-                result.Vertices.size() < std::numeric_limits<uint32_t>::max(), 
-                "Tangent generation produced too many vertices!");
-            
+            ENGINE_CORE_ASSERT(result.Vertices.size() < std::numeric_limits<uint32_t>::max(),
+                               "Tangent generation produced too many vertices!");
+
             const auto index = static_cast<uint32_t>(result.Vertices.size());
             result.Vertices.push_back(vertex);
             result.Indices.push_back(index);

@@ -18,8 +18,10 @@ namespace Editor
     {
     public:
         ConsolePanel();
+
     protected:
         void OnDraw() override;
+
     private:
         void DrawLevelFilter();
         void DrawToolbar();
@@ -29,15 +31,14 @@ namespace Editor
         void CopyMessages(std::span<const Core::LogMessage> messages, bool selectedOnly) const;
 
         bool MatchesFilters(const Core::LogMessage& message) const;
+
     private:
         ImGuiTextFilter m_Filter;
-        std::array<bool, 6> m_LevelEnabled{
-            true, true, true, true, true, true
-        };
+        std::array<bool, 6> m_LevelEnabled{true, true, true, true, true, true};
 
         std::unordered_set<uint64_t> m_SelectedMessageIDs;
         uint64_t m_SelectionAnchorID = 0;
-        
+
         bool m_AutoScroll = true;
     };
 }

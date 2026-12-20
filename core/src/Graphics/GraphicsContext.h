@@ -12,11 +12,11 @@ namespace Core
     class Window;
     class Mesh;
     class UIRenderer;
-    
+
     struct ImageData;
     struct MeshData;
     struct RenderFrameData;
-    
+
     class GraphicsContext
     {
     public:
@@ -32,14 +32,16 @@ namespace Core
         virtual void InitUI() = 0;
         virtual void ShutdownUI() = 0;
 
-        virtual Unique<Texture2D> CreateTexture2D(const ImageData& imageData, TextureColorSpace colorSpace = TextureColorSpace::SRGB) = 0;
+        virtual Unique<Texture2D> CreateTexture2D(const ImageData& imageData,
+                                                  TextureColorSpace colorSpace = TextureColorSpace::SRGB) = 0;
         virtual Unique<Mesh> CreateMesh(const MeshData& meshData) = 0;
-        virtual Unique<Material> CreateMaterial(const Texture2D& texture, const Texture2D& normalTexture, const MaterialProperties& properties = {}) = 0;
+        virtual Unique<Material> CreateMaterial(const Texture2D& texture,
+                                                const Texture2D& normalTexture,
+                                                const MaterialProperties& properties = {}) = 0;
         virtual bool NeedsUIRebuild() const = 0;
         virtual const Texture2D& GetSceneColorTexture() const = 0;
         virtual UIRenderer& GetUIRenderer() = 0;
 
-        
         static Unique<GraphicsContext> Create();
     };
 }

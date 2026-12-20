@@ -58,22 +58,18 @@ namespace Core
 
         m_GraphicsContext->InitUI();
 
-        m_EventDispatcher->Subscribe(
-            EventType::WindowClose,
-            [this](Event& e) { OnWindowClose(e); });
+        m_EventDispatcher->Subscribe(EventType::WindowClose, [this](Event& e) { OnWindowClose(e); });
 
-        m_CameraController = CreateUnique<FreeCameraController>(
-            *m_Window,
-            *m_EventDispatcher);
+        m_CameraController = CreateUnique<FreeCameraController>(*m_Window, *m_EventDispatcher);
 
         OnInit();
     }
 
     void Application::Run()
-     {
+    {
         ENGINE_LOG_INFO("Application is running!");
 
-        //Temporary event loop
+        // Temporary event loop
         m_IsRunning = true;
         auto previousFrameTime = std::chrono::steady_clock::now();
         while (m_IsRunning)
@@ -138,60 +134,60 @@ namespace Core
 
         switch (event.type)
         {
-            case SDL_EVENT_QUIT:
-            {
+        case SDL_EVENT_QUIT:
+        {
+            DispatchEvent<Core::Event>(EventType::WindowClose);
+            break;
+        }
+        case SDL_EVENT_KEY_DOWN:
+        {
+            Input::UpdateKeyState(event.key.scancode, true);
+            DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
+            break;
+        }
+        case SDL_EVENT_KEY_UP:
+        {
+            Input::UpdateKeyState(event.key.scancode, false);
+            DispatchEvent<KeyReleasedEvent>(event.key.scancode);
+            break;
+        }
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        {
+            Input::UpdateMouseButtonState(event.button.button, true);
+            DispatchEvent<MouseButtonPressedEvent>(event.button.button);
+            break;
+        }
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+        {
+            Input::UpdateMouseButtonState(event.button.button, false);
+            DispatchEvent<MouseButtonReleasedEvent>(event.button.button);
+            break;
+        }
+        case SDL_EVENT_MOUSE_MOTION:
+        {
+            Input::UpdateMousePosition(event.motion.x, event.motion.y);
+            Input::AccumulateMouseDelta(event.motion.xrel, event.motion.yrel);
+            break;
+        }
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        {
+            if (event.window.windowID == mainWindowID && m_GraphicsContext)
+                m_GraphicsContext->RequestResize();
+            break;
+        }
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+        {
+            Input::ResetPressedState();
+            DispatchEvent<Core::Event>(EventType::WindowLostFocus);
+            break;
+        }
+        case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        {
+            if (event.window.windowID == mainWindowID)
                 DispatchEvent<Core::Event>(EventType::WindowClose);
-                break;
-            }
-            case SDL_EVENT_KEY_DOWN:
-            {
-                Input::UpdateKeyState(event.key.scancode, true);
-                DispatchEvent<KeyPressedEvent>(event.key.scancode, event.key.repeat);
-                break;
-            }
-            case SDL_EVENT_KEY_UP:
-            {
-                Input::UpdateKeyState(event.key.scancode, false);
-                DispatchEvent<KeyReleasedEvent>(event.key.scancode);
-                break;
-            }
-            case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            {
-                Input::UpdateMouseButtonState(event.button.button, true);
-                DispatchEvent<MouseButtonPressedEvent>(event.button.button);
-                break;
-            }
-            case SDL_EVENT_MOUSE_BUTTON_UP:
-            {
-                Input::UpdateMouseButtonState(event.button.button, false);
-                DispatchEvent<MouseButtonReleasedEvent>(event.button.button);
-                break;
-            }
-            case SDL_EVENT_MOUSE_MOTION:
-            {
-                Input::UpdateMousePosition(event.motion.x, event.motion.y);
-                Input::AccumulateMouseDelta(event.motion.xrel, event.motion.yrel);
-                break;
-            }
-            case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-            {
-                if (event.window.windowID == mainWindowID && m_GraphicsContext)
-                    m_GraphicsContext->RequestResize();
-                break;
-            }
-            case SDL_EVENT_WINDOW_FOCUS_LOST:
-            {
-                Input::ResetPressedState();
-                DispatchEvent<Core::Event>(EventType::WindowLostFocus);
-                break;
-            }
-            case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-            {
-                if (event.window.windowID == mainWindowID)
-                    DispatchEvent<Core::Event>(EventType::WindowClose);
 
-                break;
-            }
+            break;
+        }
         }
     }
 
@@ -204,7 +200,7 @@ namespace Core
 
     void Application::BuildUI()
     {
-        if(m_GraphicsContext->NeedsUIRebuild())
+        if (m_GraphicsContext->NeedsUIRebuild())
         {
             m_GraphicsContext->ShutdownUI();
             m_ImGuiLayer->RestartPlatformBackend(*m_Window);
@@ -225,13 +221,9 @@ namespace Core
         const auto& sceneTexture = m_GraphicsContext->GetSceneColorTexture();
 
         const float aspectRatio =
-            static_cast<float>(sceneTexture.GetWidth()) /
-            static_cast<float>(sceneTexture.GetHeight());
+            static_cast<float>(sceneTexture.GetWidth()) / static_cast<float>(sceneTexture.GetHeight());
 
-        m_Camera.SetPerspective(
-            Math::ToRadians(45.0f),
-            aspectRatio,
-            0.1f, 10.0f);
+        m_Camera.SetPerspective(Math::ToRadians(45.0f), aspectRatio, 0.1f, 10.0f);
 
         RenderFrameData frameData{};
 
@@ -247,8 +239,7 @@ namespace Core
         m_IsRunning = false;
     }
 
-    template <typename T, typename... Args>
-    void Application::DispatchEvent(Args&&... args)
+    template <typename T, typename... Args> void Application::DispatchEvent(Args&&... args)
     {
         T event(std::forward<Args>(args)...);
         m_EventDispatcher->Dispatch(event);

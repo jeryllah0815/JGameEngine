@@ -9,7 +9,7 @@ namespace Core
         SRGB,
         Linear
     };
-    
+
     class Texture2D
     {
     public:

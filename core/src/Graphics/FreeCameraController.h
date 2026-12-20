@@ -17,7 +17,7 @@ namespace Core
     public:
         FreeCameraController(Window& window, EventDispatcher& dispatcher);
         ~FreeCameraController();
-        
+
         void Update(PerspectiveCamera& camera, float deltaTimeSeconds);
         void SetInputEnabled(bool enabled);
         void SetInputWindow(WindowHandle window);
@@ -29,10 +29,12 @@ namespace Core
         FreeCameraController& operator=(const FreeCameraController&) = delete;
         FreeCameraController(FreeCameraController&&) = delete;
         FreeCameraController& operator=(FreeCameraController&&) = delete;
+
     private:
         void OnEvent(Event& event);
         void SetMouseLookActive(bool enabled);
         void UpdateLook(PerspectiveCamera& camera);
+
     private:
         WindowHandle m_Window;
         EventDispatcher& m_Dispatcher;

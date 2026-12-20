@@ -45,9 +45,10 @@ namespace Core
         VulkanImGuiRenderer& operator=(const VulkanImGuiRenderer&) = delete;
         VulkanImGuiRenderer(VulkanImGuiRenderer&&) = delete;
         VulkanImGuiRenderer& operator=(VulkanImGuiRenderer&&) = delete;
+
     private:
         std::unordered_map<VkImageView, VkDescriptorSet> m_TextureDescriptors;
-        
+
         VkFormat m_ViewportColorFormat = VK_FORMAT_UNDEFINED;
         bool m_Initialized = false;
     };

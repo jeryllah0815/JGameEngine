@@ -3,9 +3,8 @@
 namespace Editor
 {
     InspectorPanel::InspectorPanel()
-    : EditorPanel("Inspector")
+        : EditorPanel("Inspector")
     {
-
     }
 
     void InspectorPanel::OnDraw()

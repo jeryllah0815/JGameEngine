@@ -4,7 +4,7 @@
 
 struct SDL_Window;
 
-namespace Core 
+namespace Core
 {
     struct WindowProps
     {
@@ -13,7 +13,11 @@ namespace Core
         int height;
 
         WindowProps(const char* title = "Core Engine", int width = 800, int height = 600)
-            : title(title), width(width), height(height) {}
+            : title(title)
+            , width(width)
+            , height(height)
+        {
+        }
     };
 
     class CORE_API Window
@@ -28,11 +32,12 @@ namespace Core
         WindowHandle GetHandle() const;
         bool IsRelativeMouseModeEnabled() const;
         bool HasInputFocus() const;
-        
+
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
         Window(Window&&) = delete;
         Window& operator=(Window&&) = delete;
+
     private:
         SDL_Window* m_Window = nullptr;
     };

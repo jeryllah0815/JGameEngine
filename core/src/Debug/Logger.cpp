@@ -9,7 +9,7 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/pattern_formatter.h>
 
-namespace Core 
+namespace Core
 {
     namespace
     {
@@ -37,24 +37,16 @@ namespace Core
                 spdlog::memory_buf_t buffer;
                 m_Formatter.format(message, buffer);
 
-                m_Messages.push_back(LogMessage{
-                    m_NextID++,
-                    message.level,
-                    std::string(buffer.data(), buffer.size())
-                });
+                m_Messages.push_back(LogMessage{m_NextID++, message.level, std::string(buffer.data(), buffer.size())});
 
                 if (m_Messages.size() > 2000)
                     m_Messages.pop_front();
             }
 
-            void flush_() override { }
+            void flush_() override {}
 
         private:
-            spdlog::pattern_formatter m_Formatter{
-                s_LogPattern,
-                spdlog::pattern_time_type::local,
-                ""
-            };
+            spdlog::pattern_formatter m_Formatter{s_LogPattern, spdlog::pattern_time_type::local, ""};
 
             std::deque<LogMessage> m_Messages;
             uint64_t m_NextID = 1;
@@ -65,43 +57,31 @@ namespace Core
     std::shared_ptr<spdlog::logger> Logger::s_CoreLogger;
     std::shared_ptr<spdlog::logger> Logger::s_ClientLogger;
 
-    void Logger::Init() 
+    void Logger::Init()
     {
         if (s_CoreLogger)
             return;
 
         s_ConsoleSink = std::make_shared<ConsoleSink>();
-        auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(
-            "logs/JGameEngine.log",
-            false);
+        auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("logs/JGameEngine.log", false);
 
-        const std::vector<spdlog::sink_ptr> sinks{
-            s_ConsoleSink,
-            fileSink   
-        };
-     
-        s_CoreLogger = std::make_shared<spdlog::logger>(
-            "CORE",
-            sinks.begin(),
-            sinks.end());
+        const std::vector<spdlog::sink_ptr> sinks{s_ConsoleSink, fileSink};
 
-        s_ClientLogger = std::make_shared<spdlog::logger>(
-            "APP",
-            sinks.begin(),
-            sinks.end());
-        
+        s_CoreLogger = std::make_shared<spdlog::logger>("CORE", sinks.begin(), sinks.end());
+
+        s_ClientLogger = std::make_shared<spdlog::logger>("APP", sinks.begin(), sinks.end());
+
         for (const auto& logger : {s_CoreLogger, s_ClientLogger})
         {
             logger->set_pattern(s_LogPattern);
             logger->set_level(spdlog::level::trace);
             logger->flush_on(spdlog::level::warn);
-
         }
     }
 
     void Logger::ClearRecentMessages()
     {
-        if(s_ConsoleSink)
+        if (s_ConsoleSink)
             s_ConsoleSink->Clear();
     }
 

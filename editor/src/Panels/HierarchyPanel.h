@@ -8,6 +8,7 @@ namespace Editor
     {
     public:
         HierarchyPanel();
+
     protected:
         void OnDraw() override;
     };

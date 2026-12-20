@@ -3,9 +3,8 @@
 namespace Editor
 {
     HierarchyPanel::HierarchyPanel()
-    : EditorPanel("Hierarchy")
+        : EditorPanel("Hierarchy")
     {
-
     }
 
     void HierarchyPanel::OnDraw()

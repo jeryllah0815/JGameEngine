@@ -10,7 +10,10 @@ namespace Core
         KeyCode keycode;
 
         KeyEvent(EventType type, KeyCode keycode)
-            : Event(type), keycode(keycode) {}
+            : Event(type)
+            , keycode(keycode)
+        {
+        }
     };
 
     struct KeyPressedEvent : public KeyEvent
@@ -18,12 +21,17 @@ namespace Core
         bool isRepeat;
 
         KeyPressedEvent(KeyCode keycode, bool isRepeat)
-            : KeyEvent(EventType::KeyPressed, keycode), isRepeat(isRepeat) {}
+            : KeyEvent(EventType::KeyPressed, keycode)
+            , isRepeat(isRepeat)
+        {
+        }
     };
 
     struct KeyReleasedEvent : public KeyEvent
     {
         KeyReleasedEvent(KeyCode keycode)
-            : KeyEvent(EventType::KeyReleased, keycode) {}
+            : KeyEvent(EventType::KeyReleased, keycode)
+        {
+        }
     };
 }

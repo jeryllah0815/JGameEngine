@@ -17,31 +17,22 @@ namespace Core
 
     void VulkanImGuiRenderer::Init(const VulkanImGuiRendererSpecification& specification)
     {
-        ENGINE_CORE_ASSERT(!m_Initialized, 
-            "ImGui Vulkan renderer is already initialized!");
+        ENGINE_CORE_ASSERT(!m_Initialized, "ImGui Vulkan renderer is already initialized!");
 
         ENGINE_CORE_ASSERT(ImGui::GetCurrentContext() != nullptr,
-            "Create the ImGui context before its Vulkan renderer!");
+                           "Create the ImGui context before its Vulkan renderer!");
 
-        
-        ENGINE_CORE_ASSERT(
-            specification.Instance != VK_NULL_HANDLE &&
-            specification.PhysicalDevice != VK_NULL_HANDLE &&
-            specification.Device != VK_NULL_HANDLE &&
-            specification.Queue != VK_NULL_HANDLE &&
-            specification.RenderPass != VK_NULL_HANDLE,
-            "ImGui renderer requires valid Vulkan resources!");
+        ENGINE_CORE_ASSERT(specification.Instance != VK_NULL_HANDLE && specification.PhysicalDevice != VK_NULL_HANDLE &&
+                               specification.Device != VK_NULL_HANDLE && specification.Queue != VK_NULL_HANDLE &&
+                               specification.RenderPass != VK_NULL_HANDLE,
+                           "ImGui renderer requires valid Vulkan resources!");
 
-        ENGINE_CORE_ASSERT(
-            specification.ColorFormat != VK_FORMAT_UNDEFINED,
-            "ImGui renderer requires a valid color format!");
+        ENGINE_CORE_ASSERT(specification.ColorFormat != VK_FORMAT_UNDEFINED,
+                           "ImGui renderer requires a valid color format!");
 
-        ENGINE_CORE_ASSERT(
-            specification.MinImageCount >= 2 &&
-            specification.ImageCount >= specification.MinImageCount,
-            "Invalid ImGui swapchain image count!");
+        ENGINE_CORE_ASSERT(specification.MinImageCount >= 2 && specification.ImageCount >= specification.MinImageCount,
+                           "Invalid ImGui swapchain image count!");
 
-        
         ImGui_ImplVulkan_InitInfo info{};
         info.ApiVersion = VK_API_VERSION_1_0;
 
@@ -62,7 +53,7 @@ namespace Core
 
         info.PipelineInfoForViewports.Subpass = 0;
         info.PipelineInfoForViewports.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-        
+
         m_ViewportColorFormat = specification.ColorFormat;
 
         auto& viewportRenderingInfo = info.PipelineInfoForViewports.PipelineRenderingCreateInfo;
@@ -73,11 +64,8 @@ namespace Core
 
         info.CheckVkResultFn = [](VkResult result)
         {
-            ENGINE_CORE_ASSERT(
-                result >= VK_SUCCESS,
-                std::format(
-                    "ImGui Vulkan operation failed: {}",
-                    static_cast<int>(result)));
+            ENGINE_CORE_ASSERT(result >= VK_SUCCESS,
+                               std::format("ImGui Vulkan operation failed: {}", static_cast<int>(result)));
         };
 
         const bool functionsLoaded = ImGui_ImplVulkan_LoadFunctions(
@@ -88,24 +76,22 @@ namespace Core
                 return vkGetInstanceProcAddr(instance, name);
             },
             &info.Instance);
-        
-        ENGINE_CORE_ASSERT(functionsLoaded, 
-            "Failed to load ImGui Vulkan Functions!");
+
+        ENGINE_CORE_ASSERT(functionsLoaded, "Failed to load ImGui Vulkan Functions!");
 
         const bool initialized = ImGui_ImplVulkan_Init(&info);
-        ENGINE_CORE_ASSERT(initialized,
-            "Failed to initialize ImGui Vulkan Renderer!");
+        ENGINE_CORE_ASSERT(initialized, "Failed to initialize ImGui Vulkan Renderer!");
 
         m_Initialized = initialized;
     }
-    
+
     void VulkanImGuiRenderer::Shutdown()
     {
         if (!m_Initialized)
             return;
 
         m_TextureDescriptors.clear();
-        
+
         ImGui_ImplVulkan_Shutdown();
 
         m_Initialized = false;
@@ -113,38 +99,29 @@ namespace Core
 
     void VulkanImGuiRenderer::NewFrame()
     {
-        ENGINE_CORE_ASSERT(m_Initialized,
-            "ImGui Vulkan renderer is not initialized!");
+        ENGINE_CORE_ASSERT(m_Initialized, "ImGui Vulkan renderer is not initialized!");
 
         ImGui_ImplVulkan_NewFrame();
     }
-    
+
     void VulkanImGuiRenderer::Render(ImDrawData* drawData, VkCommandBuffer commandBuffer)
     {
-        ENGINE_CORE_ASSERT(m_Initialized,
-            "ImGui Vulkan renderer is not initialized!");
+        ENGINE_CORE_ASSERT(m_Initialized, "ImGui Vulkan renderer is not initialized!");
 
-        ENGINE_CORE_ASSERT(drawData != nullptr,
-            "ImGui draw data is missing!");
+        ENGINE_CORE_ASSERT(drawData != nullptr, "ImGui draw data is missing!");
 
-        ENGINE_CORE_ASSERT(commandBuffer != VK_NULL_HANDLE,
-            "ImGui rendering requires a command buffer!");
+        ENGINE_CORE_ASSERT(commandBuffer != VK_NULL_HANDLE, "ImGui rendering requires a command buffer!");
 
-        ImGui_ImplVulkan_RenderDrawData(
-            drawData,
-            commandBuffer);
+        ImGui_ImplVulkan_RenderDrawData(drawData, commandBuffer);
     }
 
-    ImTextureID VulkanImGuiRenderer::RegisterTexture(
-    const Texture2D& texture)
+    ImTextureID VulkanImGuiRenderer::RegisterTexture(const Texture2D& texture)
     {
-        ENGINE_CORE_ASSERT(m_Initialized,
-            "ImGui Vulkan renderer is not initialized!");
+        ENGINE_CORE_ASSERT(m_Initialized, "ImGui Vulkan renderer is not initialized!");
 
         const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
 
-        ENGINE_CORE_ASSERT(vulkanTexture != nullptr,
-            "Vulkan UI Renderer requires a Vulkan Texture!");
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "Vulkan UI Renderer requires a Vulkan Texture!");
 
         const VkImageView view = vulkanTexture->GetImageView();
 
@@ -153,30 +130,23 @@ namespace Core
         if (found != m_TextureDescriptors.end())
             return (ImTextureID)found->second;
 
-        const VkDescriptorSet descriptor = ImGui_ImplVulkan_AddTexture(
-            view,
-            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-        
-        ENGINE_CORE_ASSERT(descriptor != VK_NULL_HANDLE,
-            "Failed to register ImGui Texture!");
+        const VkDescriptorSet descriptor = ImGui_ImplVulkan_AddTexture(view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+        ENGINE_CORE_ASSERT(descriptor != VK_NULL_HANDLE, "Failed to register ImGui Texture!");
 
         m_TextureDescriptors.emplace(view, descriptor);
 
         return (ImTextureID)descriptor;
     }
 
-    void VulkanImGuiRenderer::UnregisterTexture(
-    const Texture2D& texture)
+    void VulkanImGuiRenderer::UnregisterTexture(const Texture2D& texture)
     {
-        ENGINE_CORE_ASSERT(m_Initialized,
-            "ImGui Vulkan renderer is not initialized!");
-        
-        const auto* vulkanTexture =
-        dynamic_cast<const VulkanTexture2D*>(&texture);
+        ENGINE_CORE_ASSERT(m_Initialized, "ImGui Vulkan renderer is not initialized!");
 
-        ENGINE_CORE_ASSERT(vulkanTexture != nullptr,
-            "Vulkan UI renderer requires a Vulkan texture!");
-        
+        const auto* vulkanTexture = dynamic_cast<const VulkanTexture2D*>(&texture);
+
+        ENGINE_CORE_ASSERT(vulkanTexture != nullptr, "Vulkan UI renderer requires a Vulkan texture!");
+
         const auto found = m_TextureDescriptors.find(vulkanTexture->GetImageView());
 
         if (found == m_TextureDescriptors.end())

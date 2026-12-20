@@ -1,13 +1,14 @@
 #pragma once
 #include "RendererAPI.h"
 
-namespace Core 
+namespace Core
 {
-    class Renderer 
+    class Renderer
     {
     public:
         static void SetAPI(RendererAPI api) { s_API = api; }
         static RendererAPI GetAPI() { return s_API; }
+
     private:
         static RendererAPI s_API;
     };

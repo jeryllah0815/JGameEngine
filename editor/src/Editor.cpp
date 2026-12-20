@@ -19,15 +19,14 @@ namespace Editor
             : Core::Application("JGame Editor", args)
         {
         }
+
     protected:
         void OnInit() override
         {
             m_Scene = Core::CreateUnique<DemoScene>(GetGraphicsContext());
-            
+
             GetCamera().SetView(
-                Core::Math::Vec3{1.5f, 1.0f, 3.5f},
-                Core::Math::Vec3{0.0f},
-                Core::Math::Vec3{0.0f, 1.0f, 0.0f});
+                Core::Math::Vec3{1.5f, 1.0f, 3.5f}, Core::Math::Vec3{0.0f}, Core::Math::Vec3{0.0f, 1.0f, 0.0f});
 
             SetCameraInputEnabled(false);
 
@@ -41,10 +40,7 @@ namespace Editor
             m_Panels.push_back(std::move(viewport));
             m_Panels.push_back(Core::CreateUnique<ConsolePanel>());
         }
-        void OnUpdate(float deltaTimeSeconds) override
-        {
-            m_Scene->Update(deltaTimeSeconds);
-        }
+        void OnUpdate(float deltaTimeSeconds) override { m_Scene->Update(deltaTimeSeconds); }
 
         void OnImGuiRender() override
         {
@@ -52,12 +48,9 @@ namespace Editor
             {
                 if (ImGui::BeginMenu("Window"))
                 {
-                    for(const auto& panel : m_Panels)
+                    for (const auto& panel : m_Panels)
                     {
-                        if (ImGui::MenuItem(
-                            panel->GetName().c_str(),
-                            nullptr,
-                            panel->IsOpen()))
+                        if (ImGui::MenuItem(panel->GetName().c_str(), nullptr, panel->IsOpen()))
                         {
                             panel->SetOpen(!panel->IsOpen());
                         }
@@ -67,9 +60,7 @@ namespace Editor
                 ImGui::EndMainMenuBar();
             }
 
-            ImGui::DockSpaceOverViewport(
-                0,
-                ImGui::GetMainViewport());
+            ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
 
             m_ViewportPanel->SetMouseLookActive(IsCameraMouseLookActive());
 
@@ -81,20 +72,18 @@ namespace Editor
             if (m_ViewportPanel->ShouldStartMouseLook())
                 StartCameraMouseLook();
         }
-        
+
         void OnShutdown() override
         {
             m_Panels.clear();
             m_ViewportPanel = nullptr;
-            
+
             m_Scene.reset();
         }
 
-        std::span<const Core::DrawCommand> GetDrawCommands() const override
-        {
-            return m_Scene->GetDrawCommands();
-        }
-    private:   
+        std::span<const Core::DrawCommand> GetDrawCommands() const override { return m_Scene->GetDrawCommands(); }
+
+    private:
         Core::Unique<DemoScene> m_Scene;
         std::vector<Core::Unique<EditorPanel>> m_Panels;
 
@@ -102,12 +91,12 @@ namespace Editor
     };
 }
 
-int main(int argc, char** argv) 
+int main(int argc, char** argv)
 {
     Editor::EditorApplication app({argc, argv});
 
     app.Init();
     app.Run();
-    
+
     return 0;
 }

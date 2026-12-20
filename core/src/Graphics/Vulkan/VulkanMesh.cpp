@@ -13,41 +13,36 @@ namespace Core
 {
     namespace
     {
-        Unique<VulkanBuffer> CreateDeviceLocalBuffer(
-            VulkanDevice& vkDevice,
-            std::span<const std::byte> data,
-            VkBufferUsageFlags usage,
-            VkAccessFlags destinationAccess)
+        Unique<VulkanBuffer> CreateDeviceLocalBuffer(VulkanDevice& vkDevice,
+                                                     std::span<const std::byte> data,
+                                                     VkBufferUsageFlags usage,
+                                                     VkAccessFlags destinationAccess)
         {
-            ENGINE_CORE_ASSERT(!data.empty(),
-                "Buffer data cannot be empty!");
-            
+            ENGINE_CORE_ASSERT(!data.empty(), "Buffer data cannot be empty!");
+
             const VkDevice device = vkDevice.GetLogicalDevice();
             const VkPhysicalDevice physicalDevice = vkDevice.GetPhysicalDevice();
             const VkDeviceSize bufferSize = static_cast<VkDeviceSize>(data.size_bytes());
 
-            VulkanBuffer stagingBuffer(
-                device,
-                physicalDevice, 
-                bufferSize,
-                VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+            VulkanBuffer stagingBuffer(device,
+                                       physicalDevice,
+                                       bufferSize,
+                                       VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                                       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
             stagingBuffer.Upload(data.data(), bufferSize);
 
-            auto buffer = CreateUnique<VulkanBuffer>(
-                device,
-                physicalDevice,
-                bufferSize,
-                VK_BUFFER_USAGE_TRANSFER_DST_BIT | usage,
-                VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+            auto buffer = CreateUnique<VulkanBuffer>(device,
+                                                     physicalDevice,
+                                                     bufferSize,
+                                                     VK_BUFFER_USAGE_TRANSFER_DST_BIT | usage,
+                                                     VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
-            Vulkan::Utility::CopyBuffer(
-                vkDevice, 
-                stagingBuffer.GetHandle(),
-                buffer->GetHandle(),
-                bufferSize,
-                VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
-                destinationAccess);
+            Vulkan::Utility::CopyBuffer(vkDevice,
+                                        stagingBuffer.GetHandle(),
+                                        buffer->GetHandle(),
+                                        bufferSize,
+                                        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+                                        destinationAccess);
 
             return buffer;
         }
@@ -69,7 +64,7 @@ namespace Core
     }
 
     VulkanMesh::~VulkanMesh() = default;
-    
+
     void VulkanMesh::Bind(VkCommandBuffer commandBuffer) const
     {
         const VkBuffer vertexBuffer = m_VertexBuffer->GetHandle();
@@ -82,10 +77,7 @@ namespace Core
     void VulkanMesh::CreateVertexBuffer(VulkanDevice& vkDevice, std::span<const Vertex> vertices)
     {
         m_VertexBuffer = CreateDeviceLocalBuffer(
-            vkDevice, 
-            std::as_bytes(vertices),
-            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-            VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT);
+            vkDevice, std::as_bytes(vertices), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT);
     }
 
     void VulkanMesh::CreateIndexBuffer(VulkanDevice& vkDevice, std::span<const uint32_t> indices)
@@ -93,9 +85,6 @@ namespace Core
         m_IndexCount = static_cast<uint32_t>(indices.size());
 
         m_IndexBuffer = CreateDeviceLocalBuffer(
-            vkDevice,
-            std::as_bytes(indices),
-            VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
-            VK_ACCESS_INDEX_READ_BIT);
+            vkDevice, std::as_bytes(indices), VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_ACCESS_INDEX_READ_BIT);
     }
 }

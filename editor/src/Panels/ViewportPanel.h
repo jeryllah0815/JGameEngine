@@ -19,11 +19,14 @@ namespace Editor
         bool IsCameraInputEnabled() const { return m_CameraInputEnabled; }
         bool ShouldStartMouseLook() const { return m_StartMouseLook; }
         Core::WindowHandle GetInputWindow() const { return m_InputWindow; }
+
     protected:
         void OnDraw() override;
         void OnHidden() override;
+
     private:
         void ResetInteractionState();
+
     private:
         Core::GraphicsContext& m_GraphicsContext;
         Core::WindowHandle m_InputWindow;

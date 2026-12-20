@@ -6,8 +6,9 @@ namespace Editor
 {
     class InspectorPanel final : public EditorPanel
     {
-    public: 
+    public:
         InspectorPanel();
+
     protected:
         void OnDraw() override;
     };

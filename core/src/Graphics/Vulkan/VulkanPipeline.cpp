@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "VulkanPipeline.h"
 
-#include <cstddef> 
+#include <cstddef>
 #include <fstream>
 
 #include "Graphics/Vertex.h"
@@ -20,24 +20,20 @@ namespace Core
         VkPipelineColorBlendStateCreateInfo colorBlend;
         VkPipelineDynamicStateCreateInfo dynamicState;
     };
-    
-    void VulkanPipeline::Init(
-        VkDevice device, 
-        VkFormat colorFormat, 
-        VkFormat depthFormat, 
-        VkSampleCountFlagBits samples,
-        const VulkanShader& shader,
-        VkImageLayout finalColorLayout)
+
+    void VulkanPipeline::Init(VkDevice device,
+                              VkFormat colorFormat,
+                              VkFormat depthFormat,
+                              VkSampleCountFlagBits samples,
+                              const VulkanShader& shader,
+                              VkImageLayout finalColorLayout)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Pipeline requires a valid device!");
-        ENGINE_CORE_ASSERT(
-            m_Pipeline == VK_NULL_HANDLE &&
-            m_PipelineLayout == VK_NULL_HANDLE &&
-            m_RenderPass == VK_NULL_HANDLE &&
-            m_DescriptorSetLayout == VK_NULL_HANDLE &&
-            m_TextureDescriptorSetLayout == VK_NULL_HANDLE,
-            "Shutdown the existing pipeline before initializing!");
-        
+        ENGINE_CORE_ASSERT(m_Pipeline == VK_NULL_HANDLE && m_PipelineLayout == VK_NULL_HANDLE &&
+                               m_RenderPass == VK_NULL_HANDLE && m_DescriptorSetLayout == VK_NULL_HANDLE &&
+                               m_TextureDescriptorSetLayout == VK_NULL_HANDLE,
+                           "Shutdown the existing pipeline before initializing!");
+
         m_Device = device;
         m_Samples = samples;
 
@@ -46,7 +42,7 @@ namespace Core
         uniformBinding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
         uniformBinding.descriptorCount = 1;
         uniformBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
-        
+
         VkDescriptorSetLayoutBinding textureBinding{};
         textureBinding.binding = 0;
         textureBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -56,15 +52,12 @@ namespace Core
         VkDescriptorSetLayoutCreateInfo descriptorLayoutInfo{};
         descriptorLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
         descriptorLayoutInfo.bindingCount = 1;
-        
+
         descriptorLayoutInfo.pBindings = &uniformBinding;
         VkResult result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_DescriptorSetLayout);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create camera descriptor set layout!");
-        
-        std::array<VkDescriptorSetLayoutBinding, 2> textureBindings {
-            textureBinding,
-            textureBinding
-        };
+
+        std::array<VkDescriptorSetLayoutBinding, 2> textureBindings{textureBinding, textureBinding};
         textureBindings[1].binding = 1;
 
         descriptorLayoutInfo.bindingCount = static_cast<uint32_t>(textureBindings.size());
@@ -76,45 +69,45 @@ namespace Core
 
         m_PipelineLayout = CreatePipelineLayout(device);
         m_RenderPass = CreateRenderPass(device, colorFormat, depthFormat, finalColorLayout);
-        
+
         auto colorAttachment = ConfigureColorBlendAttachmentState();
         PipelineCreateConfig config{};
-        config.vertexInput    = ConfigureVertexInputInfo();
-        config.inputAssembly  = ConfigureInputAssemInfo();
-        config.viewport       = ConfigureViewportStateInfo();
-        config.rasterizer     = ConfigureRasterizerInfo();
-        config.multisampling  = ConfigureMultiSamplingInfo();
-        config.depthStencil   = ConfigureDepthStencilInfo();
-        config.colorBlend     = ConfigureColorBlendStateInfo(colorAttachment);
-        config.dynamicState   = ConfigureDynamicStateInfo();
+        config.vertexInput = ConfigureVertexInputInfo();
+        config.inputAssembly = ConfigureInputAssemInfo();
+        config.viewport = ConfigureViewportStateInfo();
+        config.rasterizer = ConfigureRasterizerInfo();
+        config.multisampling = ConfigureMultiSamplingInfo();
+        config.depthStencil = ConfigureDepthStencilInfo();
+        config.colorBlend = ConfigureColorBlendStateInfo(colorAttachment);
+        config.dynamicState = ConfigureDynamicStateInfo();
 
         VkGraphicsPipelineCreateInfo pipelineInfo{};
         pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
         pipelineInfo.stageCount = shaderStages.size();
         pipelineInfo.pStages = shaderStages.data();
-        pipelineInfo.pVertexInputState   = &config.vertexInput;
+        pipelineInfo.pVertexInputState = &config.vertexInput;
         pipelineInfo.pInputAssemblyState = &config.inputAssembly;
-        pipelineInfo.pViewportState      = &config.viewport;
+        pipelineInfo.pViewportState = &config.viewport;
         pipelineInfo.pRasterizationState = &config.rasterizer;
-        pipelineInfo.pMultisampleState   = &config.multisampling;
-        pipelineInfo.pDepthStencilState  = &config.depthStencil;
-        pipelineInfo.pColorBlendState    = &config.colorBlend;
-        pipelineInfo.pDynamicState       = &config.dynamicState;
+        pipelineInfo.pMultisampleState = &config.multisampling;
+        pipelineInfo.pDepthStencilState = &config.depthStencil;
+        pipelineInfo.pColorBlendState = &config.colorBlend;
+        pipelineInfo.pDynamicState = &config.dynamicState;
         pipelineInfo.layout = m_PipelineLayout;
         pipelineInfo.renderPass = m_RenderPass;
         pipelineInfo.subpass = 0;
         pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
-        pipelineInfo.basePipelineIndex = -1; 
+        pipelineInfo.basePipelineIndex = -1;
 
         result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &m_Pipeline);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create graphics pipeline!");
     }
 
     void VulkanPipeline::Shutdown()
-    {   
+    {
         if (m_Device == VK_NULL_HANDLE)
             return;
-        
+
         vkDestroyPipeline(m_Device, m_Pipeline, nullptr);
         vkDestroyPipelineLayout(m_Device, m_PipelineLayout, nullptr);
         vkDestroyDescriptorSetLayout(m_Device, m_DescriptorSetLayout, nullptr);
@@ -145,36 +138,29 @@ namespace Core
         materialRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
         materialRange.offset = static_cast<uint32_t>(sizeof(Math::Mat4));
         materialRange.size = static_cast<uint32_t>(sizeof(Math::Vec4));
-        
-        const std::array<VkPushConstantRange, 2> pushConstantRanges = {
-            modelRange,
-            materialRange
-        };
 
-        const std::array<VkDescriptorSetLayout, 2> setLayouts = {
-            m_DescriptorSetLayout,
-            m_TextureDescriptorSetLayout
-        };
+        const std::array<VkPushConstantRange, 2> pushConstantRanges = {modelRange, materialRange};
+
+        const std::array<VkDescriptorSetLayout, 2> setLayouts = {m_DescriptorSetLayout, m_TextureDescriptorSetLayout};
 
         VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
         pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        pipelineLayoutInfo.setLayoutCount = static_cast<uint32_t>(setLayouts.size()); 
+        pipelineLayoutInfo.setLayoutCount = static_cast<uint32_t>(setLayouts.size());
         pipelineLayoutInfo.pSetLayouts = setLayouts.data();
         pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstantRanges.size());
         pipelineLayoutInfo.pPushConstantRanges = pushConstantRanges.data();
 
         VkPipelineLayout layout = VK_NULL_HANDLE;
-        if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &layout) != VK_SUCCESS) 
+        if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &layout) != VK_SUCCESS)
             ENGINE_CORE_ASSERT(false, "Failed to create pipeline layout!");
 
         return layout;
     }
 
-    VkRenderPass VulkanPipeline::CreateRenderPass(
-        VkDevice device, 
-        VkFormat colorFormat, 
-        VkFormat depthFormat,
-        VkImageLayout finalColorLayout)
+    VkRenderPass VulkanPipeline::CreateRenderPass(VkDevice device,
+                                                  VkFormat colorFormat,
+                                                  VkFormat depthFormat,
+                                                  VkImageLayout finalColorLayout)
     {
         const bool multisampled = m_Samples != VK_SAMPLE_COUNT_1_BIT;
 
@@ -227,16 +213,12 @@ namespace Core
         subpass.pDepthStencilAttachment = &depthAttachmentRef;
         subpass.pResolveAttachments = multisampled ? &resolveAttachmentRef : nullptr;
 
-        const VkPipelineStageFlags attachmentStages = 
-            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
-            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-            VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+        const VkPipelineStageFlags attachmentStages = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+                                                      VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+                                                      VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
 
         const std::array<VkAttachmentDescription, 3> attachments = {
-            colorAttachment,
-            depthAttachment,
-            resolveAttachment
-        };
+            colorAttachment, depthAttachment, resolveAttachment};
 
         VkSubpassDependency dependency{};
         dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
@@ -244,19 +226,15 @@ namespace Core
         dependency.srcStageMask = attachmentStages;
         dependency.dstStageMask = attachmentStages;
 
-        dependency.srcAccessMask = 
-            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-        dependency.dstAccessMask = 
-            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
-            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        dependency.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
+                                   VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
         const bool sampledOutput = finalColorLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    
+
         std::array<VkSubpassDependency, 2> dependencies{};
         dependencies[0] = dependency;
-        
+
         if (sampledOutput)
         {
             auto& outputDependency = dependencies[1];
@@ -277,9 +255,9 @@ namespace Core
         renderPassInfo.pSubpasses = &subpass;
         renderPassInfo.dependencyCount = sampledOutput ? 2u : 1u;
         renderPassInfo.pDependencies = dependencies.data();
-        
+
         VkRenderPass renderPass = VK_NULL_HANDLE;
-        if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) 
+        if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS)
             ENGINE_CORE_ASSERT(false, "Failed to create render pass!");
 
         return renderPass;
@@ -287,8 +265,6 @@ namespace Core
 
     VkPipelineDynamicStateCreateInfo VulkanPipeline::ConfigureDynamicStateInfo()
     {
-        
-
         VkPipelineDynamicStateCreateInfo dynamicState{};
         dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
         dynamicState.dynamicStateCount = m_DynamicStates.size();
@@ -307,7 +283,7 @@ namespace Core
         m_VertexAttributes[0].location = 0;
         m_VertexAttributes[0].format = VK_FORMAT_R32G32B32_SFLOAT;
         m_VertexAttributes[0].offset = offsetof(Vertex, Position);
-        
+
         m_VertexAttributes[1].binding = 0;
         m_VertexAttributes[1].location = 1;
         m_VertexAttributes[1].format = VK_FORMAT_R32G32B32_SFLOAT;
@@ -328,7 +304,6 @@ namespace Core
         m_VertexAttributes[4].format = VK_FORMAT_R32G32B32A32_SFLOAT;
         m_VertexAttributes[4].offset = offsetof(Vertex, Tangent);
 
-
         VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
         vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
         vertexInputInfo.vertexBindingDescriptionCount = 1;
@@ -337,7 +312,7 @@ namespace Core
         vertexInputInfo.pVertexAttributeDescriptions = m_VertexAttributes.data();
         return vertexInputInfo;
     }
-    
+
     VkPipelineInputAssemblyStateCreateInfo VulkanPipeline::ConfigureInputAssemInfo()
     {
         VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
@@ -371,7 +346,7 @@ namespace Core
         rasterizer.depthBiasEnable = VK_FALSE;
         rasterizer.depthBiasConstantFactor = 0.0f;
         rasterizer.depthBiasClamp = 0.0f;
-        rasterizer.depthBiasSlopeFactor = 0.0f; 
+        rasterizer.depthBiasSlopeFactor = 0.0f;
 
         return rasterizer;
     }
@@ -406,12 +381,12 @@ namespace Core
 
         return info;
     }
-    
+
     VkPipelineColorBlendAttachmentState VulkanPipeline::ConfigureColorBlendAttachmentState()
     {
         VkPipelineColorBlendAttachmentState colorBlendAttachment{};
-        colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
-                                              VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+        colorBlendAttachment.colorWriteMask =
+            VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
         colorBlendAttachment.blendEnable = VK_FALSE;
         colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;
         colorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ZERO;
@@ -423,7 +398,8 @@ namespace Core
         return colorBlendAttachment;
     }
 
-    VkPipelineColorBlendStateCreateInfo VulkanPipeline::ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorBlendAttachment)
+    VkPipelineColorBlendStateCreateInfo VulkanPipeline::ConfigureColorBlendStateInfo(
+        const VkPipelineColorBlendAttachmentState& colorBlendAttachment)
     {
         VkPipelineColorBlendStateCreateInfo colorBlending{};
         colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
@@ -431,10 +407,10 @@ namespace Core
         colorBlending.logicOp = VK_LOGIC_OP_COPY;
         colorBlending.attachmentCount = 1;
         colorBlending.pAttachments = &colorBlendAttachment;
-        colorBlending.blendConstants[0] = 0.0f; 
-        colorBlending.blendConstants[1] = 0.0f; 
-        colorBlending.blendConstants[2] = 0.0f; 
-        colorBlending.blendConstants[3] = 0.0f; 
+        colorBlending.blendConstants[0] = 0.0f;
+        colorBlending.blendConstants[1] = 0.0f;
+        colorBlending.blendConstants[2] = 0.0f;
+        colorBlending.blendConstants[3] = 0.0f;
         return colorBlending;
     }
 }

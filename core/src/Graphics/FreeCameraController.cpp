@@ -16,26 +16,15 @@
 
 namespace Core
 {
-    FreeCameraController::FreeCameraController(
-    Window& window,
-    EventDispatcher& dispatcher)
-    : m_Window(window.GetHandle()),
-      m_Dispatcher(dispatcher)
+    FreeCameraController::FreeCameraController(Window& window, EventDispatcher& dispatcher)
+        : m_Window(window.GetHandle())
+        , m_Dispatcher(dispatcher)
     {
         m_Subscriptions.reserve(3);
 
-        for (const EventType type : {
-            EventType::MouseButtonReleased,
-            EventType::KeyPressed,
-            EventType::WindowLostFocus
-        })
+        for (const EventType type : {EventType::MouseButtonReleased, EventType::KeyPressed, EventType::WindowLostFocus})
         {
-            const ListenerID id = m_Dispatcher.Subscribe(
-                type,
-                [this](Event& event)
-                {
-                    OnEvent(event);
-                });
+            const ListenerID id = m_Dispatcher.Subscribe(type, [this](Event& event) { OnEvent(event); });
 
             m_Subscriptions.emplace_back(type, id);
         }
@@ -51,14 +40,12 @@ namespace Core
 
     void FreeCameraController::Update(PerspectiveCamera& camera, float deltaTimeSeconds)
     {
-        ENGINE_CORE_ASSERT(
-            std::isfinite(deltaTimeSeconds) &&
-            deltaTimeSeconds >= 0.0f,
-            "Camera delta time must be finite and nonnegative!");
+        ENGINE_CORE_ASSERT(std::isfinite(deltaTimeSeconds) && deltaTimeSeconds >= 0.0f,
+                           "Camera delta time must be finite and nonnegative!");
 
         if (!m_Window.HasInputFocus())
         {
-            if(IsMouseLookActive())
+            if (IsMouseLookActive())
                 SetMouseLookActive(false);
 
             return;
@@ -106,11 +93,7 @@ namespace Core
 
         const Math::Vec3 position = camera.GetPosition() + displacement;
 
-        camera.SetView(
-            position,
-            position + forward,
-            cameraUp
-        );
+        camera.SetView(position, position + forward, cameraUp);
     }
 
     void FreeCameraController::SetInputEnabled(bool enabled)
@@ -123,7 +106,7 @@ namespace Core
 
     void FreeCameraController::SetInputWindow(WindowHandle window)
     {
-        if(window.GetID() == m_Window.GetID())
+        if (window.GetID() == m_Window.GetID())
             return;
 
         SetMouseLookActive(false);
@@ -133,9 +116,7 @@ namespace Core
 
     void FreeCameraController::StartMouseLook()
     {
-        if (!m_InputEnabled ||
-            !m_Window.HasInputFocus() ||
-            !Input::IsMouseButtonPressed(Mouse::Right))
+        if (!m_InputEnabled || !m_Window.HasInputFocus() || !Input::IsMouseButtonPressed(Mouse::Right))
         {
             return;
         }
@@ -153,36 +134,34 @@ namespace Core
     {
         switch (event.type)
         {
-            case EventType::MouseButtonReleased:
-            {
-                const auto& mouseEvent =
-                    static_cast<const MouseButtonReleasedEvent&>(event);
+        case EventType::MouseButtonReleased:
+        {
+            const auto& mouseEvent = static_cast<const MouseButtonReleasedEvent&>(event);
 
-                if (mouseEvent.button == Mouse::Right)
-                    SetMouseLookActive(false);
-
-                break;
-            }
-
-            case EventType::KeyPressed:
-            {
-                const auto& keyEvent =
-                    static_cast<const KeyPressedEvent&>(event);
-
-                if (keyEvent.keycode == Key::Escape)
-                    SetMouseLookActive(false);
-
-                break;
-            }
-
-            case EventType::WindowLostFocus:
-            {
+            if (mouseEvent.button == Mouse::Right)
                 SetMouseLookActive(false);
-                break;
-            }
 
-            default:
-                break;
+            break;
+        }
+
+        case EventType::KeyPressed:
+        {
+            const auto& keyEvent = static_cast<const KeyPressedEvent&>(event);
+
+            if (keyEvent.keycode == Key::Escape)
+                SetMouseLookActive(false);
+
+            break;
+        }
+
+        case EventType::WindowLostFocus:
+        {
+            SetMouseLookActive(false);
+            break;
+        }
+
+        default:
+            break;
         }
     }
 
@@ -217,18 +196,11 @@ namespace Core
 
         const float cosPitch = Math::Cos(pitch);
 
-        const Math::Vec3 forward = Math::Normalize(
-            Math::Vec3{
-                cosPitch * Math::Cos(yaw),
-                Math::Sin(pitch),
-                cosPitch * Math::Sin(yaw)
-            });
+        const Math::Vec3 forward =
+            Math::Normalize(Math::Vec3{cosPitch * Math::Cos(yaw), Math::Sin(pitch), cosPitch * Math::Sin(yaw)});
 
         const Math::Vec3 position = camera.GetPosition();
 
-        camera.SetView(
-            position,
-            position + forward,
-            Math::Vec3{0.0f, 1.0f, 0.0f});
+        camera.SetView(position, position + forward, Math::Vec3{0.0f, 1.0f, 0.0f});
     }
 }

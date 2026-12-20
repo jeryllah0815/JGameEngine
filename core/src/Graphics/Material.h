@@ -13,12 +13,15 @@ namespace Core
     {
     public:
         virtual ~Material() = default;
-    
+
         const MaterialProperties& GetProperties() const { return m_Properties; }
+
     protected:
         explicit Material(const MaterialProperties& properties)
             : m_Properties(properties)
-            { }
+        {
+        }
+
     private:
         MaterialProperties m_Properties;
     };

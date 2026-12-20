@@ -38,36 +38,30 @@ namespace Core
         void InitUI() override;
         void ShutdownUI() override;
 
-
-        Unique<Texture2D> CreateTexture2D(
-            const ImageData& imageData,
-            TextureColorSpace colorSpace = TextureColorSpace::SRGB) override;
+        Unique<Texture2D> CreateTexture2D(const ImageData& imageData,
+                                          TextureColorSpace colorSpace = TextureColorSpace::SRGB) override;
         Unique<Mesh> CreateMesh(const MeshData& meshData) override;
-        Unique<Material> CreateMaterial(
-            const Texture2D& texture,
-            const Texture2D& normalTexture,
-            const MaterialProperties& properties = {}) override;
+        Unique<Material> CreateMaterial(const Texture2D& texture,
+                                        const Texture2D& normalTexture,
+                                        const MaterialProperties& properties = {}) override;
 
         bool NeedsUIRebuild() const override;
         const Texture2D& GetSceneColorTexture() const override;
         UIRenderer& GetUIRenderer() override;
+
     private:
         void CreateInstance();
-        void RecordCommandBuffer(
-            uint32_t imageIndex,
-            VulkanFrameResource& frame,
-            std::span<const DrawCommand> draws,
-            bool renderMainWindow);
-        void RecordScenePass(
-            VkCommandBuffer commandBuffer,
-            const VulkanPipeline& pipeline,
-            VkFramebuffer framebuffer,
-            VkExtent2D extent,
-            const VulkanFrameResource& frame,
-            std::span<const DrawCommand> draws);
-        void RecordUIPass(
-            VkCommandBuffer commandBuffer,
-            uint32_t imageIndex);
+        void RecordCommandBuffer(uint32_t imageIndex,
+                                 VulkanFrameResource& frame,
+                                 std::span<const DrawCommand> draws,
+                                 bool renderMainWindow);
+        void RecordScenePass(VkCommandBuffer commandBuffer,
+                             const VulkanPipeline& pipeline,
+                             VkFramebuffer framebuffer,
+                             VkExtent2D extent,
+                             const VulkanFrameResource& frame,
+                             std::span<const DrawCommand> draws);
+        void RecordUIPass(VkCommandBuffer commandBuffer, uint32_t imageIndex);
         void CreateFramebuffers();
         bool RecreateSwapchain();
         void CreateOffscreenResources();

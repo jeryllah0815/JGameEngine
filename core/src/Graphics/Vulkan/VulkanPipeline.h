@@ -14,13 +14,12 @@ namespace Core
         VulkanPipeline() = default;
         ~VulkanPipeline() = default;
 
-        void Init(
-            VkDevice device,
-            VkFormat colorFormat, 
-            VkFormat depthFormat, 
-            VkSampleCountFlagBits samples,
-            const VulkanShader& shader,
-            VkImageLayout finalColorLayout);
+        void Init(VkDevice device,
+                  VkFormat colorFormat,
+                  VkFormat depthFormat,
+                  VkSampleCountFlagBits samples,
+                  const VulkanShader& shader,
+                  VkImageLayout finalColorLayout);
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }
@@ -36,11 +35,10 @@ namespace Core
 
     private:
         VkPipelineLayout CreatePipelineLayout(VkDevice device);
-        VkRenderPass CreateRenderPass(
-            VkDevice device, 
-            VkFormat colorFormat, 
-            VkFormat depthFormat,
-            VkImageLayout finalColorLayout);
+        VkRenderPass CreateRenderPass(VkDevice device,
+                                      VkFormat colorFormat,
+                                      VkFormat depthFormat,
+                                      VkImageLayout finalColorLayout);
 
         VkPipelineDynamicStateCreateInfo ConfigureDynamicStateInfo();
         VkPipelineVertexInputStateCreateInfo ConfigureVertexInputInfo();
@@ -50,8 +48,9 @@ namespace Core
         VkPipelineMultisampleStateCreateInfo ConfigureMultiSamplingInfo();
         VkPipelineDepthStencilStateCreateInfo ConfigureDepthStencilInfo();
         VkPipelineColorBlendAttachmentState ConfigureColorBlendAttachmentState();
-        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(const VkPipelineColorBlendAttachmentState& colorBlendAttachment);
-        
+        VkPipelineColorBlendStateCreateInfo ConfigureColorBlendStateInfo(
+            const VkPipelineColorBlendAttachmentState& colorBlendAttachment);
+
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
 
@@ -59,17 +58,14 @@ namespace Core
         VkPipelineLayout m_PipelineLayout = VK_NULL_HANDLE;
         VkRenderPass m_RenderPass = VK_NULL_HANDLE;
 
-        VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;    
+        VkDescriptorSetLayout m_DescriptorSetLayout = VK_NULL_HANDLE;
         VkDescriptorSetLayout m_TextureDescriptorSetLayout = VK_NULL_HANDLE;
 
-        std::vector<VkDynamicState> m_DynamicStates = { 
-            VK_DYNAMIC_STATE_VIEWPORT, 
-            VK_DYNAMIC_STATE_SCISSOR 
-        };
+        std::vector<VkDynamicState> m_DynamicStates = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
 
         VkVertexInputBindingDescription m_VertexBindings{};
-        std::array<VkVertexInputAttributeDescription, 5> m_VertexAttributes;  
-        
+        std::array<VkVertexInputAttributeDescription, 5> m_VertexAttributes;
+
         VkSampleCountFlagBits m_Samples = VK_SAMPLE_COUNT_1_BIT;
     };
 }

@@ -12,12 +12,18 @@ if errorlevel 1 (
 
 echo Formatting JGameEngine...
 
-for %%D in (core\src editor\src) do (
-    for /r %%D %%F in (*.h *.hpp *.cpp) do (
-        clang-format -i --style=file "%%F"
-        if errorlevel 1 exit /b 1
-    )
+echo Formatting Core...
+for /r "core\src" %%F in (*.h *.hpp *.cpp) do (
+    clang-format -i --style=file "%%F"
+    if errorlevel 1 exit /b 1
+)
+
+echo Formatting Editor...
+for /r "editor\src" %%F in (*.h *.hpp *.cpp) do (
+    clang-format -i --style=file "%%F"
+    if errorlevel 1 exit /b 1
 )
 
 echo Formatting complete.
+
 endlocal

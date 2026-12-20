@@ -19,6 +19,7 @@ namespace Core
         VulkanSwapchainRenderPass& operator=(const VulkanSwapchainRenderPass&) = delete;
         VulkanSwapchainRenderPass(VulkanSwapchainRenderPass&&) = delete;
         VulkanSwapchainRenderPass& operator=(VulkanSwapchainRenderPass&&) = delete;
+
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
         VkRenderPass m_RenderPass = VK_NULL_HANDLE;

@@ -10,7 +10,7 @@
 #include "Graphics/Mesh.h"
 #include "Graphics/Texture2D.h"
 
-namespace Core 
+namespace Core
 {
     class GraphicsContext;
 }
@@ -31,6 +31,7 @@ namespace Editor
         DemoScene& operator=(const DemoScene&) = delete;
         DemoScene(DemoScene&&) = delete;
         DemoScene& operator=(DemoScene&&) = delete;
+
     private:
         Core::Unique<Core::Mesh> m_Mesh;
 

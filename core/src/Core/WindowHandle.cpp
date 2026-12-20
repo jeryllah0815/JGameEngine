@@ -18,11 +18,7 @@ namespace Core
 
         const bool success = SDL_SetWindowRelativeMouseMode(window, enabled);
 
-        ENGINE_CORE_ASSERT(
-            success,
-            std::format(
-                "Failed to change relative mouse mode: {}",
-                SDL_GetError()));
+        ENGINE_CORE_ASSERT(success, std::format("Failed to change relative mouse mode: {}", SDL_GetError()));
     }
 
     bool WindowHandle::IsValid() const
@@ -33,16 +29,14 @@ namespace Core
     bool WindowHandle::HasInputFocus() const
     {
         SDL_Window* window = ResolveWindow();
-        return window != nullptr &&
-            (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS) != 0;
+        return window != nullptr && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS) != 0;
     }
 
     bool WindowHandle::IsRelativeMouseModeEnabled() const
     {
         SDL_Window* window = ResolveWindow();
 
-        return window != nullptr &&
-            SDL_GetWindowRelativeMouseMode(window);
+        return window != nullptr && SDL_GetWindowRelativeMouseMode(window);
     }
 
     SDL_Window* WindowHandle::ResolveWindow() const

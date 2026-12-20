@@ -12,9 +12,10 @@ namespace Core
         ~VulkanCommandBuffer();
 
         VkCommandBuffer GetHandle() const { return m_CommandBuffer; }
-        //Prevent copying
+        // Prevent copying
         VulkanCommandBuffer(const VulkanCommandBuffer&) = delete;
         VulkanCommandBuffer& operator=(const VulkanCommandBuffer&) = delete;
+
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
         VkCommandPool m_CommandPool = VK_NULL_HANDLE;

@@ -7,40 +7,29 @@
 
 namespace Core
 {
-    VulkanMaterial::VulkanMaterial(
-        VkDevice device,
-        VkDescriptorSetLayout layout,
-        VkImageView imageView,
-        VkSampler sampler,
-        VkImageView normalImageView,
-        VkSampler normalSampler,
-        const MaterialProperties& properties)
+    VulkanMaterial::VulkanMaterial(VkDevice device,
+                                   VkDescriptorSetLayout layout,
+                                   VkImageView imageView,
+                                   VkSampler sampler,
+                                   VkImageView normalImageView,
+                                   VkSampler normalSampler,
+                                   const MaterialProperties& properties)
         : Material(properties)
         , m_Device(device)
     {
-        ENGINE_CORE_ASSERT(
-            device != VK_NULL_HANDLE &&
-            layout != VK_NULL_HANDLE &&
-            imageView != VK_NULL_HANDLE &&
-            sampler != VK_NULL_HANDLE &&
-            normalImageView != VK_NULL_HANDLE &&
-            normalSampler != VK_NULL_HANDLE,
-            "Material requires valid Vulkan resources!");
+        ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE && layout != VK_NULL_HANDLE && imageView != VK_NULL_HANDLE &&
+                               sampler != VK_NULL_HANDLE && normalImageView != VK_NULL_HANDLE &&
+                               normalSampler != VK_NULL_HANDLE,
+                           "Material requires valid Vulkan resources!");
 
-        ENGINE_CORE_ASSERT(
-            std::isfinite(properties.SpecularStrength) &&
-            properties.SpecularStrength >= 0.0f,
-            "Material specular strength must be finite and nonnegative!");
+        ENGINE_CORE_ASSERT(std::isfinite(properties.SpecularStrength) && properties.SpecularStrength >= 0.0f,
+                           "Material specular strength must be finite and nonnegative!");
 
-        ENGINE_CORE_ASSERT(
-            std::isfinite(properties.Shininess) &&
-            properties.Shininess > 0.0f,
-            "Material shininess must be finite and positive!");
+        ENGINE_CORE_ASSERT(std::isfinite(properties.Shininess) && properties.Shininess > 0.0f,
+                           "Material shininess must be finite and positive!");
 
-        ENGINE_CORE_ASSERT(
-            std::isfinite(properties.NormalStrength) &&
-            properties.NormalStrength >= 0.0f,
-            "Material normal strength must be finite and nonnegative!");
+        ENGINE_CORE_ASSERT(std::isfinite(properties.NormalStrength) && properties.NormalStrength >= 0.0f,
+                           "Material normal strength must be finite and nonnegative!");
 
         VkDescriptorPoolSize poolSize{};
         poolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -52,11 +41,7 @@ namespace Core
         poolInfo.pPoolSizes = &poolSize;
         poolInfo.maxSets = 1;
 
-        VkResult result = vkCreateDescriptorPool(
-            m_Device, 
-            &poolInfo, 
-            nullptr, 
-            &m_DescriptorPool);  
+        VkResult result = vkCreateDescriptorPool(m_Device, &poolInfo, nullptr, &m_DescriptorPool);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create material descriptor pool!");
 
         VkDescriptorSetAllocateInfo allocateInfo{};
@@ -67,7 +52,7 @@ namespace Core
 
         result = vkAllocateDescriptorSets(m_Device, &allocateInfo, &m_DescriptorSet);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to allocate material descriptor set!");
-        
+
         std::array<VkDescriptorImageInfo, 2> imageInfos{};
 
         imageInfos[0].imageView = imageView;
@@ -91,22 +76,14 @@ namespace Core
             write.pImageInfo = &imageInfos[binding];
         }
 
-        vkUpdateDescriptorSets(
-            m_Device, 
-            static_cast<uint32_t>(writes.size()), 
-            writes.data(), 
-            0, 
-            nullptr);
+        vkUpdateDescriptorSets(m_Device, static_cast<uint32_t>(writes.size()), writes.data(), 0, nullptr);
     }
 
     VulkanMaterial::~VulkanMaterial()
     {
         if (m_DescriptorPool != VK_NULL_HANDLE)
         {
-            vkDestroyDescriptorPool(
-                m_Device,
-                m_DescriptorPool,
-                nullptr);
+            vkDestroyDescriptorPool(m_Device, m_DescriptorPool, nullptr);
         }
     }
 }

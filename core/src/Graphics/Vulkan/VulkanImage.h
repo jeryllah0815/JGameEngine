@@ -8,16 +8,15 @@ namespace Core
     class VulkanImage
     {
     public:
-        VulkanImage(
-            VkDevice device,
-            VkPhysicalDevice physicalDevice,
-            uint32_t width, 
-            uint32_t height,
-            VkFormat format,
-            VkImageUsageFlags usage,
-            VkImageAspectFlags aspect,
-            uint32_t mipLevels = 1,
-            VkSampleCountFlagBits sampleCount = VK_SAMPLE_COUNT_1_BIT);
+        VulkanImage(VkDevice device,
+                    VkPhysicalDevice physicalDevice,
+                    uint32_t width,
+                    uint32_t height,
+                    VkFormat format,
+                    VkImageUsageFlags usage,
+                    VkImageAspectFlags aspect,
+                    uint32_t mipLevels = 1,
+                    VkSampleCountFlagBits sampleCount = VK_SAMPLE_COUNT_1_BIT);
 
         ~VulkanImage();
 
@@ -36,6 +35,7 @@ namespace Core
         VulkanImage& operator=(const VulkanImage&) = delete;
         VulkanImage(VulkanImage&&) = delete;
         VulkanImage& operator=(VulkanImage&&) = delete;
+
     private:
         VkDevice m_Device;
 

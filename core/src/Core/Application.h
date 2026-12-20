@@ -12,7 +12,7 @@
 
 union SDL_Event;
 
-namespace Core 
+namespace Core
 {
     class ImGuiLayer;
 
@@ -21,13 +21,10 @@ namespace Core
         int count = 0;
         char** Args = nullptr;
 
-        const char* operator[](int index) const
-        {
-            return Args[index];
-        }
+        const char* operator[](int index) const { return Args[index]; }
     };
 
-    class CORE_API Application 
+    class CORE_API Application
     {
     public:
         Application(const std::string& name = "Core Engine", CommandLineArgs args = CommandLineArgs());
@@ -35,6 +32,7 @@ namespace Core
 
         void Init();
         void Run();
+
     protected:
         virtual void OnInit() {}
         virtual void OnUpdate(float deltaTimeSeconds) {}
@@ -53,6 +51,7 @@ namespace Core
         void SetCameraInputWindow(WindowHandle window) { m_CameraController->SetInputWindow(window); }
         void StartCameraMouseLook() { m_CameraController->StartMouseLook(); }
         bool IsCameraMouseLookActive() const { return m_CameraController->IsMouseLookActive(); }
+
     private:
         void HandleEvent();
         void HandleEvent(const SDL_Event& event);
@@ -60,23 +59,23 @@ namespace Core
         void BuildUI();
         void DrawFrame();
         void OnWindowClose(Event& event);
-        
-        template <typename T, typename... Args>
-        void DispatchEvent(Args&&... args);
+
+        template <typename T, typename... Args> void DispatchEvent(Args&&... args);
+
     private:
         inline static bool s_HasInstance = false;
 
         std::string m_Name;
         CommandLineArgs m_CommandLineArgs;
-        
+
         Unique<Window> m_Window;
         Unique<EventDispatcher> m_EventDispatcher;
         Unique<GraphicsContext> m_GraphicsContext;
         Unique<ImGuiLayer> m_ImGuiLayer;
-        
+
         PerspectiveCamera m_Camera;
         Unique<FreeCameraController> m_CameraController;
-        
+
         bool m_IsRunning = false;
         float m_DeltaTimeSeconds = 0.0f;
     };

@@ -17,14 +17,7 @@ namespace Core::ImageLoader
 
         using DecodedPixels = std::unique_ptr<stbi_uc, decltype(&stbi_image_free)>;
 
-        DecodedPixels decoded(
-            stbi_load(
-                filepath.c_str(),
-                &width,
-                &height,
-                nullptr,
-                STBI_rgb_alpha),
-            &stbi_image_free);
+        DecodedPixels decoded(stbi_load(filepath.c_str(), &width, &height, nullptr, STBI_rgb_alpha), &stbi_image_free);
 
         ENGINE_CORE_ASSERT(decoded != nullptr, std::format("Failed to load image '{}'", filepath));
         ENGINE_CORE_ASSERT(width > 0 && height > 0, "Decoded image dimensions must be positive!");

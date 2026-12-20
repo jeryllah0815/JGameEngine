@@ -19,11 +19,10 @@ namespace Core
     class VulkanRenderTarget
     {
     public:
-        VulkanRenderTarget(
-            VulkanDevice& device,
-            VkRenderPass renderPass,
-            VkExtent2D extent,
-            const VulkanRenderTargetSpecification& specification);
+        VulkanRenderTarget(VulkanDevice& device,
+                           VkRenderPass renderPass,
+                           VkExtent2D extent,
+                           const VulkanRenderTargetSpecification& specification);
 
         ~VulkanRenderTarget();
 
@@ -34,6 +33,7 @@ namespace Core
         VulkanRenderTarget& operator=(const VulkanRenderTarget&) = delete;
         VulkanRenderTarget(VulkanRenderTarget&&) = delete;
         VulkanRenderTarget& operator=(VulkanRenderTarget&&) = delete;
+
     private:
         Unique<VulkanTexture2D> m_ColorTexture;
         Unique<VulkanImage> m_MSAAColorImage;

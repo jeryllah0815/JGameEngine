@@ -3,8 +3,8 @@
 
 namespace Core
 {
-    std::array<bool, Key::Count> Input::s_CurrentKeys = { false };
-    std::array<bool, 5> Input::s_CurrentMouseButtons = { false };
+    std::array<bool, Key::Count> Input::s_CurrentKeys = {false};
+    std::array<bool, 5> Input::s_CurrentMouseButtons = {false};
     float Input::s_MouseX = 0.0f;
     float Input::s_MouseY = 0.0f;
     float Input::s_MouseDeltaX = 0.0f;
@@ -48,7 +48,7 @@ namespace Core
         if (button == 0 || button > s_CurrentMouseButtons.size())
             return;
 
-        s_CurrentMouseButtons[button-1] = isPressed;
+        s_CurrentMouseButtons[button - 1] = isPressed;
     }
 
     bool Input::IsKeyPressed(KeyCode key)

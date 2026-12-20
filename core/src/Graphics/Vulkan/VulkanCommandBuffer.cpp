@@ -5,14 +5,14 @@
 namespace Core
 {
     VulkanCommandBuffer::VulkanCommandBuffer(VkDevice device, uint32_t queueFamilyIndex)
-    : m_Device(device)
+        : m_Device(device)
     {
         VkCommandPoolCreateInfo poolInfo{};
         poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
         poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
         poolInfo.queueFamilyIndex = queueFamilyIndex;
 
-        if(vkCreateCommandPool(m_Device, &poolInfo, nullptr, &m_CommandPool))
+        if (vkCreateCommandPool(m_Device, &poolInfo, nullptr, &m_CommandPool))
             ENGINE_CORE_ASSERT(false, "Failed to create Command Pool!");
 
         VkCommandBufferAllocateInfo bufferInfo{};
@@ -21,7 +21,7 @@ namespace Core
         bufferInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
         bufferInfo.commandBufferCount = 1;
 
-        if(vkAllocateCommandBuffers(m_Device, &bufferInfo, &m_CommandBuffer))
+        if (vkAllocateCommandBuffers(m_Device, &bufferInfo, &m_CommandBuffer))
         {
             vkDestroyCommandPool(m_Device, m_CommandPool, nullptr);
             m_CommandPool = VK_NULL_HANDLE;

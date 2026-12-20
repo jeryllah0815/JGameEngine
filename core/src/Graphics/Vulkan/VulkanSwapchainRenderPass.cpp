@@ -12,17 +12,11 @@ namespace Core
 
     void VulkanSwapchainRenderPass::Init(VkDevice device, VkFormat colorFormat)
     {
-        ENGINE_CORE_ASSERT(
-            device != VK_NULL_HANDLE,
-            "Swapchain render pass requires a valid device!");
+        ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Swapchain render pass requires a valid device!");
 
-        ENGINE_CORE_ASSERT(
-            colorFormat != VK_FORMAT_UNDEFINED,
-            "Swapchain render pass requires a color format!");
+        ENGINE_CORE_ASSERT(colorFormat != VK_FORMAT_UNDEFINED, "Swapchain render pass requires a color format!");
 
-        ENGINE_CORE_ASSERT(
-            m_RenderPass == VK_NULL_HANDLE,
-            "Shutdown the existing swapchain render pass first!");
+        ENGINE_CORE_ASSERT(m_RenderPass == VK_NULL_HANDLE, "Shutdown the existing swapchain render pass first!");
 
         m_Device = device;
 
@@ -60,15 +54,9 @@ namespace Core
         createInfo.pSubpasses = &subpass;
         createInfo.dependencyCount = 1;
         createInfo.pDependencies = &dependency;
-        
-        const VkResult result = vkCreateRenderPass(
-            m_Device,
-            &createInfo,
-            nullptr,
-            &m_RenderPass
-        );
-        ENGINE_CORE_ASSERT(result == VK_SUCCESS,
-            "Failed to create swapchain render pass!");
+
+        const VkResult result = vkCreateRenderPass(m_Device, &createInfo, nullptr, &m_RenderPass);
+        ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create swapchain render pass!");
     }
 
     void VulkanSwapchainRenderPass::Shutdown()

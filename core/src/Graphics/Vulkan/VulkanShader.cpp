@@ -15,15 +15,18 @@ namespace Core
     {
         switch (kind)
         {
-            case shaderc_glsl_vertex_shader:   return VK_SHADER_STAGE_VERTEX_BIT;
-            case shaderc_glsl_fragment_shader: return VK_SHADER_STAGE_FRAGMENT_BIT;
-            default: return VK_SHADER_STAGE_ALL;
+        case shaderc_glsl_vertex_shader:
+            return VK_SHADER_STAGE_VERTEX_BIT;
+        case shaderc_glsl_fragment_shader:
+            return VK_SHADER_STAGE_FRAGMENT_BIT;
+        default:
+            return VK_SHADER_STAGE_ALL;
         }
     }
 
     VulkanShader::VulkanShader(VkDevice device, const std::string& filepath)
-    : m_Device(device)
-    , m_FilePath(filepath)
+        : m_Device(device)
+        , m_FilePath(filepath)
     {
         ENGINE_CORE_ASSERT(m_Device != VK_NULL_HANDLE, "Cannot create a shader without a valid device!");
 
@@ -54,11 +57,11 @@ namespace Core
         std::string source((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
         ENGINE_CORE_ASSERT(!file.bad(), std::format("Failed while reading shader file '{}'", filepath));
 
-        ENGINE_CORE_ASSERT(!source.empty(), std::format("Shader file '{}' is empty",filepath));
+        ENGINE_CORE_ASSERT(!source.empty(), std::format("Shader file '{}' is empty", filepath));
         return source;
     }
 
-    //Parses a single file into .vert and .frag based on #type token
+    // Parses a single file into .vert and .frag based on #type token
     std::unordered_map<shaderc_shader_kind, std::string> VulkanShader::PreProcess(const std::string& source)
     {
         std::unordered_map<shaderc_shader_kind, std::string> shaderSources;
@@ -84,32 +87,28 @@ namespace Core
             {
                 ENGINE_CORE_ASSERT(false, std::format("Unknown shader type: {0}", type));
             }
-            ENGINE_CORE_ASSERT(!shaderSources.contains(kind), std::format("Duplicate shader stage '{}' in '{}'", type, m_FilePath));
+            ENGINE_CORE_ASSERT(!shaderSources.contains(kind),
+                               std::format("Duplicate shader stage '{}' in '{}'", type, m_FilePath));
 
             size_t nextLinePos = source.find_first_not_of("\r\n", eol);
-            ENGINE_CORE_ASSERT(nextLinePos != std::string::npos, std::format("Missing source for shader stage '{}' in '{}'", type, m_FilePath));
+            ENGINE_CORE_ASSERT(nextLinePos != std::string::npos,
+                               std::format("Missing source for shader stage '{}' in '{}'", type, m_FilePath));
 
             pos = source.find(typeToken, nextLinePos);
 
             const size_t length = pos == std::string::npos ? std::string::npos : pos - nextLinePos;
             std::string stageSource = source.substr(nextLinePos, length);
             ENGINE_CORE_ASSERT(stageSource.find_first_not_of(" \t\r\n") != std::string::npos,
-                std::format("Empty Shader Stage '{}' in '{}'", type, m_FilePath));
+                               std::format("Empty Shader Stage '{}' in '{}'", type, m_FilePath));
 
             shaderSources.emplace(kind, std::move(stageSource));
         }
 
-        ENGINE_CORE_ASSERT(
-            shaderSources.contains(shaderc_glsl_vertex_shader),
-            std::format(
-                "Shader '{}' is missing its vertex stage",
-                m_FilePath));
+        ENGINE_CORE_ASSERT(shaderSources.contains(shaderc_glsl_vertex_shader),
+                           std::format("Shader '{}' is missing its vertex stage", m_FilePath));
 
-        ENGINE_CORE_ASSERT(
-            shaderSources.contains(shaderc_glsl_fragment_shader),
-            std::format(
-                "Shader '{}' is missing its fragment stage",
-                m_FilePath));
+        ENGINE_CORE_ASSERT(shaderSources.contains(shaderc_glsl_fragment_shader),
+                           std::format("Shader '{}' is missing its fragment stage", m_FilePath));
 
         return shaderSources;
     }
@@ -129,7 +128,8 @@ namespace Core
 
             if (module.GetCompilationStatus() != shaderc_compilation_status_success)
             {
-                ENGINE_CORE_ASSERT(false, std::format("Shader Compilation Error in {0}:\n{1}", m_FilePath, module.GetErrorMessage()));
+                ENGINE_CORE_ASSERT(
+                    false, std::format("Shader Compilation Error in {0}:\n{1}", m_FilePath, module.GetErrorMessage()));
             }
 
             spirvData[kind] = std::vector<uint32_t>(module.cbegin(), module.cend());
@@ -138,7 +138,8 @@ namespace Core
         CreateShaderModules(spirvData);
     }
 
-    void VulkanShader::CreateShaderModules(const std::unordered_map<shaderc_shader_kind, std::vector<uint32_t>>& spirvData)
+    void VulkanShader::CreateShaderModules(
+        const std::unordered_map<shaderc_shader_kind, std::vector<uint32_t>>& spirvData)
     {
         m_ShaderStages.clear();
 
@@ -165,6 +166,5 @@ namespace Core
 
             m_ShaderStages.push_back(stageInfo);
         }
-
     }
 }

@@ -8,7 +8,8 @@
 
 namespace Core
 {
-    void VulkanValidator::PopulateExtsAndLayers(std::vector<const char*>& outExtensions, std::vector<const char*>& outLayers)
+    void VulkanValidator::PopulateExtsAndLayers(std::vector<const char*>& outExtensions,
+                                                std::vector<const char*>& outLayers)
     {
         if (m_EnableValidationLayers && !CheckValidationLayerSupport())
         {
@@ -24,9 +25,10 @@ namespace Core
         }
     }
 
-    void VulkanValidator::PopulateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo, VkInstanceCreateInfo& instanceCreateInfo)
+    void VulkanValidator::PopulateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo,
+                                                           VkInstanceCreateInfo& instanceCreateInfo)
     {
-        if(!m_EnableValidationLayers)
+        if (!m_EnableValidationLayers)
         {
             instanceCreateInfo.pNext = nullptr;
             return;
@@ -60,18 +62,14 @@ namespace Core
 
     bool VulkanValidator::CheckValidationLayerSupport() const
     {
-        const auto availableLayers = Vulkan::Utility::Enumerate<VkLayerProperties>(
-            vkEnumerateInstanceLayerProperties);
+        const auto availableLayers = Vulkan::Utility::Enumerate<VkLayerProperties>(vkEnumerateInstanceLayerProperties);
 
         for (const char* layerName : s_ValidationLayers)
         {
-            const bool layerFound = std::any_of(
-                availableLayers.begin(),
-                availableLayers.end(),
-                [layerName](const VkLayerProperties& layer)
-                {
-                    return std::strcmp(layerName, layer.layerName) == 0;
-                });
+            const bool layerFound = std::any_of(availableLayers.begin(),
+                                                availableLayers.end(),
+                                                [layerName](const VkLayerProperties& layer)
+                                                { return std::strcmp(layerName, layer.layerName) == 0; });
 
             if (!layerFound)
                 return false;
@@ -98,11 +96,11 @@ namespace Core
         return createInfo;
     }
 
-    VKAPI_ATTR VkBool32 VKAPI_CALL VulkanValidator::DebugCallback(
-        VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
-        VkDebugUtilsMessageTypeFlagsEXT messageType,
-        const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
-        void* pUserData)
+    VKAPI_ATTR VkBool32 VKAPI_CALL
+    VulkanValidator::DebugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+                                   VkDebugUtilsMessageTypeFlagsEXT messageType,
+                                   const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
+                                   void* pUserData)
     {
         if (messageSeverity >= VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
         {
@@ -110,7 +108,7 @@ namespace Core
         }
         else if (messageSeverity >= VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
         {
-           ENGINE_LOG_WARN("Validation layer: {0}", pCallbackData->pMessage);
+            ENGINE_LOG_WARN("Validation layer: {0}", pCallbackData->pMessage);
         }
         else
         {

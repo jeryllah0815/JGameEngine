@@ -19,11 +19,10 @@ namespace Core
         VulkanSwapchain() = default;
         ~VulkanSwapchain();
 
-        void Init(
-            VulkanDevice& device,
-            VkSurfaceKHR surface,
-            const SwapchainSupportDetails& swapchainSupport,
-            VkExtent2D);
+        void Init(VulkanDevice& device,
+                  VkSurfaceKHR surface,
+                  const SwapchainSupportDetails& swapchainSupport,
+                  VkExtent2D);
 
         void Shutdown();
 
@@ -33,7 +32,10 @@ namespace Core
         VkResult AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const;
         VkResult Present(VkQueue presentQueue, uint32_t imageIndex) const;
 
-        VkSemaphore GetRenderFinishedSemaphore(uint32_t imageIndex) const { return m_RenderFinishedSemaphores[imageIndex]; }
+        VkSemaphore GetRenderFinishedSemaphore(uint32_t imageIndex) const
+        {
+            return m_RenderFinishedSemaphores[imageIndex];
+        }
         VkExtent2D GetExtent() const { return m_SwapchainExtent; }
         VkFormat GetFormat() const { return m_SwapchainImageFormat; }
         uint32_t GetMinImageCount() const { return m_MinImageCount; }
@@ -44,12 +46,14 @@ namespace Core
         VulkanSwapchain& operator=(const VulkanSwapchain&) = delete;
         VulkanSwapchain(VulkanSwapchain&&) = delete;
         VulkanSwapchain& operator=(VulkanSwapchain&&) = delete;
+
     private:
         void CreateImageViews();
 
         VkSurfaceFormatKHR ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availFormats);
         VkPresentModeKHR ChooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availPresentModes);
         uint32_t ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities);
+
     private:
         VulkanDevice* m_DeviceRef = nullptr;
 

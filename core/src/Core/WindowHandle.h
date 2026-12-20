@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 #include "Core/base.h"
 
@@ -12,7 +12,9 @@ namespace Core
         WindowHandle() = default;
 
         explicit WindowHandle(uint32_t windowID)
-        : m_WindowID(windowID) { }
+            : m_WindowID(windowID)
+        {
+        }
 
         void SetRelativeMouseMode(bool enabled);
 
@@ -21,8 +23,10 @@ namespace Core
         bool IsValid() const;
         bool HasInputFocus() const;
         bool IsRelativeMouseModeEnabled() const;
+
     private:
         SDL_Window* ResolveWindow() const;
+
     private:
         uint32_t m_WindowID = 0;
     };

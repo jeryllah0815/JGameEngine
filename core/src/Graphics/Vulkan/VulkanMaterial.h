@@ -9,14 +9,13 @@ namespace Core
     class VulkanMaterial final : public Material
     {
     public:
-        VulkanMaterial(
-            VkDevice device,
-            VkDescriptorSetLayout layout,
-            VkImageView imageView,
-            VkSampler sampler,
-            VkImageView normalImageView,
-            VkSampler normalSampler,
-            const MaterialProperties& properties);
+        VulkanMaterial(VkDevice device,
+                       VkDescriptorSetLayout layout,
+                       VkImageView imageView,
+                       VkSampler sampler,
+                       VkImageView normalImageView,
+                       VkSampler normalSampler,
+                       const MaterialProperties& properties);
 
         ~VulkanMaterial() override;
 
@@ -26,6 +25,7 @@ namespace Core
         VulkanMaterial& operator=(const VulkanMaterial&) = delete;
         VulkanMaterial(VulkanMaterial&&) = delete;
         VulkanMaterial& operator=(VulkanMaterial&&) = delete;
+
     private:
         VkDevice m_Device = VK_NULL_HANDLE;
         VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;

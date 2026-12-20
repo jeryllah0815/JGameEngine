@@ -22,9 +22,7 @@ namespace Core
         ImGuiIO& io = ImGui::GetIO();
 
         io.ConfigFlags |=
-            ImGuiConfigFlags_NavEnableKeyboard |
-            ImGuiConfigFlags_DockingEnable |
-            ImGuiConfigFlags_ViewportsEnable;
+            ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_DockingEnable | ImGuiConfigFlags_ViewportsEnable;
 
         ImGui::StyleColorsDark();
 
@@ -60,9 +58,8 @@ namespace Core
 
     void ImGuiLayer::RestartPlatformBackend(Window& window)
     {
-        ENGINE_CORE_ASSERT(
-            ImGui::GetIO().BackendRendererUserData == nullptr,
-            "Shut down the ImGui renderer before restarting its platform backend!");
+        ENGINE_CORE_ASSERT(ImGui::GetIO().BackendRendererUserData == nullptr,
+                           "Shut down the ImGui renderer before restarting its platform backend!");
 
         ImGui_ImplSDL3_Shutdown();
 
@@ -88,8 +85,7 @@ namespace Core
             int width = 0;
             int height = 0;
 
-            if (SDL_GetWindowSizeInPixels(window, &width, &height) &&
-                width > 0 && height > 0)
+            if (SDL_GetWindowSizeInPixels(window, &width, &height) && width > 0 && height > 0)
             {
                 return true;
             }
@@ -100,8 +96,7 @@ namespace Core
 
     WindowHandle ImGuiLayer::GetWindowHandle(const ImGuiViewport& viewport)
     {
-        const auto windowID = static_cast<uint32_t>(
-            reinterpret_cast<std::uintptr_t>(viewport.PlatformHandle));
+        const auto windowID = static_cast<uint32_t>(reinterpret_cast<std::uintptr_t>(viewport.PlatformHandle));
 
         return WindowHandle(windowID);
     }
@@ -111,12 +106,12 @@ namespace Core
         bool initialized = false;
         switch (Renderer::GetAPI())
         {
-            case RendererAPI::Vulkan:
-                initialized = ImGui_ImplSDL3_InitForVulkan(window.GetSDLWindow());
-                break;
-            default:
-                ENGINE_CORE_ASSERT(false, "Unsupported graphics API for ImGui SDL3 initialization!");
-                break;
+        case RendererAPI::Vulkan:
+            initialized = ImGui_ImplSDL3_InitForVulkan(window.GetSDLWindow());
+            break;
+        default:
+            ENGINE_CORE_ASSERT(false, "Unsupported graphics API for ImGui SDL3 initialization!");
+            break;
         }
 
         ENGINE_CORE_ASSERT(initialized, "Failed to initialize ImGui SDL3 backend!");

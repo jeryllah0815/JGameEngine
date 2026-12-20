@@ -2,25 +2,23 @@
 
 namespace Core
 {
-    VulkanFrameResource::VulkanFrameResource(
-        VkDevice device, 
-        VkPhysicalDevice physicalDevice, 
-        uint32_t graphicsQueueFamily, 
-        VkDescriptorSetLayout descriptorLayout)
-    : m_Device(device)
+    VulkanFrameResource::VulkanFrameResource(VkDevice device,
+                                             VkPhysicalDevice physicalDevice,
+                                             uint32_t graphicsQueueFamily,
+                                             VkDescriptorSetLayout descriptorLayout)
+        : m_Device(device)
     {
         m_CommandBuffer = CreateUnique<VulkanCommandBuffer>(device, graphicsQueueFamily);
         ENGINE_LOG_INFO("CommandPool and Buffer Created!");
-        
+
         CreateSyncObjects();
 
-        m_UniformBuffer = CreateUnique<VulkanBuffer>(
-            device,
-            physicalDevice,
-            sizeof(UniformBufferObject),
-            VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
-        );
+        m_UniformBuffer =
+            CreateUnique<VulkanBuffer>(device,
+                                       physicalDevice,
+                                       sizeof(UniformBufferObject),
+                                       VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+                                       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
         CreateDescriptor(descriptorLayout);
     }
@@ -32,7 +30,7 @@ namespace Core
             vkDestroyDescriptorPool(m_Device, m_DescriptorPool, nullptr);
             m_DescriptorPool = VK_NULL_HANDLE;
             m_DescriptorSet = VK_NULL_HANDLE;
-        }    
+        }
 
         m_UniformBuffer.reset();
         DestroySyncObjects();
@@ -107,7 +105,7 @@ namespace Core
         poolInfo.pPoolSizes = &poolSize;
         poolInfo.maxSets = 1;
 
-        VkResult result = vkCreateDescriptorPool(m_Device, &poolInfo, nullptr, &m_DescriptorPool);  
+        VkResult result = vkCreateDescriptorPool(m_Device, &poolInfo, nullptr, &m_DescriptorPool);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create frame descriptor pool!");
 
         VkDescriptorSetAllocateInfo allocateInfo{};
