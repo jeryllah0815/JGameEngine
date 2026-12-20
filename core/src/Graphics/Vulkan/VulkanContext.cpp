@@ -337,8 +337,6 @@ namespace Core
             presentationSupported == VK_TRUE,
             "ImGui platform windows require a graphics queue with presentation support!"); 
 
-        const auto support = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
-
         VulkanImGuiRendererSpecification specification{};
         specification.Instance = m_Instance;
         specification.PhysicalDevice = m_VKDevice.GetPhysicalDevice();
@@ -349,7 +347,7 @@ namespace Core
 
         specification.RenderPass = m_SwapchainRenderPass.GetHandle();
         specification.ColorFormat = m_Swapchain.GetFormat();
-        specification.MinImageCount = std::max(2u, support.capabilities.minImageCount);
+        specification.MinImageCount = std::max(2u, m_Swapchain.GetMinImageCount());
         specification.ImageCount = static_cast<uint32_t>(m_Swapchain.GetImageViews().size());
 
         m_ImGuiRenderer = CreateUnique<VulkanImGuiRenderer>();
@@ -704,7 +702,7 @@ namespace Core
 
         CreateFramebuffers();
 
-        const uint32_t minImageCount = std::max(2u, support.capabilities.minImageCount);
+        const uint32_t minImageCount = std::max(2u, m_Swapchain.GetMinImageCount());
         
         const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
 
@@ -717,7 +715,7 @@ namespace Core
         }
 
         m_SwapchainNeedsRebuild = false;
-        
+
         ENGINE_LOG_INFO("Swapchain recreated!");
 
         return true;

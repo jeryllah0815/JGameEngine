@@ -18,9 +18,7 @@ namespace Editor
 
     void ViewportPanel::OnDraw()
     {
-        m_InputWindow = {};
-        m_CameraInputEnabled = false;
-        m_StartMouseLook = false;
+        ResetInteractionState();
 
         const ImVec2 available = ImGui::GetContentRegionAvail();
 
@@ -31,7 +29,7 @@ namespace Editor
 
         m_InputWindow = Core::ImGuiLayer::GetWindowHandle(*viewport);
 
-        const ImVec2 framebufferScale = ImGui::GetWindowViewport()->FramebufferScale;
+        const ImVec2 framebufferScale = viewport->FramebufferScale;
 
         const uint32_t pixelWidth = std::max(
             1u,
@@ -81,6 +79,11 @@ namespace Editor
     }
 
     void ViewportPanel::OnHidden()
+    {
+        ResetInteractionState();
+    }
+
+    void ViewportPanel::ResetInteractionState()
     {
         m_InputWindow = {};
         m_CameraInputEnabled = false;

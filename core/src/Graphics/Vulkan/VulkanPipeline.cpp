@@ -26,7 +26,7 @@ namespace Core
         VkFormat colorFormat, 
         VkFormat depthFormat, 
         VkSampleCountFlagBits samples,
-        const VulkanShader& shaders,
+        const VulkanShader& shader,
         VkImageLayout finalColorLayout)
     {
         ENGINE_CORE_ASSERT(device != VK_NULL_HANDLE, "Pipeline requires a valid device!");
@@ -72,7 +72,7 @@ namespace Core
         result = vkCreateDescriptorSetLayout(device, &descriptorLayoutInfo, nullptr, &m_TextureDescriptorSetLayout);
         ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to create texture descriptor set layout!");
 
-        const auto& shaderStages = shaders.GetShaderStages();
+        const auto& shaderStages = shader.GetShaderStages();
 
         m_PipelineLayout = CreatePipelineLayout(device);
         m_RenderPass = CreateRenderPass(device, colorFormat, depthFormat, finalColorLayout);

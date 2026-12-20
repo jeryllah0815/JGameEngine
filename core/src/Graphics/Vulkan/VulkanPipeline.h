@@ -19,8 +19,8 @@ namespace Core
             VkFormat colorFormat, 
             VkFormat depthFormat, 
             VkSampleCountFlagBits samples,
-            const VulkanShader& shaders,
-            VkImageLayout finalColorLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+            const VulkanShader& shader,
+            VkImageLayout finalColorLayout);
         void Shutdown();
 
         VkRenderPass GetRenderPass() const { return m_RenderPass; }

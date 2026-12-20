@@ -22,7 +22,8 @@ namespace Editor
     protected:
         void OnDraw() override;
         void OnHidden() override;
-
+    private:
+        void ResetInteractionState();
     private:
         Core::GraphicsContext& m_GraphicsContext;
         Core::WindowHandle m_InputWindow;

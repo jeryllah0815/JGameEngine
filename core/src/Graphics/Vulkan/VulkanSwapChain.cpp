@@ -63,6 +63,7 @@ namespace Core
         m_SwapchainImages.clear();
         m_SwapchainImageFormat = VK_FORMAT_UNDEFINED;
         m_SwapchainExtent = {0, 0};
+        m_MinImageCount = 0;
 
         m_DeviceRef = nullptr;
     }
@@ -143,6 +144,7 @@ namespace Core
 
         m_SwapchainImageFormat = surfaceFormat.format;
         m_SwapchainExtent = extent;
+        m_MinImageCount = swapChainSupport.capabilities.minImageCount;
 
         m_SwapchainImages = Vulkan::Utility::Enumerate<VkImage>(
             vkGetSwapchainImagesKHR,
