@@ -42,20 +42,25 @@ namespace Core
         s_CurrentMouseButtons[button-1] = isPressed;
     }
 
+    void Input::BeginFrame()
+    {
+        ResetMouseDelta();
+    }
+
     void Input::ResetPressedState()
     {
         s_CurrentKeys.fill(false);
         s_CurrentMouseButtons.fill(false);
 
-        BeginFrame();
+        ResetMouseDelta();
     }
 
-    void Input::BeginFrame()
+    void Input::ResetMouseDelta()
     {
         s_MouseDeltaX = 0.0f;
         s_MouseDeltaY = 0.0f;
     }
-
+    
     void Input::AccumulateMouseDelta(float x, float y)
     {
         s_MouseDeltaX += x;

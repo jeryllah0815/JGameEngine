@@ -10,6 +10,7 @@ namespace Core
     public:
         static void BeginFrame();
         static void ResetPressedState();
+        static void ResetMouseDelta();
         static void AccumulateMouseDelta(float x, float y);
        
         static void UpdateKeyState(KeyCode key, bool isPressed);

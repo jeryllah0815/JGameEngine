@@ -57,7 +57,7 @@ namespace Core
     void FreeCameraController::SetMouseLookActive(bool enabled)
     {
         m_Window.SetRelativeMouseMode(enabled);
-        Input::BeginFrame();
+        Input::ResetMouseDelta();
     }
 
     void FreeCameraController::SetInputWindow(WindowHandle window)
