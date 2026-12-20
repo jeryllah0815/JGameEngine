@@ -11,7 +11,7 @@ namespace Core::Vulkan::Utility
         const auto& families = device.GetQueueFamilies();
 
         ENGINE_CORE_ASSERT(families.graphicsFamily.has_value(),
-            "Immediate submision requires a graphics queue family!");
+            "Immediate submission requires a graphics queue family!");
 
         VulkanCommandBuffer commands(
             device.GetLogicalDevice(),
