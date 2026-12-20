@@ -15,10 +15,10 @@ namespace Core
 
     struct KeyPressedEvent : public KeyEvent
     {
-        int repeatCount;
+        bool isRepeat;
 
-        KeyPressedEvent(KeyCode keycode, int repeatCount)
-            : KeyEvent(EventType::KeyPressed, keycode), repeatCount(repeatCount) {}
+        KeyPressedEvent(KeyCode keycode, bool isRepeat)
+            : KeyEvent(EventType::KeyPressed, keycode), isRepeat(isRepeat) {}
     };
 
     struct KeyReleasedEvent : public KeyEvent

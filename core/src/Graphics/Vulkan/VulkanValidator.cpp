@@ -2,6 +2,9 @@
 #include "VulkanValidator.h"
 
 #include <cstring>
+#include <algorithm>
+
+#include "VulkanUtility.h"
 
 namespace Core 
 {
@@ -54,29 +57,21 @@ namespace Core
 
     bool VulkanValidator::CheckValidationLayerSupport() const
     {
-        uint32_t layerCount;
-        vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
-
-        std::vector<VkLayerProperties> availableLayers(layerCount);
-        vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
+        const auto availableLayers = Vulkan::Utility::Enumerate<VkLayerProperties>(
+            vkEnumerateInstanceLayerProperties);
 
         for (const char* layerName : s_ValidationLayers) 
         {
-            bool layerFound = false;
-
-            for (const auto& layerProperties : availableLayers) 
-            {
-                if (strcmp(layerName, layerProperties.layerName) == 0) 
+            const bool layerFound = std::any_of(
+                availableLayers.begin(),
+                availableLayers.end(),
+                [layerName](const VkLayerProperties& layer)
                 {
-                    layerFound = true;
-                    break;
-                }
-            }
+                    return std::strcmp(layerName, layer.layerName) == 0;
+                });
 
-            if (!layerFound) 
-            {
+            if (!layerFound)
                 return false;
-            }
         }
         return true;
     }

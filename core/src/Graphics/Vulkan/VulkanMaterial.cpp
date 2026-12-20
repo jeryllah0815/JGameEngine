@@ -28,12 +28,14 @@ namespace Core
             "Material requires valid Vulkan resources!");
 
         ENGINE_CORE_ASSERT(
+            std::isfinite(properties.SpecularStrength) &&
             properties.SpecularStrength >= 0.0f,
-            "Material specular strength must be nonnegative!");
+            "Material specular strength must be finite and nonnegative!");
 
         ENGINE_CORE_ASSERT(
+            std::isfinite(properties.Shininess) &&
             properties.Shininess > 0.0f,
-            "Material shininess must be positive!");
+            "Material shininess must be finite and positive!");
 
         ENGINE_CORE_ASSERT(
             std::isfinite(properties.NormalStrength) &&
