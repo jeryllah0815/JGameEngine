@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "VulkanImGuiRenderer.h"
 
+#include <format>
 #include <imgui.h>
 #include <imgui_impl_vulkan.h>
 
@@ -14,7 +15,7 @@ namespace Core
         Shutdown();
     }
 
-    void VulkanImGuiRenderer::Init(const ImGui_ImplVulkan_InitInfo& initInfo)
+    void VulkanImGuiRenderer::Init(const VulkanImGuiRendererSpecification& specification)
     {
         ENGINE_CORE_ASSERT(!m_Initialized, 
             "ImGui Vulkan renderer is already initialized!");
@@ -22,7 +23,62 @@ namespace Core
         ENGINE_CORE_ASSERT(ImGui::GetCurrentContext() != nullptr,
             "Create the ImGui context before its Vulkan renderer!");
 
-        auto info = initInfo;
+        
+        ENGINE_CORE_ASSERT(
+            specification.Instance != VK_NULL_HANDLE &&
+            specification.PhysicalDevice != VK_NULL_HANDLE &&
+            specification.Device != VK_NULL_HANDLE &&
+            specification.Queue != VK_NULL_HANDLE &&
+            specification.RenderPass != VK_NULL_HANDLE,
+            "ImGui renderer requires valid Vulkan resources!");
+
+        ENGINE_CORE_ASSERT(
+            specification.ColorFormat != VK_FORMAT_UNDEFINED,
+            "ImGui renderer requires a valid color format!");
+
+        ENGINE_CORE_ASSERT(
+            specification.MinImageCount >= 2 &&
+            specification.ImageCount >= specification.MinImageCount,
+            "Invalid ImGui swapchain image count!");
+
+        
+        ImGui_ImplVulkan_InitInfo info{};
+        info.ApiVersion = VK_API_VERSION_1_0;
+
+        info.Instance = specification.Instance;
+        info.PhysicalDevice = specification.PhysicalDevice;
+        info.Device = specification.Device;
+
+        info.QueueFamily = specification.QueueFamily;
+        info.Queue = specification.Queue;
+
+        info.DescriptorPoolSize = 128;
+        info.MinImageCount = specification.MinImageCount;
+        info.ImageCount = specification.ImageCount;
+
+        info.PipelineInfoMain.RenderPass = specification.RenderPass;
+        info.PipelineInfoMain.Subpass = 0;
+        info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+
+        info.PipelineInfoForViewports.Subpass = 0;
+        info.PipelineInfoForViewports.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+        
+        m_ViewportColorFormat = specification.ColorFormat;
+
+        auto& viewportRenderingInfo = info.PipelineInfoForViewports.PipelineRenderingCreateInfo;
+        viewportRenderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+
+        viewportRenderingInfo.colorAttachmentCount = 1;
+        viewportRenderingInfo.pColorAttachmentFormats = &m_ViewportColorFormat;
+
+        info.CheckVkResultFn = [](VkResult result)
+        {
+            ENGINE_CORE_ASSERT(
+                result >= VK_SUCCESS,
+                std::format(
+                    "ImGui Vulkan operation failed: {}",
+                    static_cast<int>(result)));
+        };
 
         const bool functionsLoaded = ImGui_ImplVulkan_LoadFunctions(
             info.ApiVersion,

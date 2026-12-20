@@ -98,8 +98,6 @@ namespace Core
         
         VulkanRenderTargetSpecification m_OffscreenSpecification{};
 
-        VkFormat m_UIViewportColorFormat = VK_FORMAT_UNDEFINED;
-        
         VkExtent2D m_MaxOffscreenExtent{};
         VkExtent2D m_OffscreenExtent{1280, 720};
         VkExtent2D m_PendingOffscreenExtent{};

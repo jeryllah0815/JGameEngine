@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <SDL3/SDL_vulkan.h>
 #include <imgui.h>
-#include <imgui_impl_vulkan.h>
 
 #include "VulkanShader.h"
 #include "VulkanImage.h"
@@ -335,51 +334,25 @@ namespace Core
             presentationSupported == VK_TRUE,
             "ImGui platform windows require a graphics queue with presentation support!"); 
 
-        const auto swapchainSupport = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
+        const auto support = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
 
-        const uint32_t minImageCount = std::max(2u, swapchainSupport.capabilities.minImageCount);
-        const uint32_t imageCount = static_cast<uint32_t>(m_Swapchain.GetImageViews().size());
+        VulkanImGuiRendererSpecification specification{};
+        specification.Instance = m_Instance;
+        specification.PhysicalDevice = m_VKDevice.GetPhysicalDevice();
+        specification.Device = m_VKDevice.GetLogicalDevice();
 
-        ENGINE_CORE_ASSERT(imageCount >= minImageCount,
-            "Swapchain has too few images for ImGui!");
+        specification.QueueFamily = queueFamilies.graphicsFamily.value();
+        specification.Queue = m_VKDevice.GetGraphicsQueue();
 
-        ImGui_ImplVulkan_InitInfo info{};
-        info.ApiVersion = VK_API_VERSION_1_0;
-
-        info.Instance = m_Instance;
-        info.PhysicalDevice = m_VKDevice.GetPhysicalDevice();
-        info.Device = m_VKDevice.GetLogicalDevice();
-
-        info.QueueFamily = queueFamilies.graphicsFamily.value();
-        info.Queue = m_VKDevice.GetGraphicsQueue();
-
-        info.DescriptorPoolSize = 128;
-        info.MinImageCount = minImageCount;
-        info.ImageCount = imageCount;
-
-        info.PipelineInfoMain.RenderPass = m_SwapchainRenderPass.GetHandle();
-        info.PipelineInfoMain.Subpass = 0;
-        info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-
-        info.PipelineInfoForViewports.Subpass = 0;
-        info.PipelineInfoForViewports.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-
-        m_UIViewportColorFormat = m_Swapchain.GetFormat();
-        auto& viewportRenderingInfo = info.PipelineInfoForViewports.PipelineRenderingCreateInfo;
-        viewportRenderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
-        viewportRenderingInfo.colorAttachmentCount = 1;
-        viewportRenderingInfo.pColorAttachmentFormats = &m_UIViewportColorFormat;
-
-        info.CheckVkResultFn = [](VkResult result)
-        {
-            ENGINE_CORE_ASSERT(result >= VK_SUCCESS,
-                std::format("ImGui Vulkan Operation failed: {}",
-                static_cast<int>(result)));
-        };
+        specification.RenderPass = m_SwapchainRenderPass.GetHandle();
+        specification.ColorFormat = m_Swapchain.GetFormat();
+        specification.MinImageCount = std::max(2u, support.capabilities.minImageCount);
+        specification.ImageCount = static_cast<uint32_t>(m_Swapchain.GetImageViews().size());
 
         m_ImGuiRenderer = CreateUnique<VulkanImGuiRenderer>();
-        m_ImGuiRenderer->Init(info);
-        m_UIMinImageCount = minImageCount;
+        m_ImGuiRenderer->Init(specification);
+        
+        m_UIMinImageCount = specification.MinImageCount;
         m_UIRendererNeedsRebuild = false;
     }
 
