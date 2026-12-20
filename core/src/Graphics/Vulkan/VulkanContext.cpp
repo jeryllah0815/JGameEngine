@@ -665,7 +665,7 @@ namespace Core
     {
         ENGINE_CORE_ASSERT(m_Framebuffers.empty(), "Destroy old framebuffers before creating new ones");
         
-        const auto& views = m_Swapchain.GetImageViews();
+        const auto views = m_Swapchain.GetImageViews();
 
         m_Framebuffers.reserve(views.size());
 

@@ -1,10 +1,14 @@
 #pragma once
+
+#include <vector>
+#include <span>
+
+#include <volk.h>
+
 #include "Core/base.h"
 #include "Core/Window.h"
 #include "VulkanDevice.h"
 #include "VulkanStructs.h"
-#include <volk.h>
-#include <vector>
 
 namespace Core
 {
@@ -26,8 +30,7 @@ namespace Core
         VkSemaphore GetRenderFinishedSemaphore(uint32_t imageIndex) const { return m_RenderFinishedSemaphores[imageIndex]; }
         VkExtent2D GetExtent() const { return m_SwapchainExtent; }
         VkFormat GetFormat() const { return m_SwapchainImageFormat; }
-        std::vector<VkImage> GetImages() const { return m_SwapchainImages; }
-        std::vector<VkImageView>& GetImageViews() { return m_SwapchainImageViews; }
+        std::span<const VkImageView> GetImageViews() const { return m_SwapchainImageViews; }
         VkSwapchainKHR GetHandle() const { return m_Swapchain; }
 
         VulkanSwapChain(const VulkanSwapChain&) = delete;

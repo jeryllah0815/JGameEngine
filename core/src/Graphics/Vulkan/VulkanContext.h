@@ -49,7 +49,7 @@ namespace Core
             const Texture2D& normalTexture, 
             const MaterialProperties& properties = {}) override;
         
-        virtual bool NeedsUIRebuild() override { return m_UIRendererNeedsRebuild; }
+        bool NeedsUIRebuild() const override { return m_UIRendererNeedsRebuild; }
         const Texture2D& GetSceneColorTexture() const override;
         UIRenderer& GetUIRenderer() override;
     private:

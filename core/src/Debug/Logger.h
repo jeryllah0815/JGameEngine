@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <cstdint>
 #include <spdlog/spdlog.h>
 
 #include "Core/Export.h"
@@ -34,8 +35,8 @@ namespace Core {
     public:
         static void Init();
 
-        static std::shared_ptr<spdlog::logger>& GetCoreLogger() { return s_CoreLogger; }
-        static std::shared_ptr<spdlog::logger>& GetClientLogger() { return s_ClientLogger; }
+        static const std::shared_ptr<spdlog::logger>& GetCoreLogger() { return s_CoreLogger; }
+        static const std::shared_ptr<spdlog::logger>& GetClientLogger() { return s_ClientLogger; }
 
         static void ClearRecentMessages();
         static std::vector<LogMessage> GetRecentMessages();
