@@ -41,7 +41,10 @@ namespace Core
 
         const auto& queueFamilies = m_VKDevice.GetQueueFamilies();
 
-        m_Swapchain.Init(window, m_VKDevice, m_Surface);
+        const auto support = VulkanSwapChain::QuerySwapChainSupport(m_VKDevice.GetPhysicalDevice(), m_Surface);
+        const auto extent = VulkanSwapChain::ChooseSwapExtent(*m_Window, support.capabilities);
+        m_Swapchain.Init(m_VKDevice, m_Surface, support, extent);
+
         m_SwapchainRenderPass.Init(m_VKDevice.GetLogicalDevice(), m_Swapchain.GetFormat());
 
         CreateFramebuffers();
@@ -663,14 +666,15 @@ namespace Core
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
             return false;
 
-        int width = 0;
-        int height = 0;
+        const auto support = VulkanSwapChain::QuerySwapChainSupport(
+            m_VKDevice.GetPhysicalDevice(),
+            m_Surface);
 
-        const bool gotSize = SDL_GetWindowSizeInPixels(window, &width, &height);
+        const auto extent = VulkanSwapChain::ChooseSwapExtent(
+            *m_Window,
+            support.capabilities);
 
-        ENGINE_CORE_ASSERT(gotSize, "Failed to query window size!");
-
-        if (width <= 0 || height <= 0)
+        if (extent.width == 0 || extent.height == 0)
             return false;
 
         WaitIdle();
@@ -687,7 +691,7 @@ namespace Core
         m_Framebuffers.clear();
 
         m_Swapchain.Shutdown();
-        m_Swapchain.Init(m_Window, m_VKDevice, m_Surface);
+        m_Swapchain.Init(m_VKDevice, m_Surface, support, extent);
 
         const VkFormat newFormat = m_Swapchain.GetFormat();
         const bool formatChanged = newFormat != oldFormat;
@@ -700,14 +704,9 @@ namespace Core
 
         CreateFramebuffers();
 
-        const auto support = VulkanSwapChain::QuerySwapChainSupport(
-            m_VKDevice.GetPhysicalDevice(),
-            m_Surface);
-        const uint32_t minImageCount = std::max(
-            2u, 
-            support.capabilities.minImageCount);
+        const uint32_t minImageCount = std::max(2u, support.capabilities.minImageCount);
         
-            const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
+        const bool imageCountChanged = oldImageCount != m_Swapchain.GetImageViews().size();
 
         if (m_ImGuiRenderer &&
             (formatChanged || 
@@ -718,6 +717,7 @@ namespace Core
         }
 
         m_SwapchainNeedsRebuild = false;
+        
         ENGINE_LOG_INFO("Swapchain recreated!");
 
         return true;

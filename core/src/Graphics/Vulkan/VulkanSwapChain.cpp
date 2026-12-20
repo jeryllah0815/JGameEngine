@@ -1,13 +1,38 @@
 #include "pch.h"
 #include "VulkanSwapChain.h"
+
 #include <limits>
-#include <SDL3/SDL.h>
 #include <algorithm>
+#include <cstdlib>
+#include <initializer_list>
+
+#include <SDL3/SDL.h>
 
 #include "VulkanUtility.h"
 
 namespace Core
 {
+    namespace 
+    {
+        VkCompositeAlphaFlagBitsKHR ChooseCompositeAlpha(
+            VkCompositeAlphaFlagsKHR supported)
+        {
+            for (const auto mode : {
+                VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+                VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,
+                VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR,
+                VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR
+            })
+            {
+                if ((supported & mode) != 0)
+                    return mode;
+
+            }
+            ENGINE_CORE_ASSERT(false, "No supported composite alpha mode!");
+            std::abort();
+        }
+    }
+
     VulkanSwapChain::~VulkanSwapChain()
     {
         Shutdown();
@@ -40,42 +65,44 @@ namespace Core
         m_SwapchainExtent = {0, 0};
 
         m_DeviceRef = nullptr;
-        m_Window = nullptr;
     }
     
-    void VulkanSwapChain::Init(Window* window, VulkanDevice& device, VkSurfaceKHR surface)
+    void VulkanSwapChain::Init(
+        VulkanDevice& device, 
+        VkSurfaceKHR surface, 
+        const SwapChainSupportDetails& swapChainSupport,
+        VkExtent2D extent)
     {
         ENGINE_CORE_ASSERT(
-            m_Swapchain == VK_NULL_HANDLE,
-            "Shutdown the existing swapchain before initializing!");
+        m_Swapchain == VK_NULL_HANDLE,
+        "Shutdown the existing swapchain before initializing!");
 
         ENGINE_CORE_ASSERT(
             device.GetLogicalDevice() != VK_NULL_HANDLE,
             "Swapchain requires an initialized device!");
 
         ENGINE_CORE_ASSERT(
-            window != nullptr,
-            "Swapchain requires a valid window!");
+            extent.width > 0 && extent.height > 0,
+            "Swapchain requires a positive extent!");
 
         ENGINE_CORE_ASSERT(
             surface != VK_NULL_HANDLE,
             "Swapchain requires a valid surface!");
 
-        m_DeviceRef = &device;
-        m_Window = window;
-        
-        VkPhysicalDevice physicalDevice = m_DeviceRef->GetPhysicalDevice();
-        VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
-
-        SwapChainSupportDetails swapChainSupport = QuerySwapChainSupport(physicalDevice, surface);
-        ENGINE_CORE_ASSERT(!swapChainSupport.formats.empty(),
+        ENGINE_CORE_ASSERT(
+            !swapChainSupport.formats.empty(),
             "No supported swapchain surface formats!");
-        ENGINE_CORE_ASSERT(!swapChainSupport.presentModes.empty(),
+
+        ENGINE_CORE_ASSERT(
+            !swapChainSupport.presentModes.empty(),
             "No supported swapchain presentation modes!");
+
+        m_DeviceRef = &device;
+        
+        const VkDevice logicalDevice = m_DeviceRef->GetLogicalDevice();
 
         VkSurfaceFormatKHR surfaceFormat = ChooseSwapSurfaceFormat(swapChainSupport.formats);
         VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);
-        VkExtent2D extent = ChooseSwapExtent(swapChainSupport.capabilities);
         uint32_t minImageCount = ComputeImageCount(swapChainSupport.capabilities);
 
         VkSwapchainCreateInfoKHR createInfo{};
@@ -106,7 +133,7 @@ namespace Core
         }
 
         createInfo.preTransform = swapChainSupport.capabilities.currentTransform;
-        createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+        createInfo.compositeAlpha = ChooseCompositeAlpha(swapChainSupport.capabilities.supportedCompositeAlpha);
         createInfo.presentMode = presentMode;
         createInfo.clipped = VK_TRUE;
         createInfo.oldSwapchain = VK_NULL_HANDLE;
@@ -182,24 +209,45 @@ namespace Core
         return VK_PRESENT_MODE_FIFO_KHR;
     }
     
-    VkExtent2D VulkanSwapChain::ChooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities)
+    VkExtent2D VulkanSwapChain::ChooseSwapExtent(Window& window, const VkSurfaceCapabilitiesKHR& capabilities)
     {
-        if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max())
-            return capabilities.currentExtent;
-        else
+        int width = 0;
+        int height = 0;
+
+        const bool gotSize = SDL_GetWindowSizeInPixels(
+            window.GetSDLWindow(),
+            &width,
+            &height);
+
+        ENGINE_CORE_ASSERT(gotSize,
+            "Failed to query window pixel size!");
+        
+        if (width <= 0 || height <= 0)
+            return {};
+
+        if (capabilities.maxImageExtent.width == 0 ||
+        capabilities.maxImageExtent.height == 0)
         {
-            int width = 0;
-            int height = 0;
-
-            SDL_GetWindowSizeInPixels(m_Window->GetSDLWindow(), &width, &height);
-
-            VkExtent2D actualExtent = { static_cast<uint32_t>(width), static_cast<uint32_t>(height) };
-
-            actualExtent.width = std::clamp(actualExtent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
-            actualExtent.height = std::clamp(actualExtent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
-
-            return actualExtent;
+            return {};
         }
+
+        if (capabilities.currentExtent.width !=
+            std::numeric_limits<uint32_t>::max())
+        {
+            return capabilities.currentExtent;
+        }
+
+        return {
+            std::clamp(
+                static_cast<uint32_t>(width),
+                capabilities.minImageExtent.width,
+                capabilities.maxImageExtent.width),
+
+            std::clamp(
+                static_cast<uint32_t>(height),
+                capabilities.minImageExtent.height,
+                capabilities.maxImageExtent.height)
+        };
     }
 
     uint32_t VulkanSwapChain::ComputeImageCount(const VkSurfaceCapabilitiesKHR& capabilities)
