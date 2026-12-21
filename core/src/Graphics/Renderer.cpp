@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Renderer.h"
 
-namespace Core 
+namespace Core
 {
     RendererAPI Renderer::s_API = RendererAPI::None;
 }

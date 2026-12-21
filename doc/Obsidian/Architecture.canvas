@@ -1,0 +1,350 @@
+{
+  "nodes": [
+    {
+      "type": "group",
+      "id": "e82046b9614b2916",
+      "color": "4",
+      "label": "01   Editor and input",
+      "x": -35,
+      "y": -28,
+      "width": 2470,
+      "height": 350
+    },
+    {
+      "type": "file",
+      "file": "Classes/EditorApplication.md",
+      "id": "70399fb73872806d",
+      "color": "4",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/EditorPanel.md",
+      "id": "05b95aed591b7c94",
+      "color": "4",
+      "x": 670,
+      "y": 0,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/ViewportPanel.md",
+      "id": "46ec785905938070",
+      "color": "4",
+      "x": 1340,
+      "y": 0,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/FreeCameraController.md",
+      "id": "c64e6320392551b5",
+      "color": "4",
+      "x": 2010,
+      "y": 0,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "group",
+      "id": "39721401cadf7486",
+      "color": "5",
+      "label": "02   Scene data",
+      "x": -35,
+      "y": 472,
+      "width": 2470,
+      "height": 350
+    },
+    {
+      "type": "file",
+      "file": "Classes/DemoScene.md",
+      "id": "ae7ee01b7032284c",
+      "color": "5",
+      "x": 0,
+      "y": 500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/DrawCommand.md",
+      "id": "db208e05441ac036",
+      "color": "5",
+      "x": 670,
+      "y": 500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/GraphicsContext.md",
+      "id": "6a48e1f257844b66",
+      "color": "5",
+      "x": 1340,
+      "y": 500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/PerspectiveCamera.md",
+      "id": "f44b8f59b19d454c",
+      "color": "5",
+      "x": 2010,
+      "y": 500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "group",
+      "id": "3a45fff9ff430e26",
+      "color": "6",
+      "label": "03   Frame execution",
+      "x": -35,
+      "y": 972,
+      "width": 2470,
+      "height": 350
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanMesh.md",
+      "id": "739887373070c609",
+      "color": "6",
+      "x": 0,
+      "y": 1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanContext.md",
+      "id": "96572bb3f6a192b6",
+      "color": "6",
+      "x": 670,
+      "y": 1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanRenderTarget.md",
+      "id": "4fd45a0e20765faa",
+      "color": "6",
+      "x": 1340,
+      "y": 1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanImGuiRenderer.md",
+      "id": "88dbd2afee9f5fbe",
+      "color": "6",
+      "x": 2010,
+      "y": 1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "group",
+      "id": "5046defe801c2371",
+      "color": "2",
+      "label": "04   GPU resources",
+      "x": -35,
+      "y": 1472,
+      "width": 2470,
+      "height": 350
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanBuffer.md",
+      "id": "fb8aed475972a160",
+      "color": "2",
+      "x": 0,
+      "y": 1500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanFrameResource.md",
+      "id": "d9e48b9230db3c59",
+      "color": "2",
+      "x": 670,
+      "y": 1500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanFramebuffer.md",
+      "id": "4bf222bff772b72a",
+      "color": "2",
+      "x": 1340,
+      "y": 1500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/VulkanSwapchainRenderPass.md",
+      "id": "81f422c63ed7c0ed",
+      "color": "2",
+      "x": 2010,
+      "y": 1500,
+      "width": 390,
+      "height": 292
+    }
+  ],
+  "edges": [
+    {
+      "id": "ce1b71b0d6698114",
+      "fromNode": "70399fb73872806d",
+      "toNode": "05b95aed591b7c94",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "owns"
+    },
+    {
+      "id": "b6b82ba21fc14c6e",
+      "fromNode": "46ec785905938070",
+      "toNode": "05b95aed591b7c94",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "inherits"
+    },
+    {
+      "id": "5880b22bba784c2f",
+      "fromNode": "46ec785905938070",
+      "toNode": "c64e6320392551b5",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "input via editor"
+    },
+    {
+      "id": "a232f95ba55d3006",
+      "fromNode": "70399fb73872806d",
+      "toNode": "ae7ee01b7032284c",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "owns"
+    },
+    {
+      "id": "d22c8103af0000fd",
+      "fromNode": "ae7ee01b7032284c",
+      "toNode": "db208e05441ac036",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "updates"
+    },
+    {
+      "id": "77924593b4291efa",
+      "fromNode": "ae7ee01b7032284c",
+      "toNode": "739887373070c609",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "owns via Mesh"
+    },
+    {
+      "id": "420c596787179243",
+      "fromNode": "db208e05441ac036",
+      "toNode": "6a48e1f257844b66",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "submitted to"
+    },
+    {
+      "id": "59fc6f07d4c656a4",
+      "fromNode": "46ec785905938070",
+      "toNode": "6a48e1f257844b66",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "requests image"
+    },
+    {
+      "id": "2e271c4d4bc9c2d5",
+      "fromNode": "c64e6320392551b5",
+      "toNode": "f44b8f59b19d454c",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "moves"
+    },
+    {
+      "id": "171af3f41c157dfa",
+      "fromNode": "96572bb3f6a192b6",
+      "toNode": "db208e05441ac036",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "label": "records"
+    },
+    {
+      "id": "31f7025ba8809488",
+      "fromNode": "6a48e1f257844b66",
+      "toNode": "4fd45a0e20765faa",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "exposes color via backend"
+    },
+    {
+      "id": "97cfb143f023b220",
+      "fromNode": "96572bb3f6a192b6",
+      "toNode": "739887373070c609",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "binds"
+    },
+    {
+      "id": "74434f0b8ca50e92",
+      "fromNode": "739887373070c609",
+      "toNode": "fb8aed475972a160",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "owns pair"
+    },
+    {
+      "id": "de76655914d7503d",
+      "fromNode": "96572bb3f6a192b6",
+      "toNode": "d9e48b9230db3c59",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "owns two"
+    },
+    {
+      "id": "276fb50a4e7c1fdc",
+      "fromNode": "96572bb3f6a192b6",
+      "toNode": "4fd45a0e20765faa",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "one per slot"
+    },
+    {
+      "id": "b4bacbe0dc304e29",
+      "fromNode": "4fd45a0e20765faa",
+      "toNode": "4bf222bff772b72a",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "owns"
+    },
+    {
+      "id": "01d3c63da4f1356f",
+      "fromNode": "4fd45a0e20765faa",
+      "toNode": "88dbd2afee9f5fbe",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "supplies image view"
+    },
+    {
+      "id": "76ce4201363bab56",
+      "fromNode": "88dbd2afee9f5fbe",
+      "toNode": "81f422c63ed7c0ed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "uses main pass"
+    }
+  ]
+}

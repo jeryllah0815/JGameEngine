@@ -1,0 +1,42 @@
+---
+type: class
+status: implemented
+subsystem: runtime
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+tags:
+  - jgameengine
+  - runtime
+  - class
+---
+
+# Assertions
+
+`ENGINE_CORE_ASSERT` and `ENGINE_ASSERT` express fatal invariants, including Vulkan result checks. They route failures through [[Logger]] before triggering a debug break/trap and calling `std::abort()` if execution continues.
+
+## Supported forms
+
+```cpp
+ENGINE_CORE_ASSERT(result == VK_SUCCESS);
+ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Image allocation failed!");
+ENGINE_CORE_ASSERT(
+    file.is_open(),
+    std::format("Could not open shader '{}'", filepath));
+```
+
+The public macro selector supports a condition alone or a condition plus one message expression. Use a preformatted message for variable details.
+
+## Behavior
+
+- Use an explicit boolean test for pointers and arrays. A `static_assert` asks for an explicit boolean expression.
+- A single-statement `do { ... } while (false)` wrapper supports ordinary conditional use.
+- A no-message failure includes the expression, source filename, and line.
+- The header defines `ENGINE_ENABLE_ASSERTS` itself, so the current implementation remains enabled independently of release/debug build selection.
+- MSVC uses `__debugbreak()`. GCC and Clang use `__builtin_trap()`.
+
+Use these checks for fatal errors. [[VulkanContext]] and resource owners rely on it for required Vulkan operations. [[Core Types]] includes the assertion header; [[Build and Dependencies]] records the C++20/MSVC preprocessor settings used by the project.
+
+## Source
+
+- [core/src/Debug/Assert.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Assert.h)
+- [core/src/Debug/Logger.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Logger.h)
+- [core/src/Debug/Logger.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Logger.cpp)

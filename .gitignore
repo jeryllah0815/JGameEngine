@@ -32,6 +32,8 @@
 *.app
 
 *build
+*build-linux
 *.vscode/
 
-*external/
+# Allow OBJ model assets
+!/core/assets/models/**/*.obj

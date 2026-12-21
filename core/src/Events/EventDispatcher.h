@@ -1,20 +1,21 @@
 #pragma once
+
+#include <cstddef>
 #include <functional>
 #include <vector>
-#include <map>
+#include <unordered_map>
+
+#include "Core/base.h"
 #include "Events.h"
 
 namespace Core
 {
-    using ListenerID = size_t;
+    using ListenerID = std::size_t;
+
     class EventDispatcher
     {
     public:
         using EventCallback = std::function<void(Event&)>;
-        struct Listener {
-            ListenerID id;
-            EventCallback callback;
-        };
 
         ListenerID Subscribe(EventType type, EventCallback callback);
         void Unsubscribe(EventType type, ListenerID listenerID);
@@ -22,7 +23,15 @@ namespace Core
         void Dispatch(Event& event);
 
     private:
-        std::unordered_map<EventType, std::vector<Listener>> m_listeners;
-        ListenerID m_nextID = 0;
+        struct Listener
+        {
+            ListenerID id;
+            EventCallback callback;
+            bool active = true;
+        };
+
+    private:
+        std::unordered_map<EventType, std::vector<Shared<Listener>>> m_Listeners;
+        ListenerID m_NextID = 0;
     };
 }

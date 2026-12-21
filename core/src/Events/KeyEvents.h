@@ -1,5 +1,5 @@
 #pragma once
-#include "base.h"
+#include "Core/base.h"
 #include "Events.h"
 #include "Core/KeyCodes.h"
 
@@ -10,20 +10,28 @@ namespace Core
         KeyCode keycode;
 
         KeyEvent(EventType type, KeyCode keycode)
-            : Event(type), keycode(keycode) {}
+            : Event(type)
+            , keycode(keycode)
+        {
+        }
     };
 
     struct KeyPressedEvent : public KeyEvent
     {
-        int repeatCount;
+        bool isRepeat;
 
-        KeyPressedEvent(KeyCode keycode, int repeatCount)
-            : KeyEvent(EventType::KeyPressed, keycode), repeatCount(repeatCount) {}
+        KeyPressedEvent(KeyCode keycode, bool isRepeat)
+            : KeyEvent(EventType::KeyPressed, keycode)
+            , isRepeat(isRepeat)
+        {
+        }
     };
 
     struct KeyReleasedEvent : public KeyEvent
     {
         KeyReleasedEvent(KeyCode keycode)
-            : KeyEvent(EventType::KeyReleased, keycode) {}
+            : KeyEvent(EventType::KeyReleased, keycode)
+        {
+        }
     };
 }
