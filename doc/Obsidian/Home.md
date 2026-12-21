@@ -2,39 +2,32 @@
 type: index
 status: snapshot
 subsystem: architecture
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
   - architecture
   - index
 ---
 
-# JGameEngine
+# Home
 
-A source-based notebook for a personal C++20 engine project. Start here, follow the links, and use the local graph on any class to see its neighbours.
+A field guide to the JGameEngine editor and its C++20 runtime. The source links follow [dev at e027579](https://github.com/jeryllah0815/JGameEngine/tree/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b).
 
-> [!info] Documented snapshot
-> These notes describe `dev` at `e66743d` (2026-12-10). The running demo is an indexed, coloured square rotating through a perspective camera, using two frames in flight. The repository has no implemented texture-image class, editor docking UI, ECS, or scripting yet. Proposed work is marked **planned**.
+> [!tip] What should I see?
+> [[DemoScene]] draws the same textured horse twice. The two materials use different normal strengths. Hold the right mouse button over the image to look around. Move with W/A/S/D and Q/E. Release the button or press Escape to leave camera mode.
 
-## Explore
+## Trace a feature
 
-- [[Architecture Overview]] — system boundaries and a high-level map.
-- [[Class Relationships]] — inheritance, composition, and borrowed dependencies.
-- [[Application Lifecycle]] — initialization, SDL event handling, and shutdown.
-- [[Vulkan Frame Flow]] — acquisition, recording, submission, and presentation.
-- [[Resource Ownership]] — who creates and destroys GPU resources.
-- [[Swapchain Recreation]] and [[Buffer Upload Flow]] — the two important supporting flows.
+| Start with a question | Follow these notes |
+| --- | --- |
+| Who owns the editor? | [[Architecture Overview]] → [[Application Lifecycle]] → [[Class Relationships]] |
+| How does the scene reach a panel? | [[Vulkan Frame Flow]] → [[Offscreen Rendering]] → [[ViewportPanel]] |
+| Why are there two kinds of resize? | [[Swapchain Recreation]] → [[Synchronization]] → [[Resource Ownership]] |
+| How does an OBJ become a draw? | [[Asset Pipeline]] → [[Buffer Upload Flow]] → [[Descriptors and Uniforms]] |
+| Where does input go? | [[Event System]] → [[FreeCameraController]] → [[Coordinate Conventions]] |
+| Where does a log line go? | [[Logger]] → [[ConsolePanel]] |
+| How would I add a backend? | [[API Boundaries]] → [[Rendering System]] → [[Rendering Roadmap]] |
 
-## Systems and reference
+## Work on the engine
 
-- [[Core Runtime]] and [[Event System]].
-- [[Rendering System]], [[Synchronization]], and [[Descriptors and Uniforms]].
-- [[Math and Coordinates]] and [[Coordinate Conventions]].
-- [[Build and Dependencies]].
-- [[API Boundaries]] and [[Rendering Roadmap]].
-
-## Using this notebook
-
-Read [[Obsidian Guide]] for opening the vault, graph filters, diagram controls, and validation. [Open the architecture canvas](Architecture.canvas) for a movable map of the main classes. [[Diagram Exports]] contains standalone SVG copies for zooming and sharing.
-
-These notes document the source; they do not claim a complete renderer abstraction or replace runtime validation. `DEVLOG.md` at the repository root is an older log and is not the source of truth for this snapshot.
+Start with [[Build and Dependencies]] and [[Milestone Checks]]. Use [[Editor and Docking]] to add a panel. Open [Architecture.canvas](Architecture.canvas) for the movable map, [[Diagram Exports]] for standalone diagrams and [[Obsidian Guide]] for graph filters.

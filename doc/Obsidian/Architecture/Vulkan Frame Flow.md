@@ -1,64 +1,70 @@
 ---
-type: diagram
+type: architecture
 status: implemented
-subsystem: rendering
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: architecture
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
+  - jgameengine
+  - architecture
   - diagram
-  - rendering
 ---
 
 # Vulkan Frame Flow
 
-`VulkanContext::SwapBuffers()` orchestrates the current [[Rendering System]]. [[VulkanFrameResource]] provides the reusable resources for one CPU/GPU frame slot; [[VulkanSwapChain]] provides presentation images. The two indices are independent.
-
-| Selection | Resources |
-|---|---|
-| `m_CurrentFrame` (`0` or `1`) | Fence, image-available semaphore, command buffer/pool, uniform buffer, descriptor pool/set |
-| Acquired `imageIndex` | Swapchain image/view, matching framebuffer, render-finished semaphore |
+A frame slot identifies writable CPU/GPU resources. An acquired image index identifies a presentation destination. These indices can differ. [[Application]] obtains the texture for the current slot while building the UI, before [[VulkanContext]] records this frame.
 
 ```mermaid
-flowchart TD
-    Start["SwapBuffers"] --> Usable{"Not minimized and pixel size nonzero?"}
-    Usable -->|No| Defer["Mark rebuild and return"]
-    Usable -->|Yes| Dirty{"Rebuild requested?"}
-    Dirty -->|Yes| Recreate["RecreateSwapchain"]
-    Recreate --> Rebuilt{"Recreation succeeded?"}
-    Rebuilt -->|No| Return["Return without advancing slot"]
-    Rebuilt -->|Yes| Frame["Select m_FrameResources[m_CurrentFrame]"]
-    Dirty -->|No| Frame
-    Frame --> Wait["Wait for selected frame fence"]
-    Wait --> Acquire["Acquire image using this frame's image-available semaphore"]
-    Acquire --> Acquired{"Acquire result?"}
-    Acquired -->|Out of date| Outdate["Mark rebuild and return; fence stays signaled"]
-    Acquired -->|Other error| Fatal["Assertion failure"]
-    Acquired -->|Success or suboptimal| Update["Build matrices and upload selected frame's UBO"]
-    Update --> Record["RecordCommandBuffer using imageIndex and selected frame"]
-    Record --> Reset["Reset selected frame fence"]
-    Reset --> Submit["Submit to graphics queue with selected frame fence"]
-    Submit --> Present["Present acquired image"]
-    Present --> Result["Mark rebuild for present out-of-date/suboptimal or acquire suboptimal"]
-    Result --> Advance["Advance m_CurrentFrame modulo 2"]
+sequenceDiagram
+    participant A as Application
+    participant C as VulkanContext
+    participant F as Frame slot
+    participant S as Main swapchain
+    participant Q as Graphics queue
+    participant I as ImGui backend
+    A->>C: PrepareFrame applies pending scene size
+    A->>I: Build UI with current slot texture
+    A->>C: RenderFrame with draws and camera
+    opt Main visible and dirty
+        C->>S: Recreate if extent permits
+    end
+    alt UI backend needs rebuild
+        C-->>A: Return before resetting fence
+    else Ready
+        C->>F: WaitUntilAvailable
+        opt Main drawable
+            C->>S: AcquireNextImage
+            S-->>C: Image index or out of date
+        end
+        C->>F: Write UBO and record scene
+        opt Image acquired
+            C->>F: Record main UI pass
+        end
+        C->>F: ResetFence
+        C->>Q: Submit command buffer with slot fence
+        opt Image acquired
+            C->>S: Present waits on image semaphore
+        end
+        C->>I: Update and render platform windows
+        C->>C: Advance frame slot modulo two
+    end
 ```
 
-A failed submit or an unexpected presentation result also reaches an assertion. The chart highlights the normal and expected resize paths.
+## What to inspect when the image freezes
 
-## Recorded commands
+1. If every SDL window is hidden or minimized, [[Application Lifecycle]] skips the drawing path.
+2. A minimized main window can still have a visible detached [[ViewportPanel]]. The scene submission then omits both main swapchain semaphores. See [[Synchronization]].
+3. An out-of-date acquire skips the main pass. A suboptimal acquire still supplies a usable image. See [[Swapchain Recreation]].
+4. A change to UI compatibility can defer rendering until the next `BuildUI` restarts the backend.
 
-[[VulkanCommandBuffer]] is reset, begun with one-time-submit usage, and records the following sequence through [[VulkanContext]]:
+See [[Offscreen Rendering]] for the attachment layouts and [[Descriptors and Uniforms]] for data bound during each draw.
 
-1. Begin the [[VulkanPipeline]] render pass with the [[VulkanFramebuffer]] selected by `imageIndex`; clear to black.
-2. Bind the graphics pipeline and the selected frame's descriptor set.
-3. Set dynamic viewport and scissor from the swapchain extent.
-4. Bind the shared vertex/index [[VulkanBuffer]] resources.
-5. Draw six `uint16_t` indices, end the render pass, then end recording.
+## Source
 
-[[UniformBufferObject]] updates happen after the frame-fence wait, before submission. The submit waits for image availability at `COLOR_ATTACHMENT_OUTPUT`, signals the image's render-finished semaphore, and associates completion with the frame's fence. Presentation waits for that render-finished semaphore.
-
-See [[Synchronization]] for what each synchronization object proves and [[Descriptors and Uniforms]] for the shader binding. There is no per-frame `vkDeviceWaitIdle()` in this path.
-
-## Sources
-
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [`core/src/Graphics/Vulkan/VulkanFrameResource.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
-- [`core/src/Graphics/Vulkan/VulkanSwapChain.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanSwapChain.cpp)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanFrameResource.h)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.h)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.cpp)

@@ -1,32 +1,28 @@
 ---
 type: concept
 status: implemented
-subsystem: vulkan
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - vulkan
+  - graphics
   - concept
 ---
 
 # Swapchain
 
-The swapchain supplies presentation images. [[VulkanSwapChain]] owns its handle, image views, and per-image render-finished semaphores; it does not allocate or free the images as ordinary application-owned image memory.
+The surface presents a rotating set of images. [[VulkanSwapchain]] owns the swapchain handle, views and render-finished semaphores. The presentation engine supplies the images. [[VulkanContext]] creates compatible framebuffers separately.
 
-[[VulkanContext]] creates one [[VulkanFramebuffer]] for each image view. Acquisition returns an `imageIndex` used to select the framebuffer and render-finished semaphore.
+- Prefer BGRA8 sRGB with nonlinear sRGB color space, falling back to the first offered format.
+- Prefer mailbox presentation and fall back to FIFO.
+- Request minimum plus one image, capped by a nonzero maximum. Use the actual returned count for per-image allocations.
+- Use the surface extent when fixed. Otherwise query the window in drawable pixels and respect surface constraints.
 
-| Index | Valid resource family |
-| --- | --- |
-| `m_CurrentFrame` | Two [[VulkanFrameResource]] slots: fence, acquisition semaphore, commands, uniforms, descriptor set |
-| `imageIndex` | Swapchain image, image view, framebuffer, render-finished semaphore |
-
-These indices need not match, and their counts need not match. The swapchain's creation capabilities determine its image count.
-
-A resize request marks the chain dirty; it does not recreate it inside the SDL event handler. `OUT_OF_DATE` acquisition skips submission. `SUBOPTIMAL` acquisition can finish that frame and request a rebuild. Presentation's out-of-date/suboptimal results also mark a rebuild.
-
-[[Swapchain Recreation]] preserves frame resources, rebuilds presentation attachments, and rebuilds the pipeline only when the colour format changes. [[Planned VulkanImage]] will handle separately allocated images rather than taking ownership of these swapchain images.
+See [[Vulkan Structs]], [[Synchronization]] and [[Swapchain Recreation]]. The offscreen color texture in [[ViewportPanel]] has its own dimensions.
 
 ## Source
 
-- [`core/src/Graphics/Vulkan/VulkanSwapChain.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanSwapChain.cpp)
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.h)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)

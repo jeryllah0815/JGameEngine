@@ -2,10 +2,11 @@
 type: class
 status: implemented
 subsystem: events
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
-  - class
+  - jgameengine
   - events
+  - class
 ---
 
 # Events
@@ -37,17 +38,18 @@ classDiagram
     }
 ```
 
-These are related types in this single note. `KeyPressedEvent::repeatCount` currently stores SDL's repeat flag passed by [[Application]], rather than an accumulated number of repetitions.
+These are related types in this single note. `KeyPressedEvent::repeatCount` currently stores SDL's repeat flag passed by [[Application]] as a single value.
 
 ## Defined versus emitted
 
 The enum includes `WindowClose`, `WindowResize`, `WindowFocus`, `WindowLostFocus`, key press/release, and mouse-button press/release. Current application translation emits close, lost-focus, key, and button events. Resize requests go straight to [[GraphicsContext]], mouse motion goes to [[Input]], and the defined `WindowFocus` value is not emitted by the current switch.
 
-A callback marks an event handled to stop later callbacks. Events and callbacks are synchronous; see [[EventDispatcher]] for snapshot and reentrancy semantics, and [[Event System]] for the complete route.
+A callback marks an event handled to stop later callbacks. Events and callbacks are synchronous. See [[EventDispatcher]] for snapshot and reentrancy semantics, and [[Event System]] for the complete route.
 
 ## Source
 
-- `core/src/Events/Events.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Events/Events.h)
-- `core/src/Events/KeyEvents.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Events/KeyEvents.h)
-- `core/src/Events/MouseEvents.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Events/MouseEvents.h)
-- `core/src/Core/Application.cpp` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Application.cpp)
+- [core/src/Events/Events.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Events/Events.h)
+- [core/src/Events/KeyEvents.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Events/KeyEvents.h)
+- [core/src/Events/MouseEvents.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Events/MouseEvents.h)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.cpp)

@@ -1,22 +1,20 @@
 ---
-type: data
+type: class
 status: implemented
-subsystem: rendering
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - rendering
-  - data
+  - graphics
+  - class
 ---
 
 # RendererAPI
 
-`Core::RendererAPI` is an enum containing `None = 0` and `Vulkan = 1`. [[Renderer]] stores it; [[Application]] currently selects Vulkan explicitly.
+The enum currently contains `None` and `Vulkan`. [[Renderer]] stores the choice. The [[GraphicsContext]] factory throws for an unsupported selection.
 
-[[GraphicsContext]], [[Shader]], and [[Window]] branch on this selection. There is no Direct3D or OpenGL backend implemented in this snapshot.
-
-Backend availability, selecting an API, and changing an already initialized renderer are separate concerns. The current enum implements selection only. [[API Boundaries]] describes the existing coupling and the future renderer interface.
+A new backend also needs compatible window creation, platform initialization and resources. See [[API Boundaries]] and [[ImGuiLayer]].
 
 ## Source
 
-- [`core/src/Graphics/RendererAPI.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/RendererAPI.h)
+- [core/src/Graphics/RendererAPI.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/RendererAPI.h)

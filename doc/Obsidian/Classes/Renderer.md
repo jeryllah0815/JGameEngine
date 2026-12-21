@@ -1,23 +1,21 @@
 ---
 type: class
 status: implemented
-subsystem: rendering
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - rendering
+  - graphics
   - class
 ---
 
 # Renderer
 
-`Core::Renderer` is currently a static holder for [[RendererAPI]]. `GetAPI()` reads `s_API`, and `SetAPI(RendererAPI)` writes it. The initial value is `None`; [[Application]] sets it to `Vulkan` during initialization.
+`Renderer::SetAPI` writes the static backend choice. `GetAPI` reads it. The initial value is `None`. [[Application]] selects Vulkan before creating [[Window]] and [[GraphicsContext]].
 
-[[GraphicsContext]] and [[Shader]] factories use this selection, and [[Window]] uses it to choose SDL window flags.
-
-There are no render commands, draw queue, scene traversal, resource registry, or device owned by this class. Setting the enum after resources exist does not migrate them to another backend. The intended higher-level submission boundary is future work in [[API Boundaries]] and [[Rendering Roadmap]].
+Frame execution belongs to the selected context. See [[RendererAPI]] and [[API Boundaries]].
 
 ## Source
 
-- [`core/src/Graphics/Renderer.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Renderer.h)
-- [`core/src/Graphics/Renderer.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Renderer.cpp)
+- [core/src/Graphics/Renderer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Renderer.h)
+- [core/src/Graphics/Renderer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Renderer.cpp)

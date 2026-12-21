@@ -1,37 +1,35 @@
 ---
 type: system
 status: implemented
-subsystem: rendering
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - rendering
+  - graphics
   - system
 ---
 
 # Rendering System
 
-[[Renderer]] stores the selected [[RendererAPI]]. [[Application]] asks [[GraphicsContext]] for a backend; [[VulkanContext]] coordinates the implementation.
+Start at [[EditorApplication]] for scene submission and [[GraphicsContext]] for backend creation. [[Renderer]] only stores the selected API.
 
-## Current draw
+## Three timelines
 
-Four [[Vertex]] values and six `uint16_t` indices form an indexed square. [[VulkanBuffer]] stores device-local geometry, uploaded through [[Vulkan Utility]]. [[VulkanShader]] compiles `Basic.glsl`; [[VulkanPipeline]] defines vertex input, a colour-only render pass, dynamic viewport/scissor, descriptor layout, and rasterization state.
+| Lifetime | Examples | Recreated when |
+| --- | --- | --- |
+| Scene | [[Mesh]], [[Material]], [[Texture2D]] | Editor replaces assets or shuts down |
+| Frame slot | [[VulkanFrameResource]], [[VulkanRenderTarget]] | Slot resources initialize with the context. Targets change on panel resize |
+| Presented image | [[VulkanSwapchain]] views, [[VulkanFramebuffer]] and render-finished semaphores | Main swapchain recreation |
 
-Two [[VulkanFrameResource]] objects each own command/synchronization resources and a uniform buffer. The per-frame [[UniformBufferObject]] holds model, view, and projection matrices. [[VulkanFramebuffer]] objects are selected by acquired swapchain image, not by frame slot.
+[[RenderFrameData]] supplies the camera and directional light. Each [[DrawCommand]] supplies a transform and borrowed resources. [[VulkanPipeline]] draws the scene with depth and optional MSAA. [[VulkanSwapchainRenderPass]] receives the main ImGui draw data. [[VulkanImGuiRenderer]] handles texture registration and platform rendering integration.
 
-## Follow the work
-
-- [[Vulkan Frame Flow]] — the frame loop.
-- [[Buffer Upload Flow]] and [[Staging Uploads]] — geometry transfer.
-- [[Descriptors and Uniforms]] — shader resource access.
-- [[Synchronization]] — fences, semaphores, and barriers.
-- [[Swapchain Recreation]] — resize and out-of-date handling.
-
-## Scope
-
-There are no textures, depth attachments, model loaders, generic mesh/material submission, or dockable editor viewport at this snapshot. The generic [[Framebuffer]] currently supplies dimensions only. See [[Rendering Roadmap]] for the proposed order of work.
+Follow [[Vulkan Frame Flow]], [[Offscreen Rendering]], [[Asset Pipeline]] and [[API Boundaries]].
 
 ## Source
 
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [`core/assets/shaders/Basic.glsl`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/assets/shaders/Basic.glsl)
+- [core/src/Graphics/GraphicsContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/GraphicsContext.h)
+- [core/src/Graphics/GraphicsContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/GraphicsContext.cpp)
+- [core/src/Graphics/RenderFrameData.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/RenderFrameData.h)
+- [core/src/Graphics/DrawCommand.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/DrawCommand.h)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)

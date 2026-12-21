@@ -2,29 +2,30 @@
 type: class
 status: implemented
 subsystem: vulkan
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
+  - jgameengine
   - vulkan
-  - reference
+  - class
 ---
 
 # VulkanContext
 
-## Responsibility
+Concrete [[GraphicsContext]] coordinating a window surface, [[VulkanDevice]], [[VulkanSwapchain]], two frame slots and the scene and UI renderers. `Init` creates Vulkan infrastructure. `InitUI` runs after [[ImGuiLayer]] creates the ImGui context.
 
-`Core::VulkanContext` implements [[GraphicsContext]] and coordinates the Vulkan backend. [[Application]] calls `Init(Window*)`, `SwapBuffers()`, `RequestResize()`, and `Shutdown()` through the graphics-context interface. The class borrows [[Window]] and owns the instance, surface, [[VulkanValidator]], [[VulkanDevice]], [[VulkanSwapChain]], [[VulkanPipeline]], framebuffers, geometry buffers, and two frame resources.
+## Where to look
 
-## Frame operation
+| Symptom | Entry point |
+| --- | --- |
+| Scene size lags behind a panel | `PrepareFrame` and `ApplyPendingSceneResize` in [[Swapchain Recreation]] |
+| Scene missing or incorrectly lit | `RecordScenePass` in [[Descriptors and Uniforms]] |
+| Missing UI on the main window | `RecordUIPass` and [[VulkanSwapchainRenderPass]] |
+| Detached window stalls | `RenderPlatformWindows` and [[Synchronization]] |
+| Wrong texture or flicker | `GetSceneColorTexture` and `m_CurrentFrame` in [[Vulkan Frame Flow]] |
 
-`SwapBuffers()` skips minimized/zero-size windows, performs pending [[Swapchain Recreation]], selects `m_FrameResources[m_CurrentFrame]`, waits for its fence, acquires an image, updates [[UniformBufferObject]], records indexed drawing, submits, presents, and advances modulo two. See [[Vulkan Frame Flow]]. A frame-slot index selects [[VulkanFrameResource]]; the independently acquired image index selects [[VulkanFramebuffer]] and the swapchain's render-finished semaphore.
-
-`RecordCommandBuffer(imageIndex, frame)` receives its frame explicitly. It binds the pipeline, the frame descriptor set, shared vertex/index buffers, and calls `vkCmdDrawIndexed` with six indices.
-
-## Lifetime and current limits
-
-`Shutdown()` waits for device idle before destroying frame resources, buffers, framebuffers, pipeline, swapchain, device, surface, debug messenger, and instance. Static accessors expose the active context's device/swapchain/pipeline; see [[API Boundaries]]. Demo geometry, timer, camera values, and animation still live here. [[Planned VulkanImage]] and textures are future work.
+Scene and material factories produce [[VulkanMesh]], [[VulkanTexture2D]] and [[VulkanMaterial]]. The context owns backend infrastructure while [[DemoScene]] owns these returned objects. See [[Resource Ownership]].
 
 ## Source
 
-- Header: `core/src/Graphics/Vulkan/VulkanContext.h` ([pinned source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.h)).
-- Implementation: `core/src/Graphics/Vulkan/VulkanContext.cpp` ([pinned source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)).
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)

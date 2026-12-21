@@ -1,31 +1,24 @@
 ---
-type: data
+type: class
 status: implemented
 subsystem: vulkan
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
+  - jgameengine
   - vulkan
-  - reference
+  - class
 ---
 
 # Vulkan Structs
 
-## Purpose
+`QueueFamilyIndices` stores optional graphics and presentation family indices. `IsComplete` checks presence. [[VulkanDevice]] additionally requires matching indices for the current editor path.
 
-`VulkanStructs.h` defines two plain Vulkan support-data structures in `Core`. They own query results, not Vulkan object handles requiring explicit destruction.
-
-## QueueFamilyIndices
-
-`graphicsFamily` and `presentFamily` are `std::optional<uint32_t>`. `IsComplete()` returns true only when both are populated. [[VulkanDevice]] fills this structure while querying a candidate physical device against its presentation surface. It uses the indices to request unique queue families and retrieve queues.
-
-[[VulkanSwapChain]] uses the same result to choose exclusive sharing when both roles use one family, or concurrent sharing when they differ. [[Vulkan Utility]] uses the graphics family to allocate its temporary command pool.
-
-## SwapChainSupportDetails
-
-The structure contains `VkSurfaceCapabilitiesKHR capabilities`, available `VkSurfaceFormatKHR` values, and available `VkPresentModeKHR` values. `VulkanSwapChain::QuerySwapChainSupport` populates it for a physical device and surface.
-
-[[VulkanDevice]] checks nonempty formats and presentation modes as part of suitability. [[VulkanSwapChain]] then uses the capabilities and lists to choose image count, extent, surface format, and presentation mode. This separates query data from the selected [[Swapchain]] resources. The selected settings and actual image count belong to the swapchain instance rather than these temporary query records.
+`SwapchainSupportDetails` groups the surface capabilities, formats and present modes returned by [[VulkanSwapchain]]. Refresh these during [[Swapchain Recreation]] because supported extents and formats can change.
 
 ## Source
 
-- Header: `core/src/Graphics/Vulkan/VulkanStructs.h` ([pinned source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanStructs.h)).
+- [core/src/Graphics/Vulkan/VulkanStructs.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanStructs.h)
+- [core/src/Graphics/Vulkan/VulkanDevice.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanDevice.h)
+- [core/src/Graphics/Vulkan/VulkanDevice.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanDevice.cpp)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.h)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.cpp)

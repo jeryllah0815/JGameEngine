@@ -1,16 +1,17 @@
 ---
-type: concept
+type: class
 status: implemented
-subsystem: core
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: runtime
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
-  - concept
-  - core
+  - jgameengine
+  - runtime
+  - class
 ---
 
 # Core Types
 
-`Core/base.h` supplies small ownership helpers and the library visibility macro used throughout the engine.
+`Core/base.h` supplies small ownership helpers and includes the library visibility macro from `Core/Export.h` used throughout the engine.
 
 | Name | Meaning |
 |---|---|
@@ -24,12 +25,13 @@ tags:
 
 Other small runtime types include `CommandLineArgs` in `Application.h`, `WindowProps` in `Window.h`, and the numeric key/mouse codes used by [[Input]]. `CommandLineArgs` borrows the process's argument pointers and does not bounds-check `operator[]`.
 
-`base.h` also includes [[Assertions]] and [[Logger]]. It is not a container for all engine or math types; [[Math and Coordinates]] documents GLM aliases separately. See [[Resource Ownership]] for the difference between owned wrappers and borrowed Vulkan/device/window handles.
+`base.h` also includes [[Assertions]] and [[Logger]]. [[Math and Coordinates]] documents GLM aliases separately. See [[Resource Ownership]] for the difference between owned wrappers and borrowed Vulkan/device/window handles.
 
 ## Source
 
-- `core/src/Core/base.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/base.h)
-- `core/src/Core/Application.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Application.h)
-- `core/src/Core/Window.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Window.h)
-- `core/src/Core/KeyCodes.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/KeyCodes.h)
-- `core/src/Core/MouseCodes.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/MouseCodes.h)
+- [core/src/Core/base.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/base.h)
+- [core/src/Core/Export.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Export.h)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.cpp)
+- [core/src/Core/Window.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Window.h)
+- [core/src/Core/Window.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Window.cpp)

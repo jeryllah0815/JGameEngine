@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check the linked Markdown vault using only Python's standard library.
 
-Usage: python docs/tools/validate_obsidian.py [VAULT] [--export graph.json]
-The default vault is docs/Obsidian, independent of the working directory.
+Usage: python doc/tools/validate_obsidian.py [VAULT] [--export graph.json]
+The default vault is doc/Obsidian, independent of the working directory.
 Frontmatter checking supports this vault's simple top-level fields and tag lists;
 it is deliberately not a general YAML parser. Mermaid fences and diagram kinds
 are checked, but this tool does not claim to render or fully parse Mermaid.

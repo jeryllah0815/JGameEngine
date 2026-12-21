@@ -1,41 +1,37 @@
 ---
 type: concept
 status: implemented
-subsystem: vulkan
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - vulkan
+  - graphics
   - concept
 ---
 
 # Synchronization
 
-Two frame slots allow CPU preparation to overlap GPU execution. They do not imply exactly two swapchain images. [[Vulkan Frame Flow]] shows the order.
+## Which object waits for which operation?
 
-| Primitive | Owner | Meaning in this engine |
+| Key | Owner | Purpose |
 | --- | --- | --- |
-| Frame fence | [[VulkanFrameResource]] | Previous graphics submission using this slot has completed |
-| Image-available semaphore | [[VulkanFrameResource]] | Acquisition releases the selected swapchain image for rendering |
-| Render-finished semaphore | [[VulkanSwapChain]], one per image | Presentation waits for that image's rendering |
-| Transfer buffer barrier | [[Vulkan Utility]] | Transfer writes become visible to the requested vertex/index reads |
+| Frame slot | [[VulkanFrameResource]] | An initially signaled fence gates command buffer and uniform reuse |
+| Frame slot | Same slot | Image-available semaphore is signaled by acquire |
+| Image index | [[VulkanSwapchain]] | Render-finished semaphore is consumed by presentation |
 
-## Required order
+[[VulkanContext]] waits for the current fence, records commands, then resets the fence immediately before queue submission. Waiting at `COLOR_ATTACHMENT_OUTPUT` protects access to the main image. If no image was acquired, submission omits the main wait and signal but still carries the slot fence.
 
-Wait for the current slot's initially-signalled fence, acquire an image, upload that slot's uniforms, and record commands. Reset its fence only immediately before graphics submission. An out-of-date acquisition returns before the reset, avoiding a fence that would never be signalled.
+A slot fence can signal before the presentation engine consumes its semaphore. Selecting render-finished by image keeps reuse tied to reacquisition. A frame slot can have a different number from the acquired image.
 
-Acquisition's semaphore is waited at `COLOR_ATTACHMENT_OUTPUT`. The graphics submit signals the image-indexed render-finished semaphore and the frame fence. Presentation waits on the semaphore. The slot advances after submission/presentation handling.
+## Secondary windows
 
-Host-coherent uniform memory avoids an explicit flush, but it does not make CPU writes safe while the GPU reads; the slot fence supplies that lifetime protection. See [[Descriptors and Uniforms]].
-
-## Coarse waits
-
-[[Swapchain Recreation]] and shutdown call `vkDeviceWaitIdle()`. [[Staging Uploads]] currently uses `vkQueueWaitIdle()` for each initialization transfer. These simple waits are not performed every normal draw frame.
-
-A graphics fence is not a universal proof that presentation has retired all resources. Future asynchronous swapchain retirement needs its own presentation-lifetime design; the current implementation uses the coarse idle strategy. There is no dedicated transfer queue or timeline semaphore system.
+`RenderPlatformWindows` calls `WaitIdle` after rendering additional windows. This covers reads of the scene texture beyond the main submission, at a cost to CPU/GPU overlap. Replacing that wait requires tracking completion of those reads. See [[Vulkan Frame Flow]], [[Resource Ownership]] and [[Swapchain Recreation]].
 
 ## Source
 
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [`core/src/Graphics/Vulkan/VulkanFrameResource.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
-- [`core/src/Graphics/Vulkan/VulkanUtility.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanUtility.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanFrameResource.h)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.h)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanSwapchain.cpp)

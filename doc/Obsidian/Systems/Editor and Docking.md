@@ -1,0 +1,58 @@
+---
+type: system
+status: implemented
+subsystem: editor
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+tags:
+  - jgameengine
+  - editor
+  - system
+---
+
+# Editor and Docking
+
+[[EditorApplication]] creates a dockspace over the main viewport. The Window menu toggles each [[EditorPanel]]. Drag a tab to a docking target or beyond the main window to create a native platform window. Closing a detached panel should leave the editor running.
+
+```mermaid
+sequenceDiagram
+    participant A as Application
+    participant I as ImGuiLayer
+    participant E as EditorApplication
+    participant V as ViewportPanel
+    participant G as GraphicsContext
+    A->>G: PrepareFrame and renderer NewFrame
+    A->>I: SDL NewFrame then ImGui NewFrame
+    A->>E: OnImGuiRender
+    E->>V: Draw with current capture state
+    V->>G: RequestSceneResize in pixels
+    V->>G: Get scene texture and register it
+    V->>V: Image and hover test
+    V-->>E: Window handle and input intent
+    E->>A: Configure camera input
+    A->>I: EndFrame produces draw data
+    A->>G: RenderFrame after update
+```
+
+## Adding a panel
+
+1. Derive from [[EditorPanel]]. Supply a stable name and initial size. Put widgets inside `OnDraw`.
+2. Register the owned panel in `EditorApplication::OnInit` so the menu and draw loop see it. Use `OnHidden` to clear transient input state.
+3. Keep native event handling in [[ImGuiLayer]]. Use [[UIRenderer]] for texture registration. Only the backend should handle a Vulkan descriptor.
+
+[[ConsolePanel]] consumes the logger snapshot. Hierarchy and Inspector are placeholders for future scene data. See [[Class Relationships]] and [[Event System]].
+
+## Source
+
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Editor.cpp)
+- [editor/src/Panels/EditorPanel.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/EditorPanel.h)
+- [editor/src/Panels/EditorPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/EditorPanel.cpp)
+- [editor/src/Panels/ViewportPanel.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/ViewportPanel.h)
+- [editor/src/Panels/ViewportPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/ViewportPanel.cpp)
+- [editor/src/Panels/ConsolePanel.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/ConsolePanel.h)
+- [editor/src/Panels/ConsolePanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/ConsolePanel.cpp)
+- [editor/src/Panels/HierarchyPanel.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/HierarchyPanel.h)
+- [editor/src/Panels/HierarchyPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/HierarchyPanel.cpp)
+- [editor/src/Panels/InspectorPanel.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/InspectorPanel.h)
+- [editor/src/Panels/InspectorPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Panels/InspectorPanel.cpp)
+- [core/src/Core/UI/ImGuiLayer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/ImGuiLayer.h)
+- [core/src/Core/UI/ImGuiLayer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/ImGuiLayer.cpp)

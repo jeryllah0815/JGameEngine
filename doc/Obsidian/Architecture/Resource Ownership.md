@@ -1,74 +1,74 @@
 ---
-type: diagram
+type: architecture
 status: implemented
 subsystem: architecture
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
-  - diagram
+  - jgameengine
   - architecture
+  - diagram
 ---
 
 # Resource Ownership
 
-[[VulkanContext]] orchestrates GPU lifetime. C++ ownership and Vulkan handle dependencies are related but different: a wrapper can own a Vulkan handle while borrowing the `VkDevice` used to destroy it.
-
-## Ownership map
+Follow the solid arrows from the owner to the resources it releases. Dotted arrows describe borrowed references. [[Application Lifecycle]] shows the explicit teardown order.
 
 ```mermaid
-flowchart TD
-    App["Application"] -->|owns| Win["Window / SDL_Window"]
-    App -->|owns via GraphicsContext| Context["VulkanContext"]
-    Context -->|owns| Root["VkInstance and VkSurfaceKHR"]
-    Context -->|member| Device["VulkanDevice / VkDevice"]
-    Context -->|member| Validator["VulkanValidator / debug messenger"]
-    Context -->|member| Swap["VulkanSwapChain"]
-    Context -->|member| Pipeline["VulkanPipeline"]
-    Context -->|owns wrappers| FB["One VulkanFramebuffer per swapchain image"]
-    Context -->|owns wrappers| Frames["Two VulkanFrameResource slots"]
-    Context -->|owns wrappers| Geometry["Vertex and index VulkanBuffer"]
-    Swap -->|owns handles| Views["Image views and per-image render-finished semaphores"]
-    Swap -->|owns handle| Chain["VkSwapchainKHR"]
-    Frames -->|owns wrapper| Commands["VulkanCommandBuffer / command pool"]
-    Frames -->|owns wrapper| UBO["Uniform VulkanBuffer"]
-    Frames -->|owns handles| Sync["Fence and image-available semaphore"]
-    Frames -->|owns pool| Sets["Descriptor pool and its allocated set"]
-    Pipeline -->|owns handles| PipeHandles["Pipeline, pipeline layout, descriptor set layout, render pass"]
+flowchart TB
+    E[EditorApplication] --> Scene[DemoScene]
+    E --> Panels[Panel collection]
+    E -.->|cached pointer| VP[ViewportPanel]
+    Panels --> VP
+    Scene --> M[Mesh]
+    Scene --> T[Color and normal textures]
+    Scene --> Mat[Two materials]
+    Scene --> D[DrawCommand array]
+    D -.-> M
+    D -.-> Mat
+    Mat -.->|descriptor references| T
+    VP -.-> G[GraphicsContext]
 ```
 
-[[Window]] is borrowed by [[VulkanContext]] and [[VulkanSwapChain]]. The swapchain also borrows a [[VulkanDevice]] wrapper. Most resource wrappers store a borrowed raw logical-device handle; they must be destroyed before `VulkanDevice::Shutdown()`.
-
-[[VulkanDevice]] selects a physical device and obtains queue handles; these are not separately destroyed by the engine. Its logical device is explicitly destroyed. Swapchain images are owned by the Vulkan swapchain, while their engine-created image views are explicitly destroyed. [[VulkanFramebuffer]] receives a borrowed render pass and attachment view and owns only its framebuffer handle. Referenced attachments must remain alive while the framebuffer is used.
-
-## Normal explicit teardown
+[[DrawCommand]] stores borrowed pointers. Keep [[Mesh]], [[Material]] and their [[Texture2D]] instances alive through GPU completion. The two materials share images, so deleting one material must leave the textures available to the other.
 
 ```mermaid
-flowchart TD
-    Wait["Wait for device idle"] --> Frames["Destroy both frame resources"]
-    Frames --> Geometry["Destroy index then vertex buffers"]
-    Geometry --> FB["Clear framebuffers"]
-    FB --> Pipeline["Shutdown pipeline and its layouts/render pass"]
-    Pipeline --> Swap["Shutdown swapchain resources"]
-    Swap --> Device["Shutdown logical device"]
-    Device --> Surface["Destroy surface"]
-    Surface --> Validation["Destroy debug messenger"]
-    Validation --> Instance["Destroy instance"]
-    Instance --> Window["Application destroys SDL window"]
-    Window --> SDL["SDL_Quit"]
+flowchart LR
+    C[VulkanContext] --> D[VulkanDevice]
+    C --> S[VulkanSwapchain]
+    S --> V[Image views and present semaphores]
+    C --> FB[Main framebuffers]
+    FB -.-> V
+    C --> F[Frame slots]
+    F --> B[Command pool and buffer]
+    F --> U[UBO and camera descriptor pool]
+    F --> Y[Fence and acquire semaphore]
+    C --> R[Offscreen targets]
+    R --> RF[Scene framebuffer]
+    R --> A[Depth, color and optional MSAA]
+    RF -.-> A
+    C --> UI[VulkanImGuiRenderer]
+    UI -.->|cached descriptor| A
 ```
 
-[[VulkanFrameResource]] first destroys its descriptor pool (which frees its set), then its uniform buffer, synchronization handles, and command-buffer wrapper. [[VulkanCommandBuffer]] destroys its pool, which frees its command buffer. [[VulkanBuffer]] destroys its buffer before freeing bound memory. [[VulkanShader]] modules are temporary during pipeline creation and are not part of final context teardown.
+## Destruction checklist
 
-## RAII and explicit shutdown
+- Wait for submitted work. [[VulkanFrameResource]] fences cover the main submission. Detached submissions have their own completion needs.
+- During scene resize unregister each color texture before replacing its [[VulkanRenderTarget]]. Within a target, reverse member destruction releases the framebuffer before the images.
+- During [[Swapchain Recreation]] clear main framebuffers before destroying the image views. Vulkan owns the swapchain images.
+- During shutdown release editor resources and ImGui GPU state before destroying the context. Release frame slots and targets before the scene pipeline, then main framebuffers, presentation pass and swapchain. Destroy the logical device before the surface, debug messenger and instance.
 
-[[VulkanContext]], [[VulkanSwapChain]], buffers, frame resources, command buffers, framebuffers, and shaders invoke relevant cleanup from destructors. Device and pipeline destructors are defaulted; their Vulkan cleanup depends on the explicit `Shutdown()` calls above. The validation messenger likewise has an explicit shutdown path. Calling a raw-handle wrapper destructor never implicitly proves that GPU work has finished.
+See [[VulkanDevice]], [[VulkanFramebuffer]], [[VulkanImage]] and [[VulkanImGuiRenderer]].
 
-Declaration order helps express dependencies, but GPU completion and the explicit orchestration remain necessary. [[Core Types]] explains `Unique<T>`/`Shared<T>`. [[Synchronization]] covers in-flight safety, [[Swapchain Recreation]] documents partial teardown, and [[Class Relationships]] charts the C++ relationships.
+## Source
 
-## Sources
-
-- [`core/src/Core/Application.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Application.cpp)
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [`core/src/Graphics/Vulkan/VulkanFrameResource.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
-- [`core/src/Graphics/Vulkan/VulkanSwapChain.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanSwapChain.cpp)
-- [`core/src/Graphics/Vulkan/VulkanDevice.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanDevice.h)
-- [`core/src/Graphics/Vulkan/VulkanPipeline.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanPipeline.h)
+- [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/DemoScene.h)
+- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/DemoScene.cpp)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Editor.cpp)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanRenderTarget.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanRenderTarget.h)
+- [core/src/Graphics/Vulkan/VulkanRenderTarget.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanRenderTarget.cpp)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanFrameResource.h)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)

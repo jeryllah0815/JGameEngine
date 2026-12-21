@@ -1,42 +1,39 @@
 ---
 type: concept
 status: implemented
-subsystem: math
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - math
+  - graphics
   - concept
 ---
 
 # Coordinate Conventions
 
-The current helpers and demo follow a right-handed convention, +Y up, with an unrotated camera looking along local -Z. Angles are passed in radians. GLM uses column-vector multiplication here:
-
-```text
-clipPosition = Projection * View * Model * objectPosition
-```
+The engine uses a right-handed view with a zero-to-one depth range. `Math::CreatePerspectiveZeroToOne` calls `glm::perspectiveRH_ZO`. [[Application]] uses the current scene texture aspect, a 45 degree vertical FOV, near 0.1 and far 10.
 
 ```mermaid
-flowchart LR
-  Object[Object coordinates] -->|Model| World[World coordinates]
-  World -->|View| Camera[Camera coordinates]
-  Camera -->|Projection| Clip[Clip coordinates]
-  Clip -->|Perspective divide| NDC[NDC]
-  NDC -->|Viewport| Pixels[Framebuffer pixels]
+flowchart TD
+    V[Local position] --> M[Model push constant]
+    M --> W[World space]
+    W --> View[Right handed view]
+    View --> P[Projection with Vulkan Y correction]
+    P --> Clip[Clip space]
+    Clip --> NDC[Perspective divide]
+    NDC --> Screen[Scene viewport]
 ```
 
-[[Math and Coordinates]] explicitly calls GLM's right-handed look-at and zero-to-one-depth perspective functions. The demo camera sits at `(0,0,2)`, looks at the origin, and uses up `(0,1,0)`. Its vertical field of view is 45 degrees; near/far distances are 0.1 and 10.
+[[VulkanContext]] negates `Projection[1][1]` in the uploaded copy of [[UniformBufferObject]]. A second flip in the camera would cancel this. The importer’s UV V flip in [[MeshLoader]] concerns texture coordinates separately.
 
-[[VulkanContext]] derives aspect ratio from the current swapchain extent every rendered frame. It negates projection element `[1][1]` for its positive-height Vulkan viewport. [[VulkanPipeline]] uses counter-clockwise front faces with this setup. Changing the Y strategy also changes the winding analysis; avoid applying the same flip twice.
-
-Right-handed world math is independent of the chosen graphics API. Vulkan and Direct3D both use a 0..1 projection depth range; a future Direct3D backend can preserve this world convention. Storage layout, shader multiplication order, viewport orientation, and front-face configuration must agree within each backend. See [[API Boundaries]].
-
-[[UniformBufferObject]] transports the matrices to the shader, where model acts first, then view, then projection.
+[[PerspectiveCamera]] reads right, up and negative forward from rows of the view matrix. GLM indexes matrices as `[column][row]`. See [[Math and Coordinates]] and [[FreeCameraController]].
 
 ## Source
 
-- [`core/src/Math/MatrixFunctions.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Math/MatrixFunctions.h)
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [`core/src/Graphics/Vulkan/VulkanPipeline.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanPipeline.cpp)
-- [`core/assets/shaders/Basic.glsl`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/assets/shaders/Basic.glsl)
+- [core/src/Math/MatrixFunctions.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Math/MatrixFunctions.h)
+- [core/src/Graphics/PerspectiveCamera.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/PerspectiveCamera.h)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/assets/shaders/Light.glsl](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/assets/shaders/Light.glsl)

@@ -1,36 +1,23 @@
 ---
 type: class
 status: implemented
-subsystem: core
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: runtime
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
+  - jgameengine
+  - runtime
   - class
-  - core
-  - platform
 ---
 
 # Window
 
-`Core::Window` owns one `SDL_Window*`. It creates a resizable window and adds `SDL_WINDOW_VULKAN` when [[RendererAPI]] selects Vulkan.
+`Window(const WindowProps&)` creates and owns the main resizable SDL window. [[Application]] passes the editor title and an initial size of 1280 × 720. [[RendererAPI]] determines whether SDL needs Vulkan surface support.
 
-## Public interface
+`GetSDLWindow` exposes the native pointer for platform calls. `GetHandle` returns a non-owning [[WindowHandle]]. Event translation belongs to [[Application]]. ImGui manages detached windows through [[ImGuiLayer]].
 
-- `Window(WindowProps, EventDispatcher*)` creates the native window.
-- `GetSDLWindow()` returns a borrowed native handle for SDL/Vulkan integration.
-- `~Window()` destroys the native window.
-- Copy construction, copy assignment, move construction, and move assignment are deleted.
-
-`WindowProps` supplies title, width, and height. The window constructor passes these values to SDL immediately.
-
-## Relationships and lifetime
-
-[[Application]] owns the window and initializes SDL before constructing it. [[GraphicsContext]] borrows the window; [[VulkanContext]] uses its native handle to create a surface and query pixel dimensions. The graphics context is shut down before the window is destroyed.
-
-The constructor accepts and stores a borrowed [[EventDispatcher]] pointer, but the current implementation does not use that member to poll or emit events. Event translation lives in [[Application]], as shown in [[Event System]].
-
-Unsupported rendering APIs and window-creation failure currently log and terminate the process. This class has SDL-facing responsibilities rather than being a fully backend-independent window abstraction.
+Keep the main window alive until [[VulkanContext]] has released its surface. See [[Resource Ownership]].
 
 ## Source
 
-- `core/src/Core/Window.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Window.h)
-- `core/src/Core/Window.cpp` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Window.cpp)
+- [core/src/Core/Window.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Window.h)
+- [core/src/Core/Window.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Window.cpp)

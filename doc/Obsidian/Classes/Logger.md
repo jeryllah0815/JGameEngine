@@ -1,31 +1,23 @@
 ---
 type: class
 status: implemented
-subsystem: diagnostics
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: runtime
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
+  - jgameengine
+  - runtime
   - class
-  - diagnostics
 ---
 
 # Logger
 
-`Core::Logger` wraps spdlog with two process-wide logger instances.
+The CORE and APP spdlog loggers share a mutex-protected console sink and an append-mode file sink at `logs/JGameEngine.log` relative to the working directory. `ENGINE_LOG_*` selects CORE and `LOG_*` selects APP.
 
-| Logger | Access | Macros |
-|---|---|---|
-| `CORE` | `GetCoreLogger()` | `ENGINE_LOG_TRACE/INFO/WARN/ERROR/CRITICAL` |
-| `APP` | `GetClientLogger()` | `LOG_TRACE/INFO/WARN/ERROR/CRITICAL` |
+The sink keeps the most recent 2,000 messages. Each `LogMessage` contains an increasing ID, severity and formatted text. `GetRecentMessages` returns a snapshot for [[ConsolePanel]]. `ClearRecentMessages` clears the in-memory history while preserving the file.
 
-`Init()` creates coloured stdout sinks, sets the pattern to timestamp/name/message, and enables trace-level output. [[Application]] invokes it in its constructor before using other engine services.
-
-## Ownership and constraints
-
-Static `std::shared_ptr<spdlog::logger>` members keep the loggers alive. Accessors return mutable references to those pointers; callers must not assume they are independent logger copies. Initialization is expected before logging. There is no engine shutdown or idempotent reinitialization wrapper around spdlog registration.
-
-[[Assertions]] use the appropriate error macro before breaking/aborting. Most runtime and Vulkan classes use the core logger; see [[Core Runtime]] and [[Build and Dependencies]].
+[[VulkanValidator]] forwards diagnostics here. When investigating a new run, use timestamps because the file spans launches. See [[Assertions]].
 
 ## Source
 
-- `core/src/Debug/Logger.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Debug/Logger.h)
-- `core/src/Debug/Logger.cpp` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Debug/Logger.cpp)
+- [core/src/Debug/Logger.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Logger.h)
+- [core/src/Debug/Logger.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Logger.cpp)

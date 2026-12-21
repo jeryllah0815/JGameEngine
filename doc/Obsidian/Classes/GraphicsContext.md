@@ -1,31 +1,29 @@
 ---
 type: class
 status: implemented
-subsystem: rendering
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: graphics
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
-  - rendering
+  - graphics
   - class
 ---
 
 # GraphicsContext
 
-`Core::GraphicsContext` is the abstract graphics-backend lifecycle interface stored by [[Application]]. Its factory currently creates [[VulkanContext]], selected through [[Renderer]] and [[RendererAPI]].
+The abstract boundary between [[Application]], [[DemoScene]] and the graphics backend. `Create` consults [[Renderer]] and returns an owned [[VulkanContext]] for Vulkan.
 
-## Interface
+| Group | Calls |
+| --- | --- |
+| Lifetime | `Init` with a borrowed window, `WaitIdle`, `Shutdown` |
+| Content | `CreateMesh`, `CreateTexture2D`, `CreateMaterial` |
+| Frame | `PrepareFrame`, `RenderFrame` with [[DrawCommand]] span and [[RenderFrameData]] |
+| Size | `RequestResize` for presentation, `RequestSceneResize` for the scene |
+| UI | `InitUI`, `ShutdownUI`, `NeedsUIRebuild`, `GetUIRenderer`, `GetSceneColorTexture` |
 
-- `Init(Window*)`: initialize against a borrowed [[Window]].
-- `SwapBuffers()`: execute a frame. The Vulkan implementation does acquisition, recording, submission, and presentation; the name covers more than a simple swap.
-- `RequestResize()`: ask the backend to rebuild presentation resources.
-- `Shutdown()`: release backend resources.
-- Virtual default destructor and static `Create()` returning [[Core Types|Unique<GraphicsContext>]].
-
-`Create()` throws `std::runtime_error` for an unsupported API. `VulkanContext`'s destructor invokes its own shutdown; the default base destructor does not call virtual shutdown on behalf of subclasses.
-
-This interface is a lifecycle boundary, not a generic mesh/material renderer. See [[API Boundaries]], [[Application Lifecycle]], and [[Vulkan Frame Flow]].
+The returned scene texture is borrowed. Acquire it again each frame because the slot rotates and resize replaces targets. See [[API Boundaries]].
 
 ## Source
 
-- [`core/src/Graphics/GraphicsContext.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/GraphicsContext.h)
-- [`core/src/Graphics/GraphicsContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/GraphicsContext.cpp)
+- [core/src/Graphics/GraphicsContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/GraphicsContext.h)
+- [core/src/Graphics/GraphicsContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/GraphicsContext.cpp)

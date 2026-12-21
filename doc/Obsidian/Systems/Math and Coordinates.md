@@ -2,7 +2,7 @@
 type: system
 status: implemented
 subsystem: math
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
   - math
@@ -11,21 +11,18 @@ tags:
 
 # Math and Coordinates
 
-`Core::Math` provides aliases for GLM vectors, matrices, and quaternions. These aliases add engine names without introducing a wrapper object or hiding GLM's representation.
+`Core::Math` exposes GLM-backed vector and matrix types plus named functions for view, projection, translation, scale, rotation, vector operations and trigonometry. [[PerspectiveCamera]] stores position and view separately.
 
-| Engine name | GLM type |
-| --- | --- |
-| `Vec2`, `Vec3`, `Vec4` | `glm::vec2`, `glm::vec3`, `glm::vec4` |
-| `Mat3`, `Mat4` | `glm::mat3`, `glm::mat4` |
-| `Quat` | `glm::quat` |
+For the demo, `translation * rotationY * scale * centerToOrigin` acts on column vectors from right to left. The offsets and scale in [[DemoScene]] are specific to the imported model. A new asset may need its own centering and size.
 
-`MatrixFunctions.h` contains `ToRadians`, `CreateRotationZ`, `CreateLookAt`, and `CreatePerspectiveZeroToOne`. The latter two explicitly call `lookAtRH` and `perspectiveRH_ZO`; they do not depend on a global left-handed/depth-range macro.
-
-[[Coordinate Conventions]] describes the right-handed world, camera direction, and matrix order. [[VulkanContext]] builds the demo matrices, applies its Vulkan projection Y adjustment, and uploads a [[UniformBufferObject]].
-
-There is no `Camera` or `Transform` class yet. The helpers make these future responsibilities easier to separate without changing the world convention. See [[API Boundaries]] and [[Rendering Roadmap]].
+[[FreeCameraController]] uses normalized movement times speed and frame delta. Mouse deltas change yaw and pitch. [[Coordinate Conventions]] traces the projection through Vulkan and [[Vertex]] describes the tangent frame.
 
 ## Source
 
-- [`core/src/Math/Math.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Math/Math.h)
-- [`core/src/Math/MatrixFunctions.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Math/MatrixFunctions.h)
+- [core/src/Math/Math.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Math/Math.h)
+- [core/src/Math/MatrixFunctions.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Math/MatrixFunctions.h)
+- [core/src/Math/VectorFunctions.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Math/VectorFunctions.h)
+- [core/src/Math/TrigonometricFunctions.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Math/TrigonometricFunctions.h)
+- [core/src/Graphics/PerspectiveCamera.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/PerspectiveCamera.h)
+- [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/DemoScene.h)
+- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/DemoScene.cpp)

@@ -1,44 +1,41 @@
 ---
 type: system
 status: implemented
-subsystem: core
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+subsystem: runtime
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
+  - jgameengine
+  - runtime
   - system
-  - core
 ---
 
 # Core Runtime
 
-The runtime connects process startup, SDL window/input services, and the selected renderer. `editor/src/Editor.cpp` is currently a minimal entry point, not a dockable editor implementation.
+[[Application]] owns a [[Window]], [[EventDispatcher]], [[GraphicsContext]], [[ImGuiLayer]], [[PerspectiveCamera]] and [[FreeCameraController]]. The derived editor manages panels and content. [[Core Types]] defines the pointer aliases used for these relationships.
 
 ```mermaid
 flowchart TD
-    Entry[Editor main] --> App[Application]
-    App --> Log[Logger]
-    App --> SDL[SDL video and event queue]
-    App --> Window[Window]
-    App --> Input[Input]
-    App --> Dispatch[EventDispatcher]
-    App --> Context[GraphicsContext]
-    Context --> VK[VulkanContext]
+    Frame[Input BeginFrame] --> Visible{Any visible platform window?}
+    Visible -->|No| Wait[Wait for SDL event up to 100 ms]
+    Visible -->|Yes| Poll[Drain queued events]
+    Wait --> Poll
+    Poll --> Time[Clamp delta to 0 through 0.1 seconds]
+    Time --> Close{Still running?}
+    Close -->|No| Stop[Shutdown]
+    Close -->|Yes| Ready{Visible now?}
+    Ready -->|No| Frame
+    Ready -->|Yes| UI[BuildUI]
+    UI --> Update[Controller then editor update]
+    Update --> Render[DrawFrame]
+    Render --> Frame
 ```
 
-## Main responsibilities
-
-- [[Application]] owns [[Window]], [[EventDispatcher]], and [[GraphicsContext]]. It selects [[RendererAPI]] through [[Renderer]].
-- [[Window]] owns the native SDL window; the Vulkan context borrows it.
-- [[Input]] stores the current key, mouse-button, and pointer snapshot.
-- [[Event System]] translates and dispatches notifications synchronously.
-- [[Logger]] and [[Assertions]] provide diagnostics.
-- [[VulkanContext]] runs rendering through the generic context interface; see [[Rendering System]].
-
-The drawing path is `Run()` → `DrawFrame()` → `GraphicsContext::SwapBuffers()`. Application updates currently have no layer stack, ECS, script runtime, camera object, or fixed simulation timestep. The demo's animation and camera matrices are still assembled inside the Vulkan context.
-
-See [[Application Lifecycle]] for startup/shutdown ordering, [[API Boundaries]] for current coupling, and [[Rendering Roadmap]] for future separation.
+A detached window can keep the loop active after the main window is minimized. When all are hidden the timeout avoids continuous polling. [[Logger]] starts before initialization checks. [[Assertions]] are fatal. See [[Application Lifecycle]], [[Event System]] and [[Milestone Checks]].
 
 ## Source
 
-- `editor/src/Editor.cpp` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/editor/src/Editor.cpp)
-- `core/src/Core/Application.cpp` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Application.cpp)
-- `core/src/Core/Application.h` — [source](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Core/Application.h)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Application.cpp)
+- [core/src/Core/UI/ImGuiLayer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/ImGuiLayer.h)
+- [core/src/Core/UI/ImGuiLayer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/ImGuiLayer.cpp)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/Editor.cpp)

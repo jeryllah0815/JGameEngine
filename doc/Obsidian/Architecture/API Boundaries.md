@@ -1,40 +1,41 @@
 ---
-type: concept
+type: architecture
 status: implemented
 subsystem: architecture
-source_commit: e66743dfb552497bbb4e1f706721a7772c691171
+source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
 tags:
   - jgameengine
   - architecture
-  - concept
+  - diagram
 ---
 
 # API Boundaries
 
-## Implemented boundary
+[[Renderer]] holds the [[RendererAPI]] selection. [[Window]] reads it when choosing SDL flags. `GraphicsContext::Create` constructs [[VulkanContext]]. A backend change currently belongs at startup.
 
-[[Application]] stores a `Unique<GraphicsContext>`. [[GraphicsContext]] exposes initialization, resize requests, frame execution via `SwapBuffers()`, and shutdown. Its factory selects [[VulkanContext]] using [[Renderer]] and [[RendererAPI]]. Only Vulkan is implemented.
+| Caller | Contract | Concrete work |
+| --- | --- | --- |
+| [[DemoScene]] | [[GraphicsContext]] resource factories | [[VulkanMesh]], [[VulkanTexture2D]] and [[VulkanMaterial]] |
+| [[Application]] | [[DrawCommand]] span plus [[RenderFrameData]] | Backend casts resources, binds descriptors and submits |
+| [[ViewportPanel]] | Scene [[Texture2D]] and [[UIRenderer]] | Register a texture and give ImGui an image ID |
+| [[ImGuiLayer]] | SDL3 platform integration | Select platform initialization for the active graphics API |
 
-[[Shader]] has a backend factory, while [[Framebuffer]] is a width/height interface implemented by [[VulkanFramebuffer]]. Neither is a complete cross-API resource specification. [[Renderer]] currently stores an enum; it is not a draw-submission layer.
+## Adding a backend
 
-## Current coupling
+Implement compatible resources and context creation together. The Vulkan path checks concrete types, so mixing resources across devices or backends is unsafe. Preserve the right-handed camera and projection conventions in [[Coordinate Conventions]]. Translate differences at the backend boundary.
 
-- `Application::Init()` selects Vulkan directly. Changing the enum after initialization does not recreate a renderer.
-- `Window` selects SDL's Vulkan window flag from the same enum.
-- `Shader::Create()` obtains a device through the active context's static accessor. Other Vulkan resources mostly receive dependencies explicitly.
-- `VulkanContext::CreatePipeline()` directly constructs `VulkanShader` and contains a fixed demo shader interface.
-- The context creates vertices/indices, computes demo matrices, and owns the animation timer.
-- `GraphicsContext::Create()` currently throws `std::runtime_error` for an unsupported API; the shader factory uses [[Assertions]]. These are existing behaviors, not a new exception policy.
-
-## Intended evolution
-
-[[Rendering Roadmap]] proposes scene/draw data, camera, mesh, texture, and material abstractions that pass data to the backend. [[Planned VulkanImage]] will own backend image storage; it does not itself solve the generic texture interface.
-
-Keep world math conventions from [[Coordinate Conventions]] stable. Backend projection/viewport adjustments and resource binding stay backend-specific. A Direct3D backend does not require a left-handed world or a global change to GLM defaults.
+[[UIRenderer]] exposes `ImTextureID`. It separates graphics backends while leaving Dear ImGui in the UI contract. [[Shader]] exposes a name, and each backend still controls compilation and pipeline layout. The complete path is in [[Rendering System]].
 
 ## Source
 
-- [`core/src/Graphics/GraphicsContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/GraphicsContext.cpp)
-- [`core/src/Graphics/Shader.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Shader.cpp)
-- [`core/src/Graphics/Renderer.h`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Renderer.h)
-- [`core/src/Graphics/Vulkan/VulkanContext.cpp`](https://github.com/jeryllah0815/JGameEngine/blob/e66743dfb552497bbb4e1f706721a7772c691171/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Renderer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Renderer.h)
+- [core/src/Graphics/Renderer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Renderer.cpp)
+- [core/src/Graphics/GraphicsContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/GraphicsContext.h)
+- [core/src/Graphics/GraphicsContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/GraphicsContext.cpp)
+- [core/src/Core/Window.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Window.h)
+- [core/src/Core/Window.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Window.cpp)
+- [core/src/Core/UI/ImGuiLayer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/ImGuiLayer.h)
+- [core/src/Core/UI/ImGuiLayer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/ImGuiLayer.cpp)
+- [core/src/Core/UI/UIRenderer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/UI/UIRenderer.h)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)

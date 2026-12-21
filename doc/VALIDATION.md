@@ -1,30 +1,33 @@
 # Documentation validation
 
-Snapshot: `e66743dfb552497bbb4e1f706721a7772c691171` (`dev`), checked on 2026-12-10.
+The reviewed engine snapshot is [dev at e027579](https://github.com/jeryllah0815/JGameEngine/tree/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b). For runtime coverage and remaining Windows checks, see [Milestone Checks](<Obsidian/Systems/Milestone Checks.md>).
 
-## Checks completed
+## Vault checks
 
-- 50 Markdown notes with frontmatter and unique note filenames.
-- 443 distinct directed note links; 336 relationships when treated as undirected graph edges.
-- Every note resolves into the component containing `Home`; zero unresolved note links and zero orphan notes.
-- Mermaid blocks are fenced correctly. All 16 diagrams were rendered with Mermaid in headless Chromium, including class charts, sequence diagrams, and flowcharts.
-- 16 standalone SVG exports are valid XML with explicit dimensions.
-- The architecture canvas is valid JSON with 14 existing note cards and 14 valid edges.
-- All 126 pinned source references point to files in the documented source snapshot.
-- Obsidian core-plugin settings enable Graph view and Canvas. Shared app/graph configuration files are valid JSON.
-- The documentation validator passed temporary fixtures covering successful validation and 13 invalid-link, metadata, configuration, and connectivity cases.
+| Check | Result |
+| --- | --- |
+| Notes | 80 with frontmatter and unique filenames |
+| Links | 563 directed links between notes, 434 unique undirected pairs |
+| Navigation | All 80 notes reachable from Home following outgoing links, no orphans or broken note links |
+| Diagrams | 19 Mermaid blocks rendered in headless Chromium using Mermaid 11.4.1 |
+| Exports | 19 standalone SVGs parsed as XML with positive dimensions |
+| Architecture canvas | 16 note cards in four groups, 18 connections, one connected component |
+| Source links | 298 references to 105 distinct files checked against the Git tree at the pinned revision |
+| Configuration | Shared settings parsed as JSON, Graph and Canvas enabled |
 
-Obsidian desktop itself was not launched in this environment. Its graph was checked through note-link resolution, connectivity, and configuration rather than a desktop UI test. Diagrams were actually rendered separately; the Python validator alone only checks Mermaid fencing and diagram kinds.
+## Repeat the graph check
 
-## Repeat the graph checks
-
-From the repository root:
+Run from the repository root with Python 3.10 or newer.
 
 ```sh
-python docs/tools/validate_obsidian.py
-python docs/tools/validate_obsidian.py --export /tmp/jgame-doc-graph.json
+python doc/tools/validate_obsidian.py --export jgame-doc-graph.json
 ```
 
-The JSON export contains nodes, directed edges, and metrics. Obsidian does not import it: the application indexes the vault's normal Markdown wikilinks itself.
+The validator checks frontmatter, note links, connectivity, Mermaid fences and graph settings. The directed navigation, source paths, Canvas endpoints, SVG parsing and browser rendering were checked separately. Obsidian desktop itself was not launched.
 
-These checks validate documentation structure and the documented snapshot. They do not replace compilation, Vulkan validation layers, or runtime graphics testing. No engine source code was modified for this documentation task.
+## After editing diagrams
+
+1. Update the Mermaid block and the surrounding wikilinks in the source note.
+2. Render the block using Mermaid. Use SVG text labels with `htmlLabels` disabled for a portable export.
+3. Update the matching file under `Obsidian/Attachments/Diagrams` and the [diagram index](<Obsidian/Diagram Exports.md>). Check arrow labels and text at the intended display size.
+4. If a note moves, check file cards in [Architecture.canvas](Obsidian/Architecture.canvas) as well as the graph.
