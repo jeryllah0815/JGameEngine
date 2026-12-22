@@ -7,6 +7,7 @@
 #include "Graphics/MeshLoader.h"
 #include "Graphics/MeshProcessing.h"
 #include "Math/MatrixFunctions.h"
+#include "Debug/Profiler.h"
 
 namespace Editor
 {
@@ -46,6 +47,8 @@ namespace Editor
 
     void DemoScene::Update(float deltaTimeSeconds)
     {
+        ENGINE_PROFILE_SCOPE("DemoScene::Update");
+
         const auto now = std::chrono::steady_clock::now();
 
         const double elapsedSeconds = std::chrono::duration<double>(now - m_AnimStartTime).count();

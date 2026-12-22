@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "Debug/Assert.h"
+#include "Debug/Profiler.h"
 #include "Core/Input.h"
 #include "Core/Window.h"
 #include "Events/KeyEvents.h"
@@ -40,6 +41,8 @@ namespace Core
 
     void FreeCameraController::Update(PerspectiveCamera& camera, float deltaTimeSeconds)
     {
+        ENGINE_PROFILE_SCOPE("FreeCameraController::Update");
+
         ENGINE_CORE_ASSERT(std::isfinite(deltaTimeSeconds) && deltaTimeSeconds >= 0.0f,
                            "Camera delta time must be finite and nonnegative!");
 

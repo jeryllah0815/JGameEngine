@@ -21,6 +21,8 @@
 #include "UI/ImGuiLayer.h"
 #include "UI/UIRenderer.h"
 
+#include "Debug/Profiler.h"
+
 namespace Core
 {
     Application::Application(const std::string& name, CommandLineArgs args)
@@ -100,6 +102,8 @@ namespace Core
             BuildUI();
             Update(m_DeltaTimeSeconds);
             DrawFrame();
+
+            ENGINE_PROFILE_FRAME();
         }
 
         m_GraphicsContext->WaitIdle();
@@ -119,6 +123,8 @@ namespace Core
 
     void Application::HandleEvent()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         SDL_Event event;
 
         while (SDL_PollEvent(&event))
@@ -193,6 +199,8 @@ namespace Core
 
     void Application::Update(float deltaTimeSeconds)
     {
+        ENGINE_PROFILE_FUNCTION();
+
         m_CameraController->Update(m_Camera, deltaTimeSeconds);
 
         OnUpdate(deltaTimeSeconds);
@@ -200,6 +208,8 @@ namespace Core
 
     void Application::BuildUI()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         if (m_GraphicsContext->NeedsUIRebuild())
         {
             m_GraphicsContext->ShutdownUI();
@@ -218,6 +228,8 @@ namespace Core
 
     void Application::DrawFrame()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         const auto& sceneTexture = m_GraphicsContext->GetSceneColorTexture();
 
         const float aspectRatio =
