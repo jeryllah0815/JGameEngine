@@ -10,6 +10,7 @@
 
 #include "VulkanUtility.h"
 #include "Core/Window.h"
+#include "Debug/Profiler.h"
 
 namespace Core
 {
@@ -195,6 +196,8 @@ namespace Core
 
     VkResult VulkanSwapchain::AcquireNextImage(VkSemaphore imageAvailable, uint32_t& imageIndex) const
     {
+        ENGINE_PROFILE_FUNCTION();
+
         return vkAcquireNextImageKHR(m_DeviceRef->GetLogicalDevice(),
                                      m_Swapchain,
                                      std::numeric_limits<uint64_t>::max(),
@@ -205,6 +208,8 @@ namespace Core
 
     VkResult VulkanSwapchain::Present(VkQueue presentQueue, uint32_t imageIndex) const
     {
+        ENGINE_PROFILE_FUNCTION();
+
         const VkSemaphore renderFinished = m_RenderFinishedSemaphores.at(imageIndex);
 
         VkPresentInfoKHR presentInfo{};

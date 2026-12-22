@@ -1,5 +1,7 @@
 #include "VulkanFrameResource.h"
 
+#include "Debug/Profiler.h"
+
 namespace Core
 {
     VulkanFrameResource::VulkanFrameResource(VkDevice device,
@@ -39,6 +41,8 @@ namespace Core
 
     void VulkanFrameResource::WaitUntilAvailable() const
     {
+        ENGINE_PROFILE_FUNCTION();
+
         VkResult res = vkWaitForFences(m_Device, 1, &m_FrameFence, VK_TRUE, UINT64_MAX);
 
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to wait for frame fence!");

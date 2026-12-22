@@ -8,6 +8,7 @@
 #include <SDL3/SDL_vulkan.h>
 #include <imgui.h>
 
+#include "Debug/Profiler.h"
 #include "Core/Window.h"
 #include "Graphics/RenderFrameData.h"
 #include "VulkanMesh.h"
@@ -67,6 +68,8 @@ namespace Core
 
     void VulkanContext::RenderFrame(const std::span<const DrawCommand> draws, const RenderFrameData& frameData)
     {
+        ENGINE_PROFILE_FUNCTION();
+
         SDL_Window* window = m_Window->GetSDLWindow();
 
         int width = 0;
@@ -145,7 +148,15 @@ namespace Core
         submitInfo.pCommandBuffers = &commandBuffer;
 
         frame.ResetFence();
-        res = vkQueueSubmit(m_Device.GetGraphicsQueue(), 1, &submitInfo, frame.GetFrameFence());
+
+        {
+            ENGINE_PROFILE_SCOPE("vkQueueSubmit");
+            res = vkQueueSubmit(
+                m_Device.GetGraphicsQueue(),
+                1,
+                &submitInfo,
+                frame.GetFrameFence());
+        }
 
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to submit graphics commands!");
 
@@ -229,6 +240,8 @@ namespace Core
 
     void VulkanContext::PrepareFrame()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         ApplyPendingSceneResize();
     }
 
@@ -368,6 +381,8 @@ namespace Core
                                             std::span<const DrawCommand> draws,
                                             bool renderMainWindow)
     {
+        ENGINE_PROFILE_FUNCTION();
+
         ENGINE_CORE_ASSERT(imageIndex < m_Framebuffers.size(), "Invalid swapchain image index!");
         const VkCommandBuffer commandBuffer = frame.GetCommandBuffer();
 
@@ -400,6 +415,8 @@ namespace Core
                                         const VulkanFrameResource& frame,
                                         std::span<const DrawCommand> draws)
     {
+        ENGINE_PROFILE_FUNCTION();
+
         std::array<VkClearValue, 2> clearValues{};
         clearValues[0].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
         clearValues[1].depthStencil = {1.0f, 0};
@@ -484,6 +501,8 @@ namespace Core
 
     void VulkanContext::RecordUIPass(VkCommandBuffer commandBuffer, uint32_t imageIndex)
     {
+        ENGINE_PROFILE_FUNCTION();
+
         ENGINE_CORE_ASSERT(m_ImGuiRenderer != nullptr, "Vulkan UI renderer is not initialized!");
 
         VkClearValue clearValue{};
@@ -664,6 +683,8 @@ namespace Core
 
     void VulkanContext::RenderPlatformWindows()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         if (!(ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable))
             return;
 
