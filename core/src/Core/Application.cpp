@@ -23,6 +23,7 @@
 
 #include "Debug/Profiler.h"
 #include "Debug/ProfileRecorder.h"
+#include "Debug/ProfileScope.h"
 #include <thread>
 
 namespace Core
@@ -84,20 +85,28 @@ namespace Core
             const auto cameraID = ProfileRecorder::RegisterScope("Camera");
 
             ProfileRecorder::BeginFrame();
+            {
+                ProfileScope update(updateID);
 
-            const auto update = ProfileRecorder::BeginScope(updateID);
-            const auto physics = ProfileRecorder::BeginScope(physicsID);
+                {
+                    const auto simulatePhysics = [physicsID]()
+                    {
+                        ProfileScope physics(physicsID);
 
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                        std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
-            ProfileRecorder::EndScope(physics);
+                        return;
+                    };
 
-            const auto camera = ProfileRecorder::BeginScope(cameraID);
+                    simulatePhysics();
+                }
 
-            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                {
+                    ProfileScope camera(cameraID);
 
-            ProfileRecorder::EndScope(camera);
-            ProfileRecorder::EndScope(update);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                }
+            }
 
             ProfileRecorder::EndFrame();
         }
