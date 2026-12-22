@@ -7,6 +7,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "Debug/Logger.h" //temp
+
 namespace Core::Profiling
 {
     namespace
@@ -98,6 +100,24 @@ namespace Core::Profiling
             return; // Discard improper recording
 
         r.Frame.DurationNs = ElapsedNs(r.Start);
+
+        ENGINE_LOG_INFO(
+            "Frame {} | Duration: {:.3f} ms | Events: {}",
+            r.Frame.FrameNumber,
+            r.Frame.DurationNs / 1'000'000.0,
+            r.Frame.EventCount);
+
+        for (std::uint32_t i = 0; i < r.Frame.EventCount; ++i)
+        {
+            const auto& event = r.Events[i];
+
+            ENGINE_LOG_INFO(
+                "[{}] {} | Duration: {:.3f} ms | Parent: {}",
+                i,
+                GetScopeName(event.Scope),
+                event.DurationNs / 1'000'000.0,
+                event.ParentIndex);
+        }
     }
 
     void ProfileRecorder::CancelFrame()

@@ -22,6 +22,8 @@
 #include "UI/UIRenderer.h"
 
 #include "Debug/Profiler.h"
+#include "Debug/ProfileRecorder.h"
+#include <thread>
 
 namespace Core
 {
@@ -71,9 +73,35 @@ namespace Core
     {
         ENGINE_LOG_INFO("Application is running!");
 
-        // Temporary event loop
         m_IsRunning = true;
         auto previousFrameTime = std::chrono::steady_clock::now();
+
+        {   //Temporary Profiling Testing
+            using namespace Core::Profiling;
+
+            const auto updateID = ProfileRecorder::RegisterScope("Update");
+            const auto physicsID = ProfileRecorder::RegisterScope("Physics");
+            const auto cameraID = ProfileRecorder::RegisterScope("Camera");
+
+            ProfileRecorder::BeginFrame();
+
+            const auto update = ProfileRecorder::BeginScope(updateID);
+            const auto physics = ProfileRecorder::BeginScope(physicsID);
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+            ProfileRecorder::EndScope(physics);
+
+            const auto camera = ProfileRecorder::BeginScope(cameraID);
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+
+            ProfileRecorder::EndScope(camera);
+            ProfileRecorder::EndScope(update);
+
+            ProfileRecorder::EndFrame();
+        }
+
         while (m_IsRunning)
         {
             Input::BeginFrame();
