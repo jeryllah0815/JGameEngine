@@ -116,6 +116,33 @@ set_target_properties(core_lib PROPERTIES
 
 target_compile_features(core_lib PUBLIC cxx_std_20)
 
+# ------------------------------------------------------------------------------
+# Tracy Profiler
+# ------------------------------------------------------------------------------
+
+if(JGE_ENABLE_TRACY)
+    include(FetchContent)
+
+    set(TRACY_ENABLE ON)
+    set(TRACY_STATIC OFF)
+    set(TRACY_ON_DEMAND ON)
+    set(TRACY_ONLY_LOCALHOST ON)
+    set(TRACY_NO_BROADCAST ON)
+
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+
+    FetchContent_Declare(tracy
+        URL https://codeload.github.com/wolfpld/tracy/tar.gz/refs/tags/v0.15.1
+        URL_HASH SHA256=a76f40ad734dcbf1f0fcb9b010b20be7aa61799ccd1f0cfd9204d741055625a4
+    )
+
+    FetchContent_MakeAvailable(tracy)
+
+    target_link_libraries(core_lib PUBLIC Tracy::TracyClient)
+endif()
+
 target_compile_definitions(core_lib PRIVATE
     CORE_BUILD_DLL
     SPDLOG_HEADER_ONLY
