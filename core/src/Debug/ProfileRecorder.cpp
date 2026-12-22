@@ -7,7 +7,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "Debug/Logger.h" //temp
+#include "ProfileHistory.h"
 
 namespace Core::Profiling
 {
@@ -100,25 +100,7 @@ namespace Core::Profiling
 
         r.Frame.DurationNs = ElapsedNs(r.Start);
 
-        ENGINE_LOG_INFO(
-            "Frame {} | Duration: {:.3f} ms | Events: {} | Dropped: {}",
-            r.Frame.FrameNumber,
-            r.Frame.DurationNs / 1'000'000.0,
-            r.Frame.EventCount,
-            r.Frame.DroppedEventCount);
-
-
-        for (std::uint32_t i = 0; i < r.Frame.EventCount; ++i)
-        {
-            const auto& event = r.Events[i];
-
-            ENGINE_LOG_INFO(
-                "[{}] {} | Duration: {:.3f} ms | Parent: {}",
-                i,
-                GetScopeName(event.Scope),
-                event.DurationNs / 1'000'000.0,
-                event.ParentIndex);
-        }
+        ProfileHistory::Push(r.Frame, {r.Events.data(), r.Frame.EventCount});
     }
 
     void ProfileRecorder::CancelFrame()

@@ -22,6 +22,8 @@
 #include "UI/UIRenderer.h"
 
 #include "Debug/Profiler.h"
+#include "Debug/ProfileHistory.h"
+#include "Debug/ProfileRecorder.h"
 
 namespace Core
 {
@@ -111,6 +113,39 @@ namespace Core
             DrawFrame();
 
             ENGINE_PROFILE_END_FRAME();
+
+            {
+                using namespace Core::Profiling;
+
+                const auto count = ProfileHistory::GetFrameCount();
+
+                if (count > 0)
+                {
+                    const auto* oldest = ProfileHistory::GetFrame(0);
+                    const auto* newest = ProfileHistory::GetFrame(count - 1);
+
+                    if (newest->FrameNumber % 100 == 0)
+                    {
+                        ENGINE_LOG_INFO(
+                            "History | Count: {} | Oldest: {} | Newest: {}",
+                            count,
+                            oldest->FrameNumber,
+                            newest->FrameNumber);
+
+                        for (std::size_t i = 0; i < oldest->EventCount; ++i)
+                        {
+                            const auto* event = ProfileHistory::GetEvent(0, i);
+
+                            ENGINE_LOG_INFO(
+                                "[{}] {} | {:.3f} ms | Parent: {}",
+                                i,
+                                ProfileRecorder::GetScopeName(event->Scope),
+                                event->DurationNs / 1'000'000.0,
+                                event->ParentIndex);
+                        }
+                    }
+                }
+            }
         }
 
         m_GraphicsContext->WaitIdle();
