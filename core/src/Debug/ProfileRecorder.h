@@ -13,6 +13,13 @@ namespace Core::Profiling
         static ScopeID RegisterScope(std::string_view name);
         static std::string_view GetScopeName(ScopeID id);
 
+        static void BeginFrame();
+        static void EndFrame();
+        static void CancelFrame();
+
+        static std::uint32_t BeginScope(ScopeID id);
+        static void EndScope(std::uint32_t index);
+
         ProfileRecorder() = delete;
     };
 }

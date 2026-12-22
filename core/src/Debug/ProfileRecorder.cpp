@@ -1,5 +1,7 @@
 #include "ProfileRecorder.h"
 
+#include <array>
+#include <chrono>
 #include <deque>
 #include <mutex>
 #include <string>
@@ -20,6 +22,26 @@ namespace Core::Profiling
         {
             static ScopeRegistry registry;
             return registry;
+        }
+
+        using Clock = std::chrono::steady_clock;
+        constexpr std::uint32_t MaxEvents = 4096;
+
+        struct Recording
+        {
+            std::array<ProfileEvent, MaxEvents> Events{};
+            ProfileFrame Frame{};
+
+            Clock::time_point Start{};
+
+            std::uint32_t Current = NoParent;
+        };
+
+        Recording s_Recording;
+        thread_local Recording* s_Active = nullptr;
+        std::uint64_t ElapsedNs(Clock::time_point start)
+        {
+            return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
         }
     }
 
@@ -50,5 +72,82 @@ namespace Core::Profiling
             return "Unknown";
 
         return registry.Names[id];
+    }
+
+    void ProfileRecorder::BeginFrame()
+    {
+        auto& r = s_Recording;
+
+        r.Frame = ProfileFrame{r.Frame.FrameNumber + 1};
+        r.Current = NoParent;
+        r.Start = Clock::now();
+
+        s_Active = &r;
+    }
+
+    void ProfileRecorder::EndFrame()
+    {
+        if (!s_Active)
+            return;
+
+        auto& r = *s_Active;
+        s_Active = nullptr;
+
+
+        if(r.Current != NoParent) // Scope not closed properly
+            return; // Discard improper recording
+
+        r.Frame.DurationNs = ElapsedNs(r.Start);
+    }
+
+    void ProfileRecorder::CancelFrame()
+    {
+        s_Active = nullptr;
+    }
+
+    std::uint32_t ProfileRecorder::BeginScope(ScopeID id)
+    {
+        if (!s_Active)
+            return NoParent;
+
+        auto& r = *s_Active;
+
+        if (r.Frame.EventCount >= MaxEvents)
+        {
+            ++r.Frame.DroppedEventCount;
+            return NoParent;
+        }
+
+        const auto index = r.Frame.EventCount++;
+
+        r.Events[index] = {
+            ElapsedNs(r.Start),
+            0,
+            id,
+            r.Current
+        };
+
+        r.Current = index;
+
+        return index;
+    }
+
+    void ProfileRecorder::EndScope(std::uint32_t index)
+    {
+        if (!s_Active || index == NoParent)
+            return;
+
+        auto& r = *s_Active;
+
+        if (index != r.Current)
+        {
+            CancelFrame();
+            return;
+        }
+
+        auto& event = r.Events[index];
+        event.DurationNs = ElapsedNs(r.Start) - event.StartNs;
+
+        r.Current = event.ParentIndex;
     }
 }
