@@ -95,17 +95,18 @@ namespace Core::Profiling
         auto& r = *s_Active;
         s_Active = nullptr;
 
-
         if(r.Current != NoParent) // Scope not closed properly
             return; // Discard improper recording
 
         r.Frame.DurationNs = ElapsedNs(r.Start);
 
         ENGINE_LOG_INFO(
-            "Frame {} | Duration: {:.3f} ms | Events: {}",
+            "Frame {} | Duration: {:.3f} ms | Events: {} | Dropped: {}",
             r.Frame.FrameNumber,
             r.Frame.DurationNs / 1'000'000.0,
-            r.Frame.EventCount);
+            r.Frame.EventCount,
+            r.Frame.DroppedEventCount);
+
 
         for (std::uint32_t i = 0; i < r.Frame.EventCount; ++i)
         {

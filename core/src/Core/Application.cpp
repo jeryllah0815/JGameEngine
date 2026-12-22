@@ -22,9 +22,6 @@
 #include "UI/UIRenderer.h"
 
 #include "Debug/Profiler.h"
-#include "Debug/ProfileRecorder.h"
-#include "Debug/ProfileScope.h"
-#include <thread>
 
 namespace Core
 {
@@ -77,40 +74,6 @@ namespace Core
         m_IsRunning = true;
         auto previousFrameTime = std::chrono::steady_clock::now();
 
-        {   //Temporary Profiling Testing
-            using namespace Core::Profiling;
-
-            const auto updateID = ProfileRecorder::RegisterScope("Update");
-            const auto physicsID = ProfileRecorder::RegisterScope("Physics");
-            const auto cameraID = ProfileRecorder::RegisterScope("Camera");
-
-            ProfileRecorder::BeginFrame();
-            {
-                ProfileScope update(updateID);
-
-                {
-                    const auto simulatePhysics = [physicsID]()
-                    {
-                        ProfileScope physics(physicsID);
-
-                        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-
-                        return;
-                    };
-
-                    simulatePhysics();
-                }
-
-                {
-                    ProfileScope camera(cameraID);
-
-                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-                }
-            }
-
-            ProfileRecorder::EndFrame();
-        }
-
         while (m_IsRunning)
         {
             Input::BeginFrame();
@@ -122,6 +85,7 @@ namespace Core
                 if (SDL_WaitEventTimeout(&event, 100))
                     HandleEvent(event);
             }
+            ENGINE_PROFILE_BEGIN_FRAME();
 
             HandleEvent();
 
@@ -131,16 +95,22 @@ namespace Core
             m_DeltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
 
             if (!m_IsRunning)
+            {
+                ENGINE_PROFILE_CANCEL_FRAME();
                 break;
+            }
 
             if (!m_ImGuiLayer->HasVisibleWindows())
+            {
+                ENGINE_PROFILE_CANCEL_FRAME();
                 continue;
+            }
 
             BuildUI();
             Update(m_DeltaTimeSeconds);
             DrawFrame();
 
-            ENGINE_PROFILE_FRAME();
+            ENGINE_PROFILE_END_FRAME();
         }
 
         m_GraphicsContext->WaitIdle();

@@ -143,6 +143,12 @@ if(JGE_ENABLE_TRACY)
     target_link_libraries(core_lib PUBLIC Tracy::TracyClient)
 endif()
 
+if(JGE_ENABLE_INTERNAL_PROFILER)
+    target_compile_definitions(core_lib PUBLIC
+        JGE_ENABLE_INTERNAL_PROFILER
+    )
+endif()
+
 target_compile_definitions(core_lib PRIVATE
     CORE_BUILD_DLL
     SPDLOG_HEADER_ONLY
