@@ -2,75 +2,84 @@
 type: architecture
 status: implemented
 subsystem: architecture
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - architecture
   - diagram
+  - sdl
 ---
 
 # Application Lifecycle
 
-The executable enters through `editor/src/Editor.cpp`. Its stack-allocated [[EditorApplication]] delegates `Init` and `Run` to [[Application]]. Logger initialization occurs in the base constructor.
+SDL3 drives the editor through four callbacks in `editor/src/Editor.cpp`. Defining `SDL_MAIN_USE_CALLBACKS` before including `SDL3/SDL_main.h` gives SDL control over when to deliver an event or request a tick. [[Application]] owns the work inside each callback.
 
 ```mermaid
 sequenceDiagram
-    participant E as EditorApplication
+    participant S as SDL3
+    participant E as Editor.cpp
     participant A as Application
     participant G as GraphicsContext
-    participant I as ImGuiLayer
-    E->>A: Init
-    A->>A: Select Vulkan, start SDL, create dispatcher and window
-    A->>G: Create and Init
-    A->>I: Create context and SDL backend
+    S->>E: SDL_AppInit
+    E->>A: Construct EditorApplication and call Init
+    A->>G: Init with the main window
+    A->>A: Create ImGuiLayer
     A->>G: InitUI
-    A->>A: Create camera controller
-    A->>E: OnInit creates ImPlot, scene and panels
+    A->>A: Create controller and call OnInit
+    E-->>S: Store appstate and continue
     loop While running
-        A->>A: Reset input, wait if hidden, begin CPU capture
-        A->>A: Pump events and clamp delta
-        break Quit requested
-            A->>A: Cancel capture and exit loop
+        opt Each main-thread event
+            S->>E: SDL_AppEvent
+            E->>A: HandleEvent
         end
-        alt Any visible window
-            A->>G: PrepareFrame and UI renderer NewFrame
-            A->>I: NewFrame
-            A->>E: OnImGuiRender
-            A->>I: EndFrame
-            A->>E: Update camera then OnUpdate
+        break Close requested
+            E-->>S: SDL_APP_SUCCESS
+        end
+        S->>E: SDL_AppIterate
+        E->>A: Tick
+        alt A window is visible
+            A->>G: PrepareFrame before panel drawing
+            A->>A: Finish UI and update scene
             A->>G: RenderFrame
-            A->>A: End CPU frame
-        else All hidden
-            A->>A: Cancel CPU frame and skip drawing
+        else All windows hidden
+            A->>A: Cancel capture and request event wait
         end
     end
+    S->>E: SDL_AppQuit
+    E->>A: Shutdown and release application
 ```
 
-[[ProfileRecorder]] publishes balanced frames after drawing. [[ProfilerPanel]] inspects earlier frames during the UI pass. See [[CPU Profiling]].
+## Who owns the application?
 
-Building the UI first lets [[ViewportPanel]] choose the input window before [[FreeCameraController]] runs. A requested scene size takes effect at the next `PrepareFrame`. See [[Vulkan Frame Flow]] for the acquisition and submission paths.
+`SDL_AppInit` creates a `Core::Unique<Editor::EditorApplication>`. The base constructor initializes [[Logger]]. `Init` selects Vulkan, starts SDL video, creates the dispatcher and main window, initializes graphics and UI, then calls the editor hook. [[EditorApplication]] creates ImPlot, [[DemoScene]] and the panels. The clock starts after this work.
+
+After initialization, `app.release()` passes the pointer through SDL's `appstate`. Event and iteration callbacks borrow it. They return `SDL_APP_CONTINUE` while `IsRunning()` is true and `SDL_APP_SUCCESS` on normal exit. An event can end the session before another `Tick`. See [[Event System]] and [[Core Runtime]] for the two ways a CPU frame can start.
 
 ## Shutdown
 
+`SDL_AppQuit` takes ownership again with `Core::Unique`. If the pointer is valid, it calls `Shutdown` before the owner leaves scope. SDL performs its own quit after the callback returns.
+
 ```mermaid
 flowchart TD
-    Stop[Close main window or quit] --> Idle[Wait for device idle]
-    Idle --> Input[Destroy controller and unsubscribe]
+    Stop[SDL_AppQuit takes ownership] --> Cancel[Cancel any open CPU frame]
+    Cancel --> Idle[Wait for the device]
+    Idle --> Input[Release camera controller]
     Input --> Scene[Release panels, scene and ImPlot]
-    Scene --> GPU[ShutdownUI releases Vulkan backend]
+    Scene --> GPU[Shut down the Vulkan UI backend]
     GPU --> UI[Destroy SDL ImGui backend and context]
-    UI --> Context[Release GraphicsContext and surface]
-    Context --> W[Destroy Window then SDL_Quit]
+    UI --> Context[Release graphics context and surface]
+    Context --> W[Release main window and application]
+    W --> SDL[SDL completes shutdown]
 ```
 
-The dispatcher must outlive its subscribers. GPU resources in [[DemoScene]] must be released while the logical device exists. See [[Resource Ownership]].
+Keep the dispatcher alive through controller destruction and the logical device alive through scene destruction. See [[Resource Ownership]] for the GPU dependencies and [[Window Performance]] for native window moves.
 
 ## Source
 
-- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Editor.cpp)
-- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Application.h)
-- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Application.cpp)
-- [core/src/Core/UI/ImGuiLayer.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/UI/ImGuiLayer.h)
-- [core/src/Core/UI/ImGuiLayer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/UI/ImGuiLayer.cpp)
-- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.h)
-- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Editor.cpp)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Application.cpp)
+- [core/src/Core/UI/ImGuiLayer.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/UI/ImGuiLayer.h)
+- [core/src/Core/UI/ImGuiLayer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/UI/ImGuiLayer.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.cpp)

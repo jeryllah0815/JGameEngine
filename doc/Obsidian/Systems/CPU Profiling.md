@@ -2,7 +2,7 @@
 type: system
 status: implemented
 subsystem: profiling
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - profiling
@@ -25,7 +25,15 @@ To investigate a slow frame, enable the internal profiler in [[Build and Depende
 
 ![A paused Linux capture with BuildUI expanded and frame 67 selected](../Attachments/Profiler-Linux.png)
 
-In this capture, `DrawFrame` accounts for about 17.95 ms of 19.50 ms, but only 0.007 ms is self time. Expand it before optimizing the function body. A long wait inside [[VulkanFrameResource]] or [[VulkanSwapchain]] can reflect pacing or GPU backpressure. The panel measures elapsed CPU time including waits. GPU execution requires separate timestamp measurements.
+In this earlier 0J capture, `DrawFrame` accounts for about 17.95 ms of 19.50 ms, but only 0.007 ms is self time. Expand it before optimizing the function body. A long wait inside [[VulkanFrameResource]] or [[VulkanSwapchain]] can reflect pacing or GPU backpressure. The panel measures elapsed CPU time including waits. GPU execution requires separate timestamp measurements.
+
+## Reading a callback-driven frame
+
+[[Application]] begins the internal frame on the first main-thread event or, if no event arrived, in the visible tick. The interval may span several callbacks. It excludes time before the first call to `BeginFrameIfNeeded` and can include gaps between events and the tick. Hidden ticks and shutdown cancel unfinished captures. The simulation delta has its own clock and clamp.
+
+- Expand `BuildUI → PrepareFrame` to find the slot fence wait and any scene target replacement.
+- Expand `DrawFrame → RenderFrame` for acquisition, submission, presentation and platform work. With multiple viewports, `Signal frame fence` follows `RenderPlatformWindows`.
+- See [[Window Performance]] for a current screenshot and a checklist for focus, dragging and resizing.
 
 ## Where a sample goes
 
@@ -65,12 +73,13 @@ void UpdateScene()
 
 Use stable string literals and braces around named zones. The internal macro caches a scope ID at the call site. A changing entity name would keep the first registered label. Start at system boundaries before adding per-object scopes. Every recorded call consumes an event even when the table groups it with others.
 
-The hierarchy follows instrumented scopes. Uninstrumented work such as `UpdateVisibility` above contributes to the parent's self time. The internal path records the thread that begins the frame. See [[ProfileRecorder]] for cancellation and [[Application Lifecycle]] for loop order.
+The hierarchy follows instrumented scopes. Uninstrumented work such as `UpdateVisibility` above contributes to the parent's self time. The internal path records the thread that begins the frame. See [[ProfileRecorder]] for cancellation and [[Application Lifecycle]] for callback order.
 
 ## Source
 
-- [core/src/Debug/Profiler.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/Profiler.h)
-- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Application.cpp)
-- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/DemoScene.cpp)
-- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [editor/src/Panels/ProfilerPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Panels/ProfilerPanel.cpp)
+- [core/src/Debug/Profiler.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/Profiler.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Application.cpp)
+- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/DemoScene.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [editor/src/Panels/ProfilerPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/ProfilerPanel.cpp)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)

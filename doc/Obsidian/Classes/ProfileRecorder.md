@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: profiling
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - profiling
@@ -12,7 +12,7 @@ tags:
 
 # ProfileRecorder
 
-[[Application]] starts a recording after the optional SDL wait and before draining queued events. The recorder uses `steady_clock` and stores offsets and durations in nanoseconds. [[ProfileScope]] opens and closes events on the active thread.
+[[Application]] calls `BeginFrameIfNeeded` from `HandleEvent` or a visible `Tick`. Its frame flag lets several event callbacks share one recording. The recorder uses `steady_clock` and stores offsets and durations in nanoseconds. [[ProfileScope]] opens and closes events on the active thread.
 
 ```mermaid
 sequenceDiagram
@@ -20,10 +20,14 @@ sequenceDiagram
     participant R as ProfileRecorder
     participant P as ProfilerPanel
     participant H as ProfileHistory
-    A->>R: BeginFrame unless paused
-    A->>A: Drain events and check visibility
-    alt Quit or all windows hidden
-        A->>R: CancelFrame
+    alt First main-thread event
+        A->>R: BeginFrame unless paused
+        A->>A: Handle events
+    else Visible tick with no events
+        A->>R: BeginFrame unless paused
+    end
+    alt Shutdown or all windows hidden
+        A->>R: Cancel any open frame
     else Visible
         A->>P: BuildUI draws an open panel
         P->>H: Read earlier completed frames
@@ -50,7 +54,7 @@ See [[CPU Profiling]] for instrumentation and [[Core Runtime]] for the visibilit
 
 ## Source
 
-- [core/src/Debug/ProfileRecorder.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/ProfileRecorder.h)
-- [core/src/Debug/ProfileRecorder.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/ProfileRecorder.cpp)
-- [core/src/Debug/ProfileTypes.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/ProfileTypes.h)
-- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Application.cpp)
+- [core/src/Debug/ProfileRecorder.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/ProfileRecorder.h)
+- [core/src/Debug/ProfileRecorder.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/ProfileRecorder.cpp)
+- [core/src/Debug/ProfileTypes.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/ProfileTypes.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Application.cpp)

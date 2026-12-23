@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: editor
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - editor
@@ -19,7 +19,9 @@ For another asset, revisit the centering transform, scale and camera framing. Se
 
 The named scope `DemoScene::Update` appears under the application update in [[ProfilerPanel]]. See [[CPU Profiling]] for adding similar scopes.
 
+The proposed [[Hybrid ECS]] uses this scene as a visual baseline. [[Scene Graph]] describes how to move both horses through one parent transform.
+
 ## Source
 
-- [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/DemoScene.h)
-- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/DemoScene.cpp)
+- [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/DemoScene.h)
+- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/DemoScene.cpp)

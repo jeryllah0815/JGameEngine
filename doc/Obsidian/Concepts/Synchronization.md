@@ -2,36 +2,65 @@
 type: concept
 status: implemented
 subsystem: graphics
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - graphics
   - concept
+  - diagram
+  - vulkan
+  - windowing
 ---
 
 # Synchronization
 
-## Which object waits for which operation?
+The frame fence answers **can the CPU reuse this slot and replace its scene texture?** The image semaphores coordinate rendering and presentation of an acquired main image. These lifetimes can end at different times.
 
-| Key | Owner | Purpose |
+| Primitive | Indexed by | Use |
 | --- | --- | --- |
-| Frame slot | [[VulkanFrameResource]] | An initially signaled fence gates command buffer and uniform reuse |
-| Frame slot | Same slot | Image-available semaphore is signaled by acquire |
-| Image index | [[VulkanSwapchain]] | Render-finished semaphore is consumed by presentation |
+| Initially signaled fence | [[VulkanFrameResource]] slot | `PrepareFrame` waits before target replacement, uniform writes and command buffer reuse |
+| Image-available semaphore | Frame slot | Main acquire signals it. Graphics waits at `COLOR_ATTACHMENT_OUTPUT` |
+| Render-finished semaphore | [[VulkanSwapchain]] image | Graphics signals it. Presentation waits on it |
 
-[[VulkanContext]] waits for the current fence, records commands, then resets the fence immediately before queue submission. Waiting at `COLOR_ATTACHMENT_OUTPUT` protects access to the main image. If no image was acquired, submission omits the main wait and signal but still carries the slot fence.
+A slot fence may signal before presentation consumes its semaphore. Selecting render-finished by acquired image ties reuse to reacquisition. With no main image the scene submission omits both main semaphores.
 
-A slot fence can signal before the presentation engine consumes its semaphore. Selecting render-finished by image keeps reuse tied to reacquisition. A frame slot can have a different number from the acquired image.
+## Which submit carries the fence?
 
-## Secondary windows
+```mermaid
+flowchart TD
+    Ready[Slot ready for submission] --> Number{Multiple viewports?}
+    Number -->|No| Single[Submit with slot fence]
+    Number -->|Yes| Main[Submit without a fence]
+    Main --> Present[Present main image if acquired]
+    Present --> Extra[Platform work on graphics queue]
+    Extra --> Tail[Empty submit with slot fence]
+    Tail --> Safe[Wait before next use of this slot]
+    Single --> Safe
+```
 
-`RenderPlatformWindows` calls `WaitIdle` after rendering additional windows. This covers reads of the scene texture beyond the main submission, at a cost to CPU/GPU overlap. Replacing that wait requires tracking completion of those reads. See [[Vulkan Frame Flow]], [[Resource Ownership]] and [[Swapchain Recreation]].
+`RenderFrame` resets the fence just before the initial submission on either path. The diagram follows fence placement. [[Vulkan Frame Flow]] also shows presentation and platform updates on the ordinary single-viewport path.
+
+[[VulkanContext]] checks `ImGui::GetPlatformIO().Viewports.Size > 1` before the initial submit. The decision uses the viewport count even if a window is minimized. With multiple viewports a detached [[ViewportPanel]] can sample the scene texture after the engine’s command buffer has finished.
+
+`InitUI` gives the ImGui Vulkan backend the **same graphics queue** used for the scene. After `RenderPlatformWindows`, an empty `vkQueueSubmit(queue, 0, nullptr, fence)` places the slot fence after the earlier queue submissions. The CPU can continue to the next slot while those reads complete. This fence says nothing about display scanout or work submitted independently to another queue.
+
+> [!warning] If the backend changes queues
+> The empty submit only covers earlier work on its queue. Add an explicit dependency for readers on any other queue before reusing the texture.
+
+## Where waits remain
+
+- `BuildUI → PrepareFrame → WaitUntilAvailable` protects the slot even if its dimensions are unchanged. [[Scene Target Resize]] uses that same wait.
+- `RenderPlatformWindows` updates and renders ImGui viewports without an unconditional engine `WaitIdle`. The backend can still wait during its own operations.
+- [[Swapchain Recreation]], UI teardown and context shutdown can wait for the entire device. [[Staging Uploads]] uses a separate queue wait.
+
+See [[Resource Ownership]], [[CPU Profiling]] and [[Window Performance]].
 
 ## Source
 
-- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.h)
-- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.cpp)
-- [core/src/Graphics/Vulkan/VulkanFrameResource.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanFrameResource.h)
-- [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
-- [core/src/Graphics/Vulkan/VulkanSwapchain.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanSwapchain.h)
-- [core/src/Graphics/Vulkan/VulkanSwapchain.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanSwapchain.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanFrameResource.h)
+- [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanSwapchain.h)
+- [core/src/Graphics/Vulkan/VulkanSwapchain.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanSwapchain.cpp)
+- [core/src/Graphics/Vulkan/VulkanImGuiRenderer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanImGuiRenderer.cpp)

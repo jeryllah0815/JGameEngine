@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: events
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - events
@@ -39,5 +39,5 @@ See [[Event System]] for SDL-to-engine translation.
 
 ## Source
 
-- [core/src/Events/EventDispatcher.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Events/EventDispatcher.h)
-- [core/src/Events/EventDispatcher.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Events/EventDispatcher.cpp)
+- [core/src/Events/EventDispatcher.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Events/EventDispatcher.h)
+- [core/src/Events/EventDispatcher.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Events/EventDispatcher.cpp)

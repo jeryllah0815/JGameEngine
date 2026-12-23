@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: vulkan
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - vulkan
@@ -17,7 +17,7 @@ tags:
 
 ## Ownership and use
 
-Each [[VulkanFrameResource]] owns one instance. [[VulkanContext]] waits for that frame's fence before resetting and recording its buffer, then submits it with the same fence. The context chooses the rendering commands. The wrapper manages allocation and lifetime. See [[Vulkan Frame Flow]] and [[Synchronization]].
+Each [[VulkanFrameResource]] owns one instance. [[VulkanContext]] waits for that slot’s fence in `PrepareFrame`. `RecordCommandBuffer` resets and records the buffer. The fence goes on the command submission or a later empty submission if platform viewports are present. The context chooses the rendering commands. The wrapper manages allocation and lifetime. See [[Vulkan Frame Flow]] and [[Synchronization]].
 
 [[Vulkan Utility]] also constructs a temporary instance for a one-time buffer copy. Its synchronous queue-idle wait completes work before the temporary pool is destroyed.
 
@@ -27,5 +27,5 @@ The destructor destroys the pool, which implicitly frees the allocated command b
 
 ## Source
 
-- [core/src/Graphics/Vulkan/VulkanCommandBuffer.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanCommandBuffer.h)
-- [core/src/Graphics/Vulkan/VulkanCommandBuffer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanCommandBuffer.cpp)
+- [core/src/Graphics/Vulkan/VulkanCommandBuffer.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanCommandBuffer.h)
+- [core/src/Graphics/Vulkan/VulkanCommandBuffer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanCommandBuffer.cpp)

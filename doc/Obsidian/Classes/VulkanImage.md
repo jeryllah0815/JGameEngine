@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: vulkan
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - vulkan
@@ -19,5 +19,5 @@ See [[Texture Upload]], [[Vulkan Utility]] and [[Resource Ownership]].
 
 ## Source
 
-- [core/src/Graphics/Vulkan/VulkanImage.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanImage.h)
-- [core/src/Graphics/Vulkan/VulkanImage.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanImage.cpp)
+- [core/src/Graphics/Vulkan/VulkanImage.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanImage.h)
+- [core/src/Graphics/Vulkan/VulkanImage.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanImage.cpp)

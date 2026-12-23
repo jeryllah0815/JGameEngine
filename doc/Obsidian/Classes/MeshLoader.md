@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: graphics
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - graphics
@@ -17,5 +17,5 @@ Export normals and usable UVs when authoring a normal-mapped asset. Pass [[MeshD
 
 ## Source
 
-- [core/src/Graphics/MeshLoader.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/MeshLoader.h)
-- [core/src/Graphics/MeshLoader.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/MeshLoader.cpp)
+- [core/src/Graphics/MeshLoader.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/MeshLoader.h)
+- [core/src/Graphics/MeshLoader.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/MeshLoader.cpp)

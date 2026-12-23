@@ -1,25 +1,53 @@
 # Documentation validation
 
-The reviewed engine snapshot is [feature/profiler at 65919ca](https://github.com/jeryllah0815/JGameEngine/tree/65919caa53016e43f2d040fc09d3c833cd3f4b57). For runtime coverage and remaining Windows checks, see [Milestone Checks](<Obsidian/Systems/Milestone Checks.md>).
+The reviewed engine snapshot is [refactor/sdl-main-callbacks at d44530d](https://github.com/jeryllah0815/JGameEngine/tree/d44530d69ce4ed846cde545cb7c73d968c7edb1f). For runtime coverage and remaining Windows checks, see [Milestone Checks](<Obsidian/Systems/Milestone Checks.md>).
 
 ## Vault checks
 
 | Check | Result |
 | --- | --- |
-| Notes | 86 with frontmatter and unique filenames |
-| Links | 632 directed links between notes, 484 unique undirected pairs |
-| Navigation | All 86 notes reachable from Home following outgoing links, no orphans or broken note links |
-| Diagrams | 23 Mermaid blocks rendered in headless Chromium using Mermaid 11.4.1 |
-| Exports | 23 standalone SVGs parsed as XML with positive dimensions |
-| Architecture canvas | 20 note cards in five groups, 22 connections, one connected component |
-| Source links | 319 references to 116 distinct files checked against the Git tree at the pinned revision |
+| Notes | 93 with frontmatter and unique filenames |
+| Links | 769 directed links between notes, 580 unique undirected pairs |
+| Navigation | All 93 notes reachable from Home following outgoing links, no orphans or broken note links |
+| Diagrams | 32 Mermaid blocks rendered in headless Chromium using Mermaid 11.4.1 |
+| Exports | 32 standalone SVGs parsed as XML with positive dimensions |
+| Architecture canvas | 30 note cards in eight groups, 33 connections, one connected component |
+| Source links | 361 references to 116 distinct files checked against the Git tree at the pinned revision |
 | Configuration | Shared settings parsed as JSON, Graph and Canvas enabled |
 
-## Profiler milestone
+## Detached windows at d44530d
 
-Open [CPU Profiling](<Obsidian/Systems/CPU Profiling.md>) from Home. Follow its links to the recorder, scope guard, history, panel and hierarchy notes. The four new exports are numbered 20–23 in [Diagram Exports](<Obsidian/Diagram Exports.md>). The Canvas links the profiler to its editor base class.
+The Linux test used the pushed `ImGuiLayer.cpp`, rebuilt and linked into the existing CMake/Ninja editor build with the internal profiler and Tracy enabled. X11 ran under Xvfb with Mesa Lavapipe. Synchronization validation was requested. The test runs reported no Vulkan validation errors.
 
-The Linux editor built and linked with the internal profiler and Tracy enabled. A virtual X11 display was used for a panel smoke test. The captured timings illustrate how to read the hierarchy. They are unsuitable for comparing hardware performance.
+| Exercise | Observation |
+| --- | --- |
+| 0K.6B · Detach Viewport, drag it over the dockspace and release | X11 reported `_NET_WM_WINDOW_OPACITY` of 2147483647, about half opacity, while hovering the target. The panel docked back into the editor |
+| 0K.6C · Open Profiler and Inspector as separate windows | Each named the main SDL window in `WM_TRANSIENT_FOR`. The relationship also held after restoring a saved layout |
+| Activate another app, then click each editor window in turn | Xfwm4 raised all three above the other app and kept the clicked one active. The other app could still come forward |
+| Minimize, restore and exit | Xfwm4 hid and restored the group together. The editor shut down cleanly |
+
+See [Detached Windows](<Obsidian/Systems/Detached Windows.md>) for the backend code and diagrams. The opacity test measured the requested property. Visible blending, DPI changes and native Windows focus, minimize and drag behavior still need desktop checks. The older test below used a different default parent setting.
+
+## ECS design examples
+
+The first two C++ blocks in [Entity Lifetime](<Obsidian/Roadmap/Entity Lifetime.md>) were extracted into an isolated header and translation unit. GCC 14.2 passed the six static assertions in C++20 mode, also with `-Wall -Wextra -Wpedantic -Werror`. This covers the example handle’s size, copyability, default value and equality. The world, storage, hierarchy and benchmark cases are proposals. The editor still runs `DemoScene`.
+
+## Earlier window callbacks and Vulkan resize at 3881119
+
+The Linux editor at `3881119` built and linked with the internal profiler and Tracy enabled. The test build used CMake Release with `-O0 -DNDEBUG`, Xvfb, SDL3 X11 and Mesa Lavapipe. The Khronos validation layer was loaded with synchronization validation requested. No Vulkan validation errors were reported.
+
+| Exercise | Observation |
+| --- | --- |
+| Drag the scene panel from 800 × 500 to 320 × 380 | A Tracy capture recorded 205 `PrepareFrame` calls, 205 `WaitUntilAvailable` calls and 66 `ApplyPendingSceneResize` scopes. No `WaitIdle` or `RecreateSwapchain` scope was recorded during this capture |
+| Detach and resize the viewport, minimize the main window, restore and close the detached viewport | Animation and camera input continued while the main window was minimized. Closing the detached viewport left the editor running |
+| Exercise right-click capture, release, Escape and loss of focus | Capture began over the image and released on each exit path |
+| Move the main window and then apply 36 size requests | Movement produced no main recreation logs. The resize produced 19 rebuild messages and settled at 1000 × 860 |
+| Select a frame after a separate panel drag | The [captured hierarchy](Obsidian/Attachments/Profiler-Scene-Resize.png) shows the slot wait and target replacement beneath `BuildUI → PrepareFrame` |
+| Close the main window | The editor exited cleanly |
+
+The resize scope starts only when the active slot needs replacement. Its count measures replacements across both slots. These observations describe the test workload. Timing and rebuild counts depend on platform, device and driver. The software Vulkan runs cannot establish Windows title-bar or focus latency.
+
+See [Window Performance](<Obsidian/Systems/Window Performance.md>) for the reproduction steps and [Scene Target Resize](<Obsidian/Architecture/Scene Target Resize.md>) for the two-slot example. Exports 24–26 in [Diagram Exports](<Obsidian/Diagram Exports.md>) cover target replacement, fence placement and spike investigation.
 
 ## Repeat the graph check
 

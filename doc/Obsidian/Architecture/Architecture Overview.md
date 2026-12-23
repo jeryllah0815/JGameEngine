@@ -2,7 +2,7 @@
 type: architecture
 status: implemented
 subsystem: architecture
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - architecture
@@ -11,17 +11,18 @@ tags:
 
 # Architecture Overview
 
-[[EditorApplication]] supplies the demo, panels and menu. [[Application]] owns the loop, camera, SDL integration and selected [[GraphicsContext]]. The editor describes the scene through [[DrawCommand]] and [[RenderFrameData]]. The backend owns rendering and presentation.
+[[EditorApplication]] supplies the demo, panels and menu. SDL3 schedules events and ticks. [[Application]] owns the camera, platform integration and selected [[GraphicsContext]]. The editor describes the scene through [[DrawCommand]] and [[RenderFrameData]]. The backend owns rendering and presentation.
 
 ```mermaid
 flowchart TB
-    Editor[EditorApplication] --> Scene[DemoScene]
+    SDL[SDL3 callbacks] -->|appstate| Editor[EditorApplication]
+    Editor --> Scene[DemoScene]
     Editor --> Panels[Dockable panels]
     Editor -->|inherits| App[Application]
     App -->|frame boundaries| Rec[ProfileRecorder]
     Rec -->|completed frames| H[ProfileHistory]
     H -->|CPU timings| Panels
-    App -->|events| Platform[SDL3 and ImGuiLayer]
+    App -->|input| Platform[ImGuiLayer and EventDispatcher]
     App -->|frame data| Context[GraphicsContext]
     Scene -->|mesh and material references| Draws[Draw commands]
     Draws --> Context
@@ -37,18 +38,18 @@ flowchart TB
 
 ## Three useful boundaries
 
-- [[Core Runtime]] controls when a frame runs. [[Editor and Docking]] decides which widgets and images it contains.
+- [[Application Lifecycle]] shows how SDL calls into [[Core Runtime]]. [[Editor and Docking]] decides which widgets and images it contains.
 - [[Asset Pipeline]] prepares CPU data. [[VulkanMesh]] and [[VulkanTexture2D]] handle device allocations and uploads.
-- [[Offscreen Rendering]] produces a sampled image. [[VulkanSwapchainRenderPass]] presents the main UI. Secondary windows go through the ImGui backend.
+- [[Offscreen Rendering]] produces a sampled image. [[VulkanSwapchainRenderPass]] draws the main UI into an acquired image. Secondary windows go through the ImGui backend.
 
 See [[API Boundaries]], [[Resource Ownership]] and [[Home]].
 
 ## Source
 
-- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Application.h)
-- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Application.cpp)
-- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Editor.cpp)
-- [core/src/Graphics/GraphicsContext.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/GraphicsContext.h)
-- [core/src/Graphics/GraphicsContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/GraphicsContext.cpp)
-- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.h)
-- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Core/Application.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Application.h)
+- [core/src/Core/Application.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Application.cpp)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Editor.cpp)
+- [core/src/Graphics/GraphicsContext.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/GraphicsContext.h)
+- [core/src/Graphics/GraphicsContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/GraphicsContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanContext.cpp)

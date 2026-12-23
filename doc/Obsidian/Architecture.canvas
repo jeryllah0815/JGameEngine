@@ -249,6 +249,136 @@
       "y": -500,
       "width": 390,
       "height": 292
+    },
+    {
+      "type": "group",
+      "id": "0ca11bac00000000",
+      "color": "3",
+      "label": "Callbacks and window performance",
+      "x": -35,
+      "y": -1028,
+      "width": 2470,
+      "height": 350
+    },
+    {
+      "type": "file",
+      "file": "Architecture/Application Lifecycle.md",
+      "id": "0ca11bac00000001",
+      "color": "3",
+      "x": 0,
+      "y": -1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Architecture/Swapchain Recreation.md",
+      "id": "0ca11bac00000002",
+      "color": "3",
+      "x": 670,
+      "y": -1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Systems/Window Performance.md",
+      "id": "0ca11bac00000003",
+      "color": "3",
+      "x": 1340,
+      "y": -1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Architecture/Scene Target Resize.md",
+      "id": "0ca11bac00000004",
+      "color": "3",
+      "x": 2010,
+      "y": -1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "group",
+      "id": "06ec50000000000a",
+      "color": "5",
+      "label": "Detached windows",
+      "x": -705,
+      "y": -1028,
+      "width": 460,
+      "height": 850
+    },
+    {
+      "type": "file",
+      "file": "Classes/ImGuiLayer.md",
+      "id": "06ec50000000000b",
+      "color": "5",
+      "x": -670,
+      "y": -1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Systems/Detached Windows.md",
+      "id": "06ec50000000000c",
+      "color": "5",
+      "x": -670,
+      "y": -500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "group",
+      "id": "06ec500000000014",
+      "color": "6",
+      "label": "Proposed ECS",
+      "x": -705,
+      "y": -28,
+      "width": 460,
+      "height": 1850
+    },
+    {
+      "type": "file",
+      "file": "Roadmap/Entity Lifetime.md",
+      "id": "06ec500000000015",
+      "color": "6",
+      "x": -670,
+      "y": 0,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Roadmap/Hybrid ECS.md",
+      "id": "06ec500000000016",
+      "color": "6",
+      "x": -670,
+      "y": 500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Roadmap/Scene Graph.md",
+      "id": "06ec500000000017",
+      "color": "6",
+      "x": -670,
+      "y": 1000,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Roadmap/ECS Benchmarks.md",
+      "id": "06ec500000000018",
+      "color": "6",
+      "x": -670,
+      "y": 1500,
+      "width": 390,
+      "height": 292
     }
   ],
   "edges": [
@@ -427,6 +557,94 @@
       "toNode": "05b95aed591b7c94",
       "toSide": "top",
       "label": "inherits"
+    },
+    {
+      "id": "0ca11bac0000000a",
+      "fromNode": "0ca11bac00000001",
+      "toNode": "0ca11bac00000002",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "main pixel event"
+    },
+    {
+      "id": "0ca11bac0000000b",
+      "fromNode": "0ca11bac00000003",
+      "toNode": "0ca11bac00000002",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "main rebuild"
+    },
+    {
+      "id": "0ca11bac0000000c",
+      "fromNode": "0ca11bac00000003",
+      "toNode": "0ca11bac00000004",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "scene replacement"
+    },
+    {
+      "id": "0ca11bac0000000d",
+      "fromNode": "0ca11bac00000001",
+      "toNode": "ace0000000000001",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "frame boundaries"
+    },
+    {
+      "id": "0ca11bac0000000e",
+      "fromNode": "0ca11bac00000003",
+      "toNode": "ace0000000000003",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "inspect scopes"
+    },
+    {
+      "id": "06ec50000000001e",
+      "fromNode": "0ca11bac00000001",
+      "toNode": "06ec50000000000b",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "routes events"
+    },
+    {
+      "id": "06ec50000000001f",
+      "fromNode": "06ec50000000000b",
+      "toNode": "06ec50000000000c",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "configures"
+    },
+    {
+      "id": "06ec500000000020",
+      "fromNode": "06ec500000000015",
+      "toNode": "06ec500000000016",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "identifies entities"
+    },
+    {
+      "id": "06ec500000000021",
+      "fromNode": "06ec500000000016",
+      "toNode": "06ec500000000017",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "uses parent links"
+    },
+    {
+      "id": "06ec500000000022",
+      "fromNode": "06ec500000000017",
+      "toNode": "06ec500000000018",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "measure propagation"
+    },
+    {
+      "id": "06ec500000000023",
+      "fromNode": "06ec500000000016",
+      "toNode": "ae7ee01b7032284c",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "migration target"
     }
   ]
 }

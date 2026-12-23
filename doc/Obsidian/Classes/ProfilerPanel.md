@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: profiling
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - profiling
@@ -33,10 +33,10 @@ The right edge stays at history slot 299 during live capture. The reference line
 - `DrawFrameGraph` plots durations and pauses [[ProfileRecorder]] when a sample is clicked.
 - `DrawHierarchy` builds [[ProfileHierarchy]] for the chosen frame. The recursive row helper displays shortened labels, retaining full signatures for ImGui IDs and tooltips.
 
-Closing the panel skips UI work. The recorder can keep collecting history. See [[CPU Profiling]] for a worked capture and [[Editor and Docking]] for visibility.
+Closing the panel skips UI work. The recorder can keep collecting history. See [[CPU Profiling]] for controls, [[Window Performance]] for a resize sample and [[Editor and Docking]] for visibility.
 
 ## Source
 
-- [editor/src/Panels/ProfilerPanel.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Panels/ProfilerPanel.h)
-- [editor/src/Panels/ProfilerPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Panels/ProfilerPanel.cpp)
-- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Editor.cpp)
+- [editor/src/Panels/ProfilerPanel.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/ProfilerPanel.h)
+- [editor/src/Panels/ProfilerPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/ProfilerPanel.cpp)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Editor.cpp)

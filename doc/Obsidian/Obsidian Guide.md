@@ -2,7 +2,7 @@
 type: guide
 status: reference
 subsystem: documentation
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - documentation
@@ -27,6 +27,9 @@ The supplied graph groups colour classes, systems, architecture, concepts, and r
 
 | Search | Purpose |
 | --- | --- |
+| `tag:#sdl` | SDL callbacks, event routing and runtime behavior |
+| `tag:#windowing` | [[Detached Windows]], [[Window Performance]], [[Swapchain Recreation]], [[Scene Target Resize]] and [[Synchronization]] |
+| `tag:#ecs` | Proposed [[Hybrid ECS]] design and its first checks in [[Entity Lifetime]] |
 | `tag:#profiling` | [[CPU Profiling]], recording, history and panel notes |
 | `tag:#editor` | Panels and platform integration |
 | `tag:#vulkan` | Backend resources |
@@ -40,7 +43,7 @@ The default graph hides tag nodes. Turn on Tags in graph filters if you want tag
 
 ## Diagrams and canvas
 
-Mermaid class, flow, and sequence diagrams render in Reading view or Live Preview. Use [[Class Relationships]] for detailed class charts and [Architecture.canvas](Architecture.canvas) for a native Obsidian canvas whose cards open class notes. Diagram labels represent a selected view of the implementation, not every function.
+Mermaid class, flow, and sequence diagrams render in Reading view or Live Preview. Use [[Class Relationships]] for detailed class charts and [Architecture.canvas](Architecture.canvas) for a native Obsidian canvas. The **Callbacks and window performance** group above CPU profiling links the application entry points to both resize paths. The left column groups [[Detached Windows]] with its platform layer and connects the planned [[Hybrid ECS]] work to [[DemoScene]]. Click through to the notes for details.
 
 [[Diagram Exports]] links to standalone SVG versions in `Attachments/Diagrams`. They are convenient for sharing outside Obsidian. The Mermaid blocks remain the editable source, so regenerate the corresponding exports after changing a diagram.
 

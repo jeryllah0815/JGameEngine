@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: profiling
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - profiling
@@ -40,6 +40,6 @@ flowchart TD
 
 ## Source
 
-- [core/src/Debug/ProfileHistory.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/ProfileHistory.h)
-- [core/src/Debug/ProfileHistory.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/ProfileHistory.cpp)
-- [core/src/Debug/ProfileTypes.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/ProfileTypes.h)
+- [core/src/Debug/ProfileHistory.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/ProfileHistory.h)
+- [core/src/Debug/ProfileHistory.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/ProfileHistory.cpp)
+- [core/src/Debug/ProfileTypes.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/ProfileTypes.h)

@@ -2,7 +2,7 @@
 type: system
 status: implemented
 subsystem: build
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - build
@@ -31,6 +31,8 @@ Use `--config Debug` for multi-configuration generators. Start the executable wi
 | GLM | [[Math and Coordinates]] |
 | tinyobjloader, MikkTSpace, stb_image | [[Asset Pipeline]] |
 
+The executable opts into SDL main callbacks in `editor/src/Editor.cpp`. Keep `SDL_MAIN_USE_CALLBACKS` before `SDL3/SDL_main.h` in that entry translation unit. See [[Application Lifecycle]].
+
 On Linux keep filename case exact, including `VulkanSwapchain.h`. A Debug run needs the Khronos validation layer. See [[Milestone Checks]] for a smoke test and [[Obsidian Guide]] for maintenance.
 
 ## Profiling options
@@ -55,6 +57,7 @@ To add Tracy, switch `JGE_ENABLE_TRACY` to ON, reconfigure and rebuild. The clie
 
 ## Source
 
-- [CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/CMakeLists.txt)
-- [core/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/CMakeLists.txt)
-- [editor/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/CMakeLists.txt)
+- [CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/CMakeLists.txt)
+- [core/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/CMakeLists.txt)
+- [editor/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/CMakeLists.txt)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Editor.cpp)

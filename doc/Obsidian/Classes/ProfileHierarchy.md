@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: profiling
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - profiling
@@ -44,6 +44,6 @@ The builder reuses row storage and skips rebuilding an unchanged frame number. S
 
 ## Source
 
-- [editor/src/Panels/ProfileHierarchy.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Panels/ProfileHierarchy.h)
-- [editor/src/Panels/ProfileHierarchy.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Panels/ProfileHierarchy.cpp)
-- [editor/src/Panels/ProfilerPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/Panels/ProfilerPanel.cpp)
+- [editor/src/Panels/ProfileHierarchy.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/ProfileHierarchy.h)
+- [editor/src/Panels/ProfileHierarchy.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/ProfileHierarchy.cpp)
+- [editor/src/Panels/ProfilerPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/ProfilerPanel.cpp)

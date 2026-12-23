@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: vulkan
-source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
+source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
 tags:
   - jgameengine
   - vulkan
@@ -15,9 +15,9 @@ Implements [[UIRenderer]]. `Init` loads Vulkan functions through the instance an
 
 `RegisterTexture` checks for [[VulkanTexture2D]] and caches a descriptor by image view. `UnregisterTexture` calls the ImGui removal API and erases that entry. During shutdown the cache is cleared and the Vulkan backend is shut down before [[ImGuiLayer]] destroys the context.
 
-For detached windows see [[Vulkan Frame Flow]] and [[Synchronization]]. For resize see [[Swapchain Recreation]].
+[[Scene Target Resize]] unregisters the current slot’s old texture after waiting for its fence. [[ViewportPanel]] registers the replacement when it draws. Detached windows share the scene graphics queue. See [[Vulkan Frame Flow]], [[Synchronization]] and [[Swapchain Recreation]].
 
 ## Source
 
-- [core/src/Graphics/Vulkan/VulkanImGuiRenderer.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanImGuiRenderer.h)
-- [core/src/Graphics/Vulkan/VulkanImGuiRenderer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanImGuiRenderer.cpp)
+- [core/src/Graphics/Vulkan/VulkanImGuiRenderer.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanImGuiRenderer.h)
+- [core/src/Graphics/Vulkan/VulkanImGuiRenderer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanImGuiRenderer.cpp)
