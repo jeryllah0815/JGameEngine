@@ -9,6 +9,7 @@
 #include <imgui.h>
 #include <implot.h>
 
+#include "Debug/Profiler.h"
 #include "Debug/ProfileHistory.h"
 #include "Debug/ProfileRecorder.h"
 
@@ -142,6 +143,8 @@ namespace Editor
 
         using namespace Core::Profiling;
 
+        ENGINE_PROFILE_FUNCTION();
+
         const bool paused = ProfileRecorder::IsPaused();
 
         if (ImGui::Button(paused ? "Resume" : "Pause"))
@@ -219,6 +222,8 @@ namespace Editor
         bool reset)
     {
         using Core::Profiling::ProfileHistory;
+
+        ENGINE_PROFILE_FUNCTION();
 
         constexpr double xMax = ProfileHistory::MaxFrames - 1;
 
@@ -367,6 +372,8 @@ namespace Editor
         std::size_t frameIndex,
         const Core::Profiling::ProfileFrame& frame)
     {
+        ENGINE_PROFILE_FUNCTION();
+
         if (!ImGui::CollapsingHeader(
                 "CPU Hierarchy",
                 ImGuiTreeNodeFlags_DefaultOpen))

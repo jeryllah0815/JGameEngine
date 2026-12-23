@@ -34,6 +34,7 @@ namespace Editor
 
             std::size_t index = 0;
 
+            // TODO: Change O(n^2) soln to something faster in the future
             for (const auto child : siblings)
             {
                 if (m_Rows[child].Scope == event.Scope)
