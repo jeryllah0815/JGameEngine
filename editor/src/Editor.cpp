@@ -17,6 +17,11 @@
 #include "Panels/ViewportPanel.h"
 #include "Panels/ProfilerPanel.h"
 
+#include "ECS/Entity.h"
+#include "ECS/Registry.h"
+#include "ECS/ComponentStorage.h"
+#include "ECS/Components/Position.h"
+
 namespace Editor
 {
     class EditorApplication final : public Core::Application
@@ -49,6 +54,8 @@ namespace Editor
             m_Panels.push_back(std::move(viewport));
             m_Panels.push_back(Core::CreateUnique<ConsolePanel>());
             m_Panels.push_back(Core::CreateUnique<ProfilerPanel>());
+
+            TestECS();
         }
         void OnUpdate(float deltaTimeSeconds) override { m_Scene->Update(deltaTimeSeconds); }
 
@@ -95,6 +102,45 @@ namespace Editor
 
         std::span<const Core::DrawCommand> GetDrawCommands() const override { return m_Scene->GetDrawCommands(); }
 
+    private:
+        void TestECS()
+        {
+            using namespace Core::ECS;
+
+            Registry registry;
+            ComponentStorage<Position> positions;
+
+            auto horse = registry.CreateEntity();
+            Entity tree = registry.CreateEntity();
+
+            LOG_INFO("Add horse: {}", positions.Add(horse, {10.0f, 20.0f}));
+            LOG_INFO("Duplicate horse: {}", positions.Add(horse, {30.0f, 40.0f}));
+            LOG_INFO("Horse has position: {}", positions.Has(horse));
+            LOG_INFO("Tree has position: {}", positions.Has(tree));
+
+            Position* position = positions.Get(horse);
+
+            if (position)
+            {
+                LOG_INFO("Position: {}, {}", position->X, position->Y);
+
+                position->X = 100.0f;
+            }
+
+            // Test modification
+            if (auto* updated = positions.Get(horse))
+            {
+                LOG_INFO("Updated position: {}, {}", updated->X, updated->Y);
+            }
+
+            // Test removal
+            LOG_INFO("Remove horse: {}", positions.Remove(horse));
+            LOG_INFO("Remove horse again: {}", positions.Remove(horse));
+
+            // Test missing component
+            LOG_INFO("Horse has position: {}", positions.Has(horse));
+            LOG_INFO("Missing position: {}", positions.Get(horse) == nullptr);
+        }
     private:
         Core::Unique<DemoScene> m_Scene;
         std::vector<Core::Unique<EditorPanel>> m_Panels;
