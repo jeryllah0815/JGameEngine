@@ -72,7 +72,7 @@ namespace Core
         ENGINE_LOG_INFO("Application is running!");
 
         m_IsRunning = true;
-        auto previousFrameTime = std::chrono::steady_clock::now();
+        m_PreviousFrameTime = std::chrono::steady_clock::now();
 
         while (m_IsRunning)
         {
@@ -85,34 +85,50 @@ namespace Core
                 if (SDL_WaitEventTimeout(&event, 100))
                     HandleEvent(event);
             }
+
             ENGINE_PROFILE_BEGIN_FRAME();
 
             HandleEvent();
-
-            const auto currentFrameTime = std::chrono::steady_clock::now();
-            const float elapsedSeconds = std::chrono::duration<float>(currentFrameTime - previousFrameTime).count();
-            previousFrameTime = currentFrameTime;
-            m_DeltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
-
-            if (!m_IsRunning)
-            {
-                ENGINE_PROFILE_CANCEL_FRAME();
-                break;
-            }
-
-            if (!m_ImGuiLayer->HasVisibleWindows())
-            {
-                ENGINE_PROFILE_CANCEL_FRAME();
-                continue;
-            }
-
-            BuildUI();
-            Update(m_DeltaTimeSeconds);
-            DrawFrame();
-
-            ENGINE_PROFILE_END_FRAME();
+            Tick();
         }
 
+        Shutdown();
+    }
+
+    void Application::HandleEvent()
+    {
+        ENGINE_PROFILE_FUNCTION();
+
+        SDL_Event event;
+
+        while (SDL_PollEvent(&event))
+            HandleEvent(event);
+    }
+
+    void Application::Tick()
+    {
+        const auto now = std::chrono::steady_clock::now();
+        const float elapsedSeconds = std::chrono::duration<float>(now - m_PreviousFrameTime).count();
+        m_PreviousFrameTime = now;
+
+        if (!m_IsRunning || !m_ImGuiLayer->HasVisibleWindows())
+        {
+            ENGINE_PROFILE_CANCEL_FRAME();
+            return;
+        }
+
+        const float deltaTimeSeconds =
+            std::clamp(elapsedSeconds, 0.0f, 0.1f);
+
+        BuildUI();
+        Update(deltaTimeSeconds);
+        DrawFrame();
+
+        ENGINE_PROFILE_END_FRAME();
+    }
+
+    void Application::Shutdown()
+    {
         m_GraphicsContext->WaitIdle();
 
         m_CameraController.reset();
@@ -126,16 +142,6 @@ namespace Core
         m_Window.reset();
 
         SDL_Quit();
-    }
-
-    void Application::HandleEvent()
-    {
-        ENGINE_PROFILE_FUNCTION();
-
-        SDL_Event event;
-
-        while (SDL_PollEvent(&event))
-            HandleEvent(event);
     }
 
     void Application::HandleEvent(const SDL_Event& event)

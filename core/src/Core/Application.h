@@ -1,4 +1,9 @@
 #pragma once
+
+#include <chrono>
+#include <string>
+#include <span>
+
 #include "Core/base.h"
 #include "Window.h"
 #include "Events/EventDispatcher.h"
@@ -6,9 +11,6 @@
 #include "Graphics/PerspectiveCamera.h"
 #include "Graphics/FreeCameraController.h"
 #include "Graphics/DrawCommand.h"
-
-#include <string>
-#include <span>
 
 union SDL_Event;
 
@@ -53,6 +55,9 @@ namespace Core
         bool IsCameraMouseLookActive() const { return m_CameraController->IsMouseLookActive(); }
 
     private:
+        void Tick();
+        void Shutdown();
+
         void HandleEvent();
         void HandleEvent(const SDL_Event& event);
         void Update(float deltaTimeSeconds);
@@ -76,7 +81,7 @@ namespace Core
         PerspectiveCamera m_Camera;
         Unique<FreeCameraController> m_CameraController;
 
+        std::chrono::steady_clock::time_point m_PreviousFrameTime{};
         bool m_IsRunning = false;
-        float m_DeltaTimeSeconds = 0.0f;
     };
 }
