@@ -19,10 +19,14 @@ namespace Editor
             return frame->DurationNs / 1'000'000.0;
         }
 
-        void DrawFrameGraph(std::size_t count)
+        void DrawFrameGraph(
+            std::size_t count,
+            bool autoScaleY,
+            bool reset)
         {
-            if (count < 2)
-                return;
+            using Core::Profiling::ProfileHistory;
+
+            constexpr double xMax = ProfileHistory::MaxFrames - 1;
 
             if (!ImPlot::BeginPlot(
                     "CPU Frame Time",
@@ -31,24 +35,41 @@ namespace Editor
 
             double upperMs = 20.0;
 
-            for (std::size_t i = 0; i < count; ++i)
+            if (autoScaleY || reset)
             {
-                upperMs = std::max(upperMs,FrameTimeMs(i) * 1.1);
+                for (std::size_t i = 0; i < count; ++i)
+                    upperMs = std::max(upperMs, FrameTimeMs(i) * 1.1);
             }
 
-            ImPlot::SetupAxes("History index", "Time (ms)");
+            ImPlot::SetupAxes(
+                "History slot",
+                "Time (ms)",
+                ImPlotAxisFlags_LockMax,
+                ImPlotAxisFlags_LockMin);
 
             ImPlot::SetupAxisLimits(
                 ImAxis_X1,
                 0.0,
-                static_cast<double>(count - 1),
-                ImPlotCond_Always);
+                xMax,
+                reset ? ImPlotCond_Always : ImPlotCond_Once);
+
+            ImPlot::SetupAxisLimitsConstraints(
+                ImAxis_X1,
+                0.0,
+                xMax);
+
+            ImPlot::SetupAxisZoomConstraints(
+                ImAxis_X1,
+                1.0,
+                xMax);
 
             ImPlot::SetupAxisLimits(
                 ImAxis_Y1,
                 0.0,
                 upperMs,
-                ImPlotCond_Always);
+                autoScaleY || reset
+                    ? ImPlotCond_Always
+                    : ImPlotCond_Once);
 
             constexpr double budget60 = 1000.0 / 60.0;
             constexpr double budget120 = 1000.0 / 120.0;
@@ -68,19 +89,35 @@ namespace Editor
                 1,
                 horizontal);
 
-            const auto getPoint = [](int index, void*) -> ImPlotPoint
+            if (count > 0)
             {
-                return {
-                    static_cast<double>(index),
-                    FrameTimeMs(static_cast<std::size_t>(index))
-                };
-            };
+                double offset = static_cast<double>(
+                    ProfileHistory::MaxFrames - count);
 
-            ImPlot::PlotLineG(
-                "CPU",
-                getPoint,
-                nullptr,
-                static_cast<int>(count));
+                const auto getPoint = [](int index, void* data)
+                    -> ImPlotPoint
+                {
+                    const double first =
+                        *static_cast<const double*>(data);
+
+                    return {
+                        first + index,
+                        FrameTimeMs(static_cast<std::size_t>(index))
+                    };
+                };
+
+                ImPlotSpec line;
+
+                if (count == 1)
+                    line.Marker = ImPlotMarker_Circle;
+
+                ImPlot::PlotLineG(
+                    "CPU",
+                    getPoint,
+                    &offset,
+                    static_cast<int>(count),
+                    line);
+            }
 
             ImPlot::EndPlot();
         }
@@ -112,10 +149,19 @@ namespace Editor
 
         ImGui::TextUnformatted(ProfileRecorder::IsPaused() ? "Paused" : "Recording");
 
+        ImGui::SameLine();
+
+        const bool reset = ImGui::Button("Reset view");
+
+        ImGui::SameLine();
+
+        ImGui::Checkbox("Auto Y", &m_AutoScaleY);
+
         ImGui::Separator();
 
         const auto count = ProfileHistory::GetFrameCount();
-        DrawFrameGraph(count);
+
+        DrawFrameGraph(count, m_AutoScaleY, reset);
 
         ImGui::Text("Stored frames: %zu", count);
 

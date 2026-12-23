@@ -11,5 +11,8 @@ namespace Editor
 
     protected:
         void OnDraw() override;
+
+    private:
+        bool m_AutoScaleY = false;
     };
 }

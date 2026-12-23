@@ -7,7 +7,7 @@ namespace Core::Profiling
 {
     namespace
     {
-        constexpr std::size_t MaxFrames = 300;
+        constexpr auto MaxFrames = ProfileHistory::MaxFrames;
         constexpr std::size_t MaxEvents = 65536;
 
         struct Entry
