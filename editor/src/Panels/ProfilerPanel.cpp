@@ -33,7 +33,7 @@ namespace Editor
 
             if (!ImPlot::BeginPlot(
                     "CPU Frame Time",
-                    ImVec2{-1.0f, 180.0f}))
+                    ImVec2{-1.0f, 280.0f}))
                 return;
 
             double upperMs = 20.0;

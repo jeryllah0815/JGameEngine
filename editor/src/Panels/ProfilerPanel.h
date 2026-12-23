@@ -22,6 +22,6 @@ namespace Editor
         std::optional<std::size_t> m_SelectedIndex;
 
         bool m_Scrubbing = false;
-        bool m_AutoScaleY = false;
+        bool m_AutoScaleY = true;
     };
 }
