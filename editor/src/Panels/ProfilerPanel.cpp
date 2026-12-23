@@ -1,11 +1,12 @@
 #include "ProfilerPanel.h"
 
 #include <algorithm>
-#include <cstddef>
 #include <cmath>
+#include <cstdint>
 #include <string_view>
 #include <unordered_map>
 
+#include <imgui.h>
 #include <implot.h>
 
 #include "Debug/ProfileHistory.h"
@@ -20,157 +21,6 @@ namespace Editor
         {
             const auto* frame = Core::Profiling::ProfileHistory::GetFrame(index);
             return frame->DurationNs / 1'000'000.0;
-        }
-
-        void DrawFrameGraph(
-            std::size_t count,
-            bool autoScaleY,
-            bool reset,
-            std::optional<std::size_t>& selected,
-            bool& scrubbing)
-        {
-            using Core::Profiling::ProfileHistory;
-
-            constexpr double xMax = ProfileHistory::MaxFrames - 1;
-
-            if (!ImPlot::BeginPlot(
-                    "CPU Frame Time",
-                    ImVec2{-1.0f, 280.0f}))
-                return;
-
-            double upperMs = 20.0;
-
-            if (autoScaleY || reset)
-            {
-                for (std::size_t i = 0; i < count; ++i)
-                    upperMs = std::max(upperMs, FrameTimeMs(i) * 1.1);
-            }
-
-            ImPlot::SetupLegend(
-                ImPlotLocation_North,
-                ImPlotLegendFlags_Outside |
-                ImPlotLegendFlags_Horizontal);
-
-            ImPlot::SetupAxes(
-                "History slot",
-                "Time (ms)",
-                Core::Profiling::ProfileRecorder::IsPaused()
-                    ? ImPlotAxisFlags_None
-                    : ImPlotAxisFlags_LockMax,
-                ImPlotAxisFlags_LockMin);
-
-            ImPlot::SetupAxisLimits(
-                ImAxis_X1,
-                0.0,
-                xMax,
-                reset ? ImPlotCond_Always : ImPlotCond_Once);
-
-            ImPlot::SetupAxisLimitsConstraints(
-                ImAxis_X1,
-                0.0,
-                xMax);
-
-            ImPlot::SetupAxisZoomConstraints(
-                ImAxis_X1,
-                1.0,
-                xMax);
-
-            ImPlot::SetupAxisLimits(
-                ImAxis_Y1,
-                0.0,
-                upperMs,
-                autoScaleY || reset
-                    ? ImPlotCond_Always
-                    : ImPlotCond_Once);
-
-            constexpr double budget60 = 1000.0 / 60.0;
-            constexpr double budget120 = 1000.0 / 120.0;
-
-            ImPlotSpec horizontal;
-            horizontal.Flags = ImPlotInfLinesFlags_Horizontal;
-
-            ImPlot::PlotInfLines(
-                "60 FPS budget",
-                &budget60,
-                1,
-                horizontal);
-
-            ImPlot::PlotInfLines(
-                "120 FPS budget",
-                &budget120,
-                1,
-                horizontal);
-
-            if (count > 0)
-            {
-                double offset = static_cast<double>(
-                    ProfileHistory::MaxFrames - count);
-
-                const auto getPoint = [](int index, void* data)
-                    -> ImPlotPoint
-                {
-                    const double first =
-                        *static_cast<const double*>(data);
-
-                    return {
-                        first + index,
-                        FrameTimeMs(static_cast<std::size_t>(index))
-                    };
-                };
-
-                ImPlotSpec line;
-
-                if (count == 1)
-                    line.Marker = ImPlotMarker_Circle;
-
-                ImPlot::PlotLineG(
-                    "CPU",
-                    getPoint,
-                    &offset,
-                    static_cast<int>(count),
-                    line);
-
-                if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
-                    scrubbing = false;
-
-                if (ImPlot::IsPlotHovered() && !ImGui::GetIO().KeyShift)
-                {
-                    const auto index = std::llround(ImPlot::GetPlotMousePos().x - offset);
-
-                    if (index >= 0 && index < static_cast<long long>(count))
-                    {
-                        const auto i = static_cast<std::size_t>(index);
-                        const auto* frame = ProfileHistory::GetFrame(i);
-
-                        ImGui::SetTooltip(
-                            "Frame %llu\n%.3f ms",
-                            static_cast<unsigned long long>(frame->FrameNumber),
-                            FrameTimeMs(i));
-
-                        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
-                        {
-                            Core::Profiling::ProfileRecorder::SetPaused(true);
-                            scrubbing = true;
-                        }
-
-                        if (scrubbing)
-                            selected = i;
-                    }
-
-                }
-
-                if (selected && *selected < count)
-                {
-                    const double x = offset + *selected;
-
-                    ImPlot::PlotInfLines(
-                        "##Selected",
-                        &x,
-                        1);
-                }
-            }
-
-            ImPlot::EndPlot();
         }
 
         struct ScopeLabel
@@ -278,70 +128,6 @@ namespace Editor
                 }
             }
         }
-
-        void DrawHierarchy(
-            ProfileHierarchy& tree,
-            std::size_t frameIndex,
-            const Core::Profiling::ProfileFrame& frame)
-        {
-            if (!ImGui::CollapsingHeader(
-                    "CPU Hierarchy",
-                    ImGuiTreeNodeFlags_DefaultOpen))
-                return;
-
-            if (frame.DroppedEventCount > 0)
-            {
-                ImGui::TextWrapped(
-                    "Incomplete frame. Missing calls can inflate self time.");
-            }
-
-            constexpr auto flags =
-                ImGuiTableFlags_RowBg |
-                ImGuiTableFlags_BordersInnerV |
-                ImGuiTableFlags_Resizable |
-                ImGuiTableFlags_ScrollY;
-
-            if (!ImGui::BeginTable(
-                    "##CPUHierarchy",
-                    5,
-                    flags,
-                    ImVec2{0.0f, 220.0f}))
-                return;
-
-            ImGui::TableSetupScrollFreeze(0, 1);
-
-            ImGui::TableSetupColumn(
-                "Scope",
-                ImGuiTableColumnFlags_WidthStretch);
-
-            ImGui::TableSetupColumn(
-                "Total (ms)",
-                ImGuiTableColumnFlags_WidthFixed,
-                85.0f);
-
-            ImGui::TableSetupColumn(
-                "Self (ms)",
-                ImGuiTableColumnFlags_WidthFixed,
-                80.0f);
-
-            ImGui::TableSetupColumn(
-                "Calls",
-                ImGuiTableColumnFlags_WidthFixed,
-                50.0f);
-
-            ImGui::TableSetupColumn(
-                "Frame %",
-                ImGuiTableColumnFlags_WidthFixed,
-                70.0f);
-
-            ImGui::TableHeadersRow();
-
-            tree.Build(frameIndex, frame);
-
-            DrawChildren(tree, 0, frame.DurationNs);
-
-            ImGui::EndTable();
-        }
     }
 #endif
 
@@ -392,7 +178,7 @@ namespace Editor
         const int previousPanMod = input.PanMod;
         input.PanMod = ImGuiMod_Shift;
 
-        DrawFrameGraph(count, m_AutoScaleY, reset || (paused && live), m_SelectedIndex, m_Scrubbing);
+        DrawFrameGraph(count, reset || (paused && live));
 
         input.PanMod = previousPanMod;
 
@@ -420,9 +206,225 @@ namespace Editor
             "Dropped: %u",
             frame->DroppedEventCount);
 
-        DrawHierarchy(m_Hierarchy, frameIndex, *frame);
+        DrawHierarchy(frameIndex, *frame);
 #else
         ImGui::TextWrapped("Enable JGE_ENABLE_INTERNAL_PROFILER in CMake and rebuild.");
 #endif
     }
+
+
+#if defined(JGE_ENABLE_INTERNAL_PROFILER)
+    void ProfilerPanel::DrawFrameGraph(
+        std::size_t count,
+        bool reset)
+    {
+        using Core::Profiling::ProfileHistory;
+
+        constexpr double xMax = ProfileHistory::MaxFrames - 1;
+
+        if (!ImPlot::BeginPlot(
+                "CPU Frame Time",
+                ImVec2{-1.0f, 280.0f}))
+            return;
+
+        double upperMs = 20.0;
+
+        if (m_AutoScaleY || reset)
+        {
+            for (std::size_t i = 0; i < count; ++i)
+                upperMs = std::max(upperMs, FrameTimeMs(i) * 1.1);
+        }
+
+        ImPlot::SetupLegend(
+            ImPlotLocation_North,
+            ImPlotLegendFlags_Outside |
+            ImPlotLegendFlags_Horizontal);
+
+        ImPlot::SetupAxes(
+            "History slot",
+            "Time (ms)",
+            Core::Profiling::ProfileRecorder::IsPaused()
+                ? ImPlotAxisFlags_None
+                : ImPlotAxisFlags_LockMax,
+            ImPlotAxisFlags_LockMin);
+
+        ImPlot::SetupAxisLimits(
+            ImAxis_X1,
+            0.0,
+            xMax,
+            reset ? ImPlotCond_Always : ImPlotCond_Once);
+
+        ImPlot::SetupAxisLimitsConstraints(
+            ImAxis_X1,
+            0.0,
+            xMax);
+
+        ImPlot::SetupAxisZoomConstraints(
+            ImAxis_X1,
+            1.0,
+            xMax);
+
+        ImPlot::SetupAxisLimits(
+            ImAxis_Y1,
+            0.0,
+            upperMs,
+            m_AutoScaleY || reset
+                ? ImPlotCond_Always
+                : ImPlotCond_Once);
+
+        constexpr double budget60 = 1000.0 / 60.0;
+        constexpr double budget120 = 1000.0 / 120.0;
+
+        ImPlotSpec horizontal;
+        horizontal.Flags = ImPlotInfLinesFlags_Horizontal;
+
+        ImPlot::PlotInfLines(
+            "60 FPS budget",
+            &budget60,
+            1,
+            horizontal);
+
+        ImPlot::PlotInfLines(
+            "120 FPS budget",
+            &budget120,
+            1,
+            horizontal);
+
+        if (count > 0)
+        {
+            double offset = static_cast<double>(
+                ProfileHistory::MaxFrames - count);
+
+            const auto getPoint = [](int index, void* data)
+                -> ImPlotPoint
+            {
+                const double first =
+                    *static_cast<const double*>(data);
+
+                return {
+                    first + index,
+                    FrameTimeMs(static_cast<std::size_t>(index))
+                };
+            };
+
+            ImPlotSpec line;
+
+            if (count == 1)
+                line.Marker = ImPlotMarker_Circle;
+
+            ImPlot::PlotLineG(
+                "CPU",
+                getPoint,
+                &offset,
+                static_cast<int>(count),
+                line);
+
+            if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
+                m_Scrubbing = false;
+
+            if (ImPlot::IsPlotHovered() && !ImGui::GetIO().KeyShift)
+            {
+                const auto index = std::llround(ImPlot::GetPlotMousePos().x - offset);
+
+                if (index >= 0 && index < static_cast<long long>(count))
+                {
+                    const auto i = static_cast<std::size_t>(index);
+                    const auto* frame = ProfileHistory::GetFrame(i);
+
+                    ImGui::SetTooltip(
+                        "Frame %llu\n%.3f ms",
+                        static_cast<unsigned long long>(frame->FrameNumber),
+                        FrameTimeMs(i));
+
+                    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+                    {
+                        Core::Profiling::ProfileRecorder::SetPaused(true);
+                        m_Scrubbing = true;
+                    }
+
+                    if (m_Scrubbing)
+                        m_SelectedIndex = i;
+                }
+
+            }
+
+            if (m_SelectedIndex && *m_SelectedIndex < count)
+            {
+                const double x = offset + *m_SelectedIndex;
+
+                ImPlot::PlotInfLines(
+                    "##Selected",
+                    &x,
+                    1);
+            }
+        }
+
+        ImPlot::EndPlot();
+    }
+
+
+    void ProfilerPanel::DrawHierarchy(
+        std::size_t frameIndex,
+        const Core::Profiling::ProfileFrame& frame)
+    {
+        if (!ImGui::CollapsingHeader(
+                "CPU Hierarchy",
+                ImGuiTreeNodeFlags_DefaultOpen))
+            return;
+
+        if (frame.DroppedEventCount > 0)
+        {
+            ImGui::TextWrapped(
+                "Incomplete frame. Missing calls can inflate self time.");
+        }
+
+        constexpr auto flags =
+            ImGuiTableFlags_RowBg |
+            ImGuiTableFlags_BordersInnerV |
+            ImGuiTableFlags_Resizable |
+            ImGuiTableFlags_ScrollY;
+
+        if (!ImGui::BeginTable(
+                "##CPUHierarchy",
+                5,
+                flags,
+                ImVec2{0.0f, 220.0f}))
+            return;
+
+        ImGui::TableSetupScrollFreeze(0, 1);
+
+        ImGui::TableSetupColumn(
+            "Scope",
+            ImGuiTableColumnFlags_WidthStretch);
+
+        ImGui::TableSetupColumn(
+            "Total (ms)",
+            ImGuiTableColumnFlags_WidthFixed,
+            85.0f);
+
+        ImGui::TableSetupColumn(
+            "Self (ms)",
+            ImGuiTableColumnFlags_WidthFixed,
+            80.0f);
+
+        ImGui::TableSetupColumn(
+            "Calls",
+            ImGuiTableColumnFlags_WidthFixed,
+            50.0f);
+
+        ImGui::TableSetupColumn(
+            "Frame %",
+            ImGuiTableColumnFlags_WidthFixed,
+            70.0f);
+
+        ImGui::TableHeadersRow();
+
+        m_Hierarchy.Build(frameIndex, frame);
+
+        DrawChildren(m_Hierarchy, 0, frame.DurationNs);
+
+        ImGui::EndTable();
+    }
+
+#endif
 }

@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <optional>
 
+#include "Debug/ProfileTypes.h"
 #include "EditorPanel.h"
 #include "ProfileHierarchy.h"
 
@@ -15,6 +16,15 @@ namespace Editor
 
     protected:
         void OnDraw() override;
+
+    private:
+#if defined(JGE_ENABLE_INTERNAL_PROFILER)
+        void DrawFrameGraph(std::size_t count, bool reset);
+
+        void DrawHierarchy(
+            std::size_t frameIndex,
+            const Core::Profiling::ProfileFrame& frame);
+#endif
 
     private:
         ProfileHierarchy m_Hierarchy;
