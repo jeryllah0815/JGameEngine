@@ -170,6 +170,138 @@ namespace Editor
 
             ImPlot::EndPlot();
         }
+
+        void DrawChildren(
+            const ProfileHierarchy& tree,
+            std::size_t parent,
+            std::uint64_t frameNs)
+        {
+            for (const auto index : tree.GetRow(parent).Children)
+            {
+                const auto& row = tree.GetRow(index);
+
+                const auto name =
+                    Core::Profiling::ProfileRecorder::GetScopeName(row.Scope);
+
+                const bool leaf = row.Children.empty();
+
+                ImGuiTreeNodeFlags flags =
+                    ImGuiTreeNodeFlags_SpanFullWidth;
+
+                if (leaf)
+                {
+                    flags |= ImGuiTreeNodeFlags_Leaf |
+                            ImGuiTreeNodeFlags_NoTreePushOnOpen;
+                }
+
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+
+                const bool open = ImGui::TreeNodeEx(
+                    name.data(),
+                    flags,
+                    "%s",
+                    name.data());
+
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", name.data());
+
+                ImGui::TableSetColumnIndex(1);
+
+                ImGui::Text(
+                    "%.3f",
+                    row.TotalNs / 1'000'000.0);
+
+                ImGui::TableSetColumnIndex(2);
+
+                ImGui::Text(
+                    "%.3f",
+                    row.SelfNs / 1'000'000.0);
+
+                ImGui::TableSetColumnIndex(3);
+
+                ImGui::Text("%u", row.Calls);
+
+                ImGui::TableSetColumnIndex(4);
+
+                ImGui::Text(
+                    "%.1f%%",
+                    frameNs
+                        ? 100.0 * row.TotalNs / frameNs
+                        : 0.0);
+
+                if (open && !leaf)
+                {
+                    DrawChildren(tree, index, frameNs);
+
+                    ImGui::TreePop();
+                }
+            }
+        }
+
+        void DrawHierarchy(
+            ProfileHierarchy& tree,
+            std::size_t frameIndex,
+            const Core::Profiling::ProfileFrame& frame)
+        {
+            if (!ImGui::CollapsingHeader(
+                    "CPU Hierarchy",
+                    ImGuiTreeNodeFlags_DefaultOpen))
+                return;
+
+            if (frame.DroppedEventCount > 0)
+            {
+                ImGui::TextWrapped(
+                    "Incomplete frame. Missing calls can inflate self time.");
+            }
+
+            constexpr auto flags =
+                ImGuiTableFlags_RowBg |
+                ImGuiTableFlags_BordersInnerV |
+                ImGuiTableFlags_Resizable |
+                ImGuiTableFlags_ScrollY;
+
+            if (!ImGui::BeginTable(
+                    "##CPUHierarchy",
+                    5,
+                    flags,
+                    ImVec2{0.0f, 220.0f}))
+                return;
+
+            ImGui::TableSetupScrollFreeze(0, 1);
+
+            ImGui::TableSetupColumn(
+                "Scope",
+                ImGuiTableColumnFlags_WidthStretch);
+
+            ImGui::TableSetupColumn(
+                "Total (ms)",
+                ImGuiTableColumnFlags_WidthFixed,
+                85.0f);
+
+            ImGui::TableSetupColumn(
+                "Self (ms)",
+                ImGuiTableColumnFlags_WidthFixed,
+                80.0f);
+
+            ImGui::TableSetupColumn(
+                "Calls",
+                ImGuiTableColumnFlags_WidthFixed,
+                50.0f);
+
+            ImGui::TableSetupColumn(
+                "Frame %",
+                ImGuiTableColumnFlags_WidthFixed,
+                70.0f);
+
+            ImGui::TableHeadersRow();
+
+            tree.Build(frameIndex, frame);
+
+            DrawChildren(tree, 0, frame.DurationNs);
+
+            ImGui::EndTable();
+        }
     }
 #endif
 
@@ -247,6 +379,8 @@ namespace Editor
         ImGui::Text(
             "Dropped: %u",
             frame->DroppedEventCount);
+
+        DrawHierarchy(m_Hierarchy, frameIndex, *frame);
 #else
         ImGui::TextWrapped("Enable JGE_ENABLE_INTERNAL_PROFILER in CMake and rebuild.");
 #endif
