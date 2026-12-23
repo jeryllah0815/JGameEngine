@@ -1,5 +1,7 @@
 #include "ProfilerPanel.h"
 
+#include <implot.h>
+
 #include "Debug/ProfileHistory.h"
 #include "Debug/ProfileRecorder.h"
 
@@ -31,6 +33,34 @@ namespace Editor
         ImGui::TextUnformatted(ProfileRecorder::IsPaused() ? "Paused" : "Recording");
 
         ImGui::Separator();
+
+        // Temporary ImPlot verification
+        const float values[] = {
+            5.0f,
+            8.0f,
+            3.0f,
+            7.0f,
+            4.0f,
+            12.0f,
+            6.0f,
+            9.0f,
+            5.0f,
+            16.0f
+        };
+
+        if (ImPlot::BeginPlot(
+                "CPU Frame Time",
+                ImVec2{-1.0f, 150.0f}))
+        {
+            ImPlot::SetupAxes("Frame", "Time (ms)");
+
+            ImPlot::PlotLine(
+                "CPU",
+                values,
+                IM_ARRAYSIZE(values));
+
+            ImPlot::EndPlot();
+        }
 
         const auto count = ProfileHistory::GetFrameCount();
 

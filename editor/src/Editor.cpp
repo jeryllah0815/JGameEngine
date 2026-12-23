@@ -4,6 +4,7 @@
 #include <utility>
 #include <vector>
 #include <imgui.h>
+#include <implot.h>
 
 #include "Panels/ConsolePanel.h"
 #include "Panels/HierarchyPanel.h"
@@ -24,6 +25,8 @@ namespace Editor
     protected:
         void OnInit() override
         {
+            ImPlot::CreateContext();
+
             m_Scene = Core::CreateUnique<DemoScene>(GetGraphicsContext());
 
             GetCamera().SetView(
@@ -81,6 +84,8 @@ namespace Editor
             m_ViewportPanel = nullptr;
 
             m_Scene.reset();
+
+            ImPlot::DestroyContext();
         }
 
         std::span<const Core::DrawCommand> GetDrawCommands() const override { return m_Scene->GetDrawCommands(); }
