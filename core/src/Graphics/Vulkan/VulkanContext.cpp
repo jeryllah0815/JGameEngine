@@ -181,6 +181,8 @@ namespace Core
 
     void VulkanContext::WaitIdle()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         const VkDevice device = m_Device.GetLogicalDevice();
         if (device == VK_NULL_HANDLE)
             return;
@@ -543,6 +545,8 @@ namespace Core
 
     bool VulkanContext::RecreateSwapchain()
     {
+        ENGINE_PROFILE_FUNCTION();
+
         SDL_Window* window = m_Window->GetSDLWindow();
 
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
@@ -643,6 +647,8 @@ namespace Core
         if (extent.width == m_OffscreenExtent.width && extent.height == m_OffscreenExtent.height)
             return;
 
+        ENGINE_PROFILE_FUNCTION();
+
         WaitIdle();
 
         for (auto& frame : m_FrameResources)
@@ -688,12 +694,20 @@ namespace Core
         if (!(ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable))
             return;
 
-        ImGui::UpdatePlatformWindows();
+        {
+            ENGINE_PROFILE_SCOPE("ImGui::UpdatePlatformWindows");
+
+            ImGui::UpdatePlatformWindows();
+        }
 
         if (ImGui::GetPlatformIO().Viewports.Size <= 1)
             return;
 
-        ImGui::RenderPlatformWindowsDefault();
+        {
+            ENGINE_PROFILE_SCOPE("ImGui::RenderPlatformWindowsDefault");
+
+            ImGui::RenderPlatformWindowsDefault();
+        }
 
         WaitIdle();
     }
