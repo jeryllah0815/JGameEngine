@@ -42,6 +42,18 @@ namespace Core
 
     void ImGuiLayer::ProcessEvent(const SDL_Event& event)
     {
+        if (event.type == SDL_EVENT_WINDOW_MOVED && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+        {
+            const auto windowID = static_cast<std::uintptr_t>(event.window.windowID);
+            const ImGuiViewport* viewport = ImGui::FindViewportByPlatformHandle(reinterpret_cast<void*>(windowID));
+
+            if (viewport && viewport != ImGui::GetMainViewport() &&
+                static_cast<int>(viewport->Pos.x) == event.window.data1 &&
+                static_cast<int>(viewport->Pos.y) == event.window.data2)
+            {
+                return;
+            }
+        }
         ImGui_ImplSDL3_ProcessEvent(&event);
     }
 
