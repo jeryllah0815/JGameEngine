@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cmath>
 
 #include <implot.h>
 
@@ -22,7 +23,9 @@ namespace Editor
         void DrawFrameGraph(
             std::size_t count,
             bool autoScaleY,
-            bool reset)
+            bool reset,
+            std::optional<std::size_t>& selected,
+            bool& scrubbing)
         {
             using Core::Profiling::ProfileHistory;
 
@@ -41,10 +44,17 @@ namespace Editor
                     upperMs = std::max(upperMs, FrameTimeMs(i) * 1.1);
             }
 
+            ImPlot::SetupLegend(
+                ImPlotLocation_North,
+                ImPlotLegendFlags_Outside |
+                ImPlotLegendFlags_Horizontal);
+
             ImPlot::SetupAxes(
                 "History slot",
                 "Time (ms)",
-                ImPlotAxisFlags_LockMax,
+                Core::Profiling::ProfileRecorder::IsPaused()
+                    ? ImPlotAxisFlags_None
+                    : ImPlotAxisFlags_LockMax,
                 ImPlotAxisFlags_LockMin);
 
             ImPlot::SetupAxisLimits(
@@ -117,6 +127,45 @@ namespace Editor
                     &offset,
                     static_cast<int>(count),
                     line);
+
+                if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
+                    scrubbing = false;
+
+                if (ImPlot::IsPlotHovered() && !ImGui::GetIO().KeyShift)
+                {
+                    const auto index = std::llround(ImPlot::GetPlotMousePos().x - offset);
+
+                    if (index >= 0 && index < static_cast<long long>(count))
+                    {
+                        const auto i = static_cast<std::size_t>(index);
+                        const auto* frame = ProfileHistory::GetFrame(i);
+
+                        ImGui::SetTooltip(
+                            "Frame %llu\n%.3f ms",
+                            static_cast<unsigned long long>(frame->FrameNumber),
+                            FrameTimeMs(i));
+
+                        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+                        {
+                            Core::Profiling::ProfileRecorder::SetPaused(true);
+                            scrubbing = true;
+                        }
+
+                        if (scrubbing)
+                            selected = i;
+                    }
+
+                }
+
+                if (selected && *selected < count)
+                {
+                    const double x = offset + *selected;
+
+                    ImPlot::PlotInfLines(
+                        "##Selected",
+                        &x,
+                        1);
+                }
             }
 
             ImPlot::EndPlot();
@@ -160,15 +209,28 @@ namespace Editor
         ImGui::Separator();
 
         const auto count = ProfileHistory::GetFrameCount();
+        const bool live = !ProfileRecorder::IsPaused();
+        if (live || count == 0)
+        {
+            m_SelectedIndex.reset();
+            m_Scrubbing = false;
+        }
 
-        DrawFrameGraph(count, m_AutoScaleY, reset);
+        auto& input = ImPlot::GetInputMap();
+        const int previousPanMod = input.PanMod;
+        input.PanMod = ImGuiMod_Shift;
+
+        DrawFrameGraph(count, m_AutoScaleY, reset || (paused && live), m_SelectedIndex, m_Scrubbing);
+
+        input.PanMod = previousPanMod;
 
         ImGui::Text("Stored frames: %zu", count);
 
         if (count == 0)
             return;
 
-        const auto* frame = ProfileHistory::GetFrame(count - 1);
+        const auto frameIndex = m_SelectedIndex.value_or(count - 1);
+        const auto* frame = ProfileHistory::GetFrame(frameIndex);
 
         ImGui::Text(
             "Frame: %llu",

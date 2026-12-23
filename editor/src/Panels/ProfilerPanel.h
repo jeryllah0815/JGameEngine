@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <optional>
+
 #include "EditorPanel.h"
 
 namespace Editor
@@ -13,6 +16,9 @@ namespace Editor
         void OnDraw() override;
 
     private:
+        std::optional<std::size_t> m_SelectedIndex;
+
+        bool m_Scrubbing = false;
         bool m_AutoScaleY = false;
     };
 }
