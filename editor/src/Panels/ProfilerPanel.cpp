@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cmath>
+#include <string_view>
+#include <unordered_map>
 
 #include <implot.h>
 
@@ -171,6 +173,45 @@ namespace Editor
             ImPlot::EndPlot();
         }
 
+        struct ScopeLabel
+        {
+            std::string_view Full;
+            std::string_view Short;
+        };
+
+        std::string_view ShortenScopeName(std::string_view full)
+        {
+            auto name = full.substr(0, full.find('('));
+
+            if (const auto space = name.rfind(' ');
+                space != std::string_view::npos)
+            {
+                name.remove_prefix(space + 1);
+            }
+
+            if (name.starts_with("Core::"))
+                return name.substr(6);
+
+            if (name.starts_with("Editor::"))
+                return name.substr(8);
+
+            return full;
+        }
+
+        const ScopeLabel& GetScopeLabel(Core::Profiling::ScopeID id)
+        {
+            static std::unordered_map<Core::Profiling::ScopeID, ScopeLabel> labels;
+
+            auto [it, inserted] = labels.try_emplace(id);
+            if (inserted)
+            {
+                const auto full = Core::Profiling::ProfileRecorder::GetScopeName(id);
+                it->second = {full, ShortenScopeName(full)};
+            }
+
+            return it->second;
+        }
+
         void DrawChildren(
             const ProfileHierarchy& tree,
             std::size_t parent,
@@ -180,13 +221,11 @@ namespace Editor
             {
                 const auto& row = tree.GetRow(index);
 
-                const auto name =
-                    Core::Profiling::ProfileRecorder::GetScopeName(row.Scope);
+                const auto& label = GetScopeLabel(row.Scope);
 
                 const bool leaf = row.Children.empty();
 
-                ImGuiTreeNodeFlags flags =
-                    ImGuiTreeNodeFlags_SpanFullWidth;
+                ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth;
 
                 if (leaf)
                 {
@@ -198,13 +237,14 @@ namespace Editor
                 ImGui::TableSetColumnIndex(0);
 
                 const bool open = ImGui::TreeNodeEx(
-                    name.data(),
+                    label.Full.data(),
                     flags,
-                    "%s",
-                    name.data());
+                    "%.*s",
+                    static_cast<int>(label.Short.size()),
+                    label.Short.data());
 
                 if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("%s", name.data());
+                    ImGui::SetTooltip("%s", label.Full.data());
 
                 ImGui::TableSetColumnIndex(1);
 
@@ -306,7 +346,7 @@ namespace Editor
 #endif
 
     ProfilerPanel::ProfilerPanel()
-        : EditorPanel("Profiler", ImVec2{600.0f, 300.0f})
+        : EditorPanel("Profiler", ImVec2{800.0f, 740.0f})
     {
     }
 
