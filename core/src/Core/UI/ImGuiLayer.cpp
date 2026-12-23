@@ -22,7 +22,12 @@ namespace Core
         ImGuiIO& io = ImGui::GetIO();
 
         io.ConfigFlags |=
-            ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_DockingEnable | ImGuiConfigFlags_ViewportsEnable;
+            ImGuiConfigFlags_NavEnableKeyboard |
+            ImGuiConfigFlags_DockingEnable |
+            ImGuiConfigFlags_ViewportsEnable;
+
+        io.ConfigDockingTransparentPayload = true;
+        io.ConfigViewportsNoDefaultParent = false;
 
         ImGui::StyleColorsDark();
 
