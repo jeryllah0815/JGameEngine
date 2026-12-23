@@ -58,6 +58,8 @@ namespace Core
         bool IsCameraMouseLookActive() const { return m_CameraController->IsMouseLookActive(); }
 
     private:
+        void BeginFrameIfNeeded();
+
         void Update(float deltaTimeSeconds);
         void BuildUI();
         void DrawFrame();
@@ -80,6 +82,9 @@ namespace Core
         Unique<FreeCameraController> m_CameraController;
 
         std::chrono::steady_clock::time_point m_PreviousFrameTime{};
+
         bool m_IsRunning = false;
+        bool m_FrameStarted = false;
+        bool m_WaitingForEvents = false;
     };
 }

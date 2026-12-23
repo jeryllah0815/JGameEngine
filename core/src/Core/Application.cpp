@@ -71,25 +71,58 @@ namespace Core
         ENGINE_LOG_INFO("Application is running!");
     }
 
+    void Application::BeginFrameIfNeeded()
+    {
+        if (m_FrameStarted)
+            return;
+
+        m_FrameStarted = true;
+
+        Input::BeginFrame();
+
+        ENGINE_PROFILE_BEGIN_FRAME();
+    }
+
     void Application::Tick()
     {
-        const auto now = std::chrono::steady_clock::now();
-        const float elapsedSeconds = std::chrono::duration<float>(now - m_PreviousFrameTime).count();
-        m_PreviousFrameTime = now;
-
         if (!m_IsRunning)
             return;
 
         if (!m_ImGuiLayer->HasVisibleWindows())
         {
-            Input::ResetMouseDelta();
-            SDL_Delay(16);
+            ENGINE_PROFILE_CANCEL_FRAME();
+
+            m_FrameStarted = false;
+
+            if (!m_WaitingForEvents)
+            {
+                m_WaitingForEvents = SDL_SetHint(
+                    SDL_HINT_MAIN_CALLBACK_RATE,
+                    "waitevent");
+            }
+
+            if (!m_WaitingForEvents)
+                SDL_Delay(16);
+
             return;
         }
 
-        const float deltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
+        BeginFrameIfNeeded();
 
-        ENGINE_PROFILE_BEGIN_FRAME();
+        const auto now = std::chrono::steady_clock::now();
+
+        if (m_WaitingForEvents)
+        {
+            SDL_ResetHint(SDL_HINT_MAIN_CALLBACK_RATE);
+
+            m_WaitingForEvents = false;
+            m_PreviousFrameTime = now;
+        }
+
+        const float elapsedSeconds = std::chrono::duration<float>(now - m_PreviousFrameTime).count();
+        m_PreviousFrameTime = now;
+
+        const float deltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
 
         BuildUI();
         Update(deltaTimeSeconds);
@@ -97,11 +130,15 @@ namespace Core
 
         ENGINE_PROFILE_END_FRAME();
 
-        Input::ResetMouseDelta();
+        m_FrameStarted = false;
     }
 
     void Application::Shutdown()
     {
+        ENGINE_PROFILE_CANCEL_FRAME();
+
+        m_FrameStarted = false;
+
         m_GraphicsContext->WaitIdle();
 
         m_CameraController.reset();
@@ -117,6 +154,10 @@ namespace Core
 
     void Application::HandleEvent(const SDL_Event& event)
     {
+        BeginFrameIfNeeded();
+
+        ENGINE_PROFILE_FUNCTION();
+
         if (m_ImGuiLayer)
             m_ImGuiLayer->ProcessEvent(event);
 
