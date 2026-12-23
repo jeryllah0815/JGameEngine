@@ -33,8 +33,11 @@ namespace Core
         virtual ~Application();
 
         void Init();
-        void Run();
+        void HandleEvent(const SDL_Event& event);
+        void Tick();
+        void Shutdown();
 
+        bool IsRunning() const { return m_IsRunning; }
     protected:
         virtual void OnInit() {}
         virtual void OnUpdate(float deltaTimeSeconds) {}
@@ -55,18 +58,13 @@ namespace Core
         bool IsCameraMouseLookActive() const { return m_CameraController->IsMouseLookActive(); }
 
     private:
-        void Tick();
-        void Shutdown();
-
-        void HandleEvent();
-        void HandleEvent(const SDL_Event& event);
         void Update(float deltaTimeSeconds);
         void BuildUI();
         void DrawFrame();
         void OnWindowClose(Event& event);
 
-        template <typename T, typename... Args> void DispatchEvent(Args&&... args);
-
+        template <typename T, typename... Args>
+        void DispatchEvent(Args&&... args);
     private:
         inline static bool s_HasInstance = false;
 

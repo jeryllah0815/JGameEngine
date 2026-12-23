@@ -1,3 +1,8 @@
+#define SDL_MAIN_USE_CALLBACKS 1
+
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+
 #include "core.h"
 #include "DemoScene.h"
 
@@ -98,12 +103,50 @@ namespace Editor
     };
 }
 
-int main(int argc, char** argv)
+SDL_AppResult SDLCALL SDL_AppInit(
+    void** appstate,
+    int argc,
+    char** argv)
 {
-    Editor::EditorApplication app({argc, argv});
+    auto app = Core::CreateUnique<Editor::EditorApplication>(
+        Core::CommandLineArgs{argc, argv});
 
-    app.Init();
-    app.Run();
+    app->Init();
 
-    return 0;
+    *appstate = app.release();
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDLCALL SDL_AppEvent(
+    void* appstate,
+    SDL_Event* event)
+{
+    if (!SDL_IsMainThread())
+        return SDL_APP_CONTINUE;
+
+    auto& app = *static_cast<Editor::EditorApplication*>(appstate);
+
+    app.HandleEvent(*event);
+
+    return app.IsRunning() ? SDL_APP_CONTINUE : SDL_APP_SUCCESS;
+}
+
+SDL_AppResult SDLCALL SDL_AppIterate(void* appstate)
+{
+    auto& app = *static_cast<Editor::EditorApplication*>(appstate);
+    app.Tick();
+    return app.IsRunning() ? SDL_APP_CONTINUE : SDL_APP_SUCCESS;
+}
+
+void SDLCALL SDL_AppQuit(
+    void* appstate,
+    SDL_AppResult)
+{
+    Core::Unique<Editor::EditorApplication> app{
+        static_cast<Editor::EditorApplication*>(appstate)
+    };
+
+    if (app)
+        app->Shutdown();
 }

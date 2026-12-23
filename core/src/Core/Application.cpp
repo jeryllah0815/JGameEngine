@@ -65,44 +65,10 @@ namespace Core
         m_CameraController = CreateUnique<FreeCameraController>(*m_Window, *m_EventDispatcher);
 
         OnInit();
-    }
-
-    void Application::Run()
-    {
-        ENGINE_LOG_INFO("Application is running!");
 
         m_IsRunning = true;
         m_PreviousFrameTime = std::chrono::steady_clock::now();
-
-        while (m_IsRunning)
-        {
-            Input::BeginFrame();
-
-            if (!m_ImGuiLayer->HasVisibleWindows())
-            {
-                SDL_Event event{};
-
-                if (SDL_WaitEventTimeout(&event, 100))
-                    HandleEvent(event);
-            }
-
-            ENGINE_PROFILE_BEGIN_FRAME();
-
-            HandleEvent();
-            Tick();
-        }
-
-        Shutdown();
-    }
-
-    void Application::HandleEvent()
-    {
-        ENGINE_PROFILE_FUNCTION();
-
-        SDL_Event event;
-
-        while (SDL_PollEvent(&event))
-            HandleEvent(event);
+        ENGINE_LOG_INFO("Application is running!");
     }
 
     void Application::Tick()
@@ -111,20 +77,27 @@ namespace Core
         const float elapsedSeconds = std::chrono::duration<float>(now - m_PreviousFrameTime).count();
         m_PreviousFrameTime = now;
 
-        if (!m_IsRunning || !m_ImGuiLayer->HasVisibleWindows())
+        if (!m_IsRunning)
+            return;
+
+        if (!m_ImGuiLayer->HasVisibleWindows())
         {
-            ENGINE_PROFILE_CANCEL_FRAME();
+            Input::ResetMouseDelta();
+            SDL_Delay(16);
             return;
         }
 
-        const float deltaTimeSeconds =
-            std::clamp(elapsedSeconds, 0.0f, 0.1f);
+        const float deltaTimeSeconds = std::clamp(elapsedSeconds, 0.0f, 0.1f);
+
+        ENGINE_PROFILE_BEGIN_FRAME();
 
         BuildUI();
         Update(deltaTimeSeconds);
         DrawFrame();
 
         ENGINE_PROFILE_END_FRAME();
+
+        Input::ResetMouseDelta();
     }
 
     void Application::Shutdown()
@@ -140,8 +113,6 @@ namespace Core
 
         m_GraphicsContext.reset();
         m_Window.reset();
-
-        SDL_Quit();
     }
 
     void Application::HandleEvent(const SDL_Event& event)
