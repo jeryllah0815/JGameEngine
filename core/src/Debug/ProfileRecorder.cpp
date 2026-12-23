@@ -41,6 +41,8 @@ namespace Core::Profiling
 
         Recording s_Recording;
         thread_local Recording* s_Active = nullptr;
+
+        bool s_Paused = false;
         std::uint64_t ElapsedNs(Clock::time_point start)
         {
             return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
@@ -76,8 +78,21 @@ namespace Core::Profiling
         return registry.Names[id];
     }
 
+    bool ProfileRecorder::IsPaused() { return s_Paused; }
+
+    void ProfileRecorder::SetPaused(bool paused)
+    {
+        s_Paused = paused;
+
+        if (paused)
+            CancelFrame();
+    }
+
     void ProfileRecorder::BeginFrame()
     {
+        if (s_Paused)
+            return;
+
         auto& r = s_Recording;
 
         r.Frame = ProfileFrame{r.Frame.FrameNumber + 1};
@@ -95,7 +110,7 @@ namespace Core::Profiling
         auto& r = *s_Active;
         s_Active = nullptr;
 
-        if(r.Current != NoParent) // Scope not closed properly
+        if (r.Current != NoParent) // Scope not closed properly
             return; // Discard improper recording
 
         r.Frame.DurationNs = ElapsedNs(r.Start);

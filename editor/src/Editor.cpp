@@ -9,6 +9,7 @@
 #include "Panels/HierarchyPanel.h"
 #include "Panels/InspectorPanel.h"
 #include "Panels/ViewportPanel.h"
+#include "Panels/ProfilerPanel.h"
 
 namespace Editor
 {
@@ -39,6 +40,7 @@ namespace Editor
 
             m_Panels.push_back(std::move(viewport));
             m_Panels.push_back(Core::CreateUnique<ConsolePanel>());
+            m_Panels.push_back(Core::CreateUnique<ProfilerPanel>());
         }
         void OnUpdate(float deltaTimeSeconds) override { m_Scene->Update(deltaTimeSeconds); }
 

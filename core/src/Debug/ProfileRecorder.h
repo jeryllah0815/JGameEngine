@@ -13,6 +13,10 @@ namespace Core::Profiling
         static ScopeID RegisterScope(std::string_view name);
         static std::string_view GetScopeName(ScopeID id);
 
+        static bool IsPaused();
+        static void SetPaused(bool paused);
+
+
         static void BeginFrame();
         static void EndFrame();
         static void CancelFrame();
