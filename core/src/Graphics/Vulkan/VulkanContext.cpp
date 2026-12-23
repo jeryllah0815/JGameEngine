@@ -104,7 +104,6 @@ namespace Core
             return;
 
         auto& frame = *m_FrameResources[m_CurrentFrame];
-        frame.WaitUntilAvailable();
 
         const VkSemaphore imageAvailable = frame.GetImageAvailableSemaphore();
 
@@ -274,12 +273,17 @@ namespace Core
         if (width == 0 || height == 0)
             return;
 
-        m_PendingOffscreenExtent = ClampSceneExtent({width, height});
+        const auto extent = ClampSceneExtent({width, height});
+        const bool unchanged = extent.width == m_OffscreenExtent.width && extent.height == m_OffscreenExtent.height;
+
+        m_PendingOffscreenExtent = unchanged ? VkExtent2D{} : extent;
     }
 
     void VulkanContext::PrepareFrame()
     {
         ENGINE_PROFILE_FUNCTION();
+
+        m_FrameResources[m_CurrentFrame]->WaitUntilAvailable();
 
         ApplyPendingSceneResize();
     }
@@ -680,51 +684,50 @@ namespace Core
                                  *shader,
                                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
-        CreateOffscreenTargets();
+        for (auto& target : m_OffscreenTargets)
+            target = CreateOffscreenTarget();
     }
 
-    void VulkanContext::CreateOffscreenTargets()
+    Unique<VulkanRenderTarget> VulkanContext::CreateOffscreenTarget()
     {
-        for (auto& target : m_OffscreenTargets)
-        {
-            target = CreateUnique<VulkanRenderTarget>(
-                m_Device, m_OffscreenPipeline.GetRenderPass(), m_OffscreenExtent, m_OffscreenSpecification);
-        }
+        return CreateUnique<VulkanRenderTarget>(
+            m_Device,
+            m_OffscreenPipeline.GetRenderPass(),
+            m_OffscreenExtent,
+            m_OffscreenSpecification);
     }
 
     void VulkanContext::ApplyPendingSceneResize()
     {
-        const VkExtent2D extent = m_PendingOffscreenExtent;
-        m_PendingOffscreenExtent = {};
+        const auto now = SDL_GetTicks();
 
-        if (extent.width == 0 || extent.height == 0)
-            return;
+        if (m_PendingOffscreenExtent.width > 0 &&
+            m_PendingOffscreenExtent.height > 0 &&
+            now >= m_NextSceneResizeMs)
+        {
+            m_OffscreenExtent = m_PendingOffscreenExtent;
+            m_PendingOffscreenExtent = {};
 
-        if (extent.width == m_OffscreenExtent.width && extent.height == m_OffscreenExtent.height)
+            m_NextSceneResizeMs = now + s_ResizeIntervalMs;
+        }
+
+        const auto& texture = GetSceneColorTexture();
+
+        if (texture.GetWidth() == m_OffscreenExtent.width &&
+            texture.GetHeight() == m_OffscreenExtent.height)
+        {
             return;
+        }
 
         ENGINE_PROFILE_FUNCTION();
 
-        WaitIdle();
+        if (m_ImGuiRenderer)
+            m_ImGuiRenderer->UnregisterTexture(texture);
 
-        for (auto& frame : m_FrameResources)
-        {
-            const VkResult result = vkResetCommandBuffer(frame->GetCommandBuffer(), 0);
+        auto& target = m_OffscreenTargets[m_CurrentFrame];
 
-            ENGINE_CORE_ASSERT(result == VK_SUCCESS, "Failed to reset command buffer before scene resize!");
-        }
-
-        for (auto& target : m_OffscreenTargets)
-        {
-            if (target && m_ImGuiRenderer)
-            {
-                m_ImGuiRenderer->UnregisterTexture(target->GetColorTexture());
-            }
-            target.reset();
-        }
-        m_OffscreenExtent = extent;
-
-        CreateOffscreenTargets();
+        target.reset();
+        target = CreateOffscreenTarget();
     }
 
     VkExtent2D VulkanContext::ClampSceneExtent(VkExtent2D extent) const

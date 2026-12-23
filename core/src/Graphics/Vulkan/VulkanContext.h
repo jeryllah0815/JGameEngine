@@ -66,7 +66,7 @@ namespace Core
         void CreateFramebuffers();
         bool RecreateSwapchain();
         void CreateOffscreenResources();
-        void CreateOffscreenTargets();
+        Unique<VulkanRenderTarget> CreateOffscreenTarget();
         void ApplyPendingSceneResize();
         VkExtent2D ClampSceneExtent(VkExtent2D extent) const;
         void RenderPlatformWindows();
@@ -108,7 +108,10 @@ namespace Core
         uint32_t m_UIMinImageCount = 0;
 
         bool m_UIRendererNeedsRebuild = false;
+
         SwapchainUpdate m_SwapchainUpdate = SwapchainUpdate::None;
+
         std::uint64_t m_NextResizeMs = 0;
+        std::uint64_t m_NextSceneResizeMs = 0;
     };
 }
