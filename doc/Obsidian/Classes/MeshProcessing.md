@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: graphics
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - graphics
@@ -17,5 +17,5 @@ The fourth [[Vertex]] tangent component carries handedness. Supply mesh normals 
 
 ## Source
 
-- [core/src/Graphics/MeshProcessing.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/MeshProcessing.h)
-- [core/src/Graphics/MeshProcessing.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/MeshProcessing.cpp)
+- [core/src/Graphics/MeshProcessing.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/MeshProcessing.h)
+- [core/src/Graphics/MeshProcessing.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/MeshProcessing.cpp)

@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: events
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - events
@@ -19,7 +19,7 @@ Shared arrays hold key scancodes and five mouse buttons. [[Application]] updates
 
 ## Source
 
-- [core/src/Core/Input.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Input.h)
-- [core/src/Core/Input.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/Input.cpp)
-- [core/src/Core/KeyCodes.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/KeyCodes.h)
-- [core/src/Core/MouseCodes.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Core/MouseCodes.h)
+- [core/src/Core/Input.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Input.h)
+- [core/src/Core/Input.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/Input.cpp)
+- [core/src/Core/KeyCodes.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/KeyCodes.h)
+- [core/src/Core/MouseCodes.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Core/MouseCodes.h)

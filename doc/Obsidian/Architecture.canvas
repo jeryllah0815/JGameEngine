@@ -199,6 +199,56 @@
       "y": 1500,
       "width": 390,
       "height": 292
+    },
+    {
+      "type": "group",
+      "id": "ace0000000000000",
+      "color": "6",
+      "label": "CPU profiling",
+      "x": -35,
+      "y": -528,
+      "width": 2470,
+      "height": 350
+    },
+    {
+      "type": "file",
+      "file": "Classes/ProfileRecorder.md",
+      "id": "ace0000000000001",
+      "color": "6",
+      "x": 0,
+      "y": -500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/ProfileHistory.md",
+      "id": "ace0000000000002",
+      "color": "6",
+      "x": 670,
+      "y": -500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/ProfilerPanel.md",
+      "id": "ace0000000000003",
+      "color": "6",
+      "x": 1340,
+      "y": -500,
+      "width": 390,
+      "height": 292
+    },
+    {
+      "type": "file",
+      "file": "Classes/ProfileHierarchy.md",
+      "id": "ace0000000000004",
+      "color": "6",
+      "x": 2010,
+      "y": -500,
+      "width": 390,
+      "height": 292
     }
   ],
   "edges": [
@@ -345,6 +395,38 @@
       "fromSide": "bottom",
       "toSide": "top",
       "label": "uses main pass"
+    },
+    {
+      "id": "ace000000000000a",
+      "fromNode": "ace0000000000001",
+      "fromSide": "right",
+      "toNode": "ace0000000000002",
+      "toSide": "left",
+      "label": "publishes"
+    },
+    {
+      "id": "ace000000000000b",
+      "fromNode": "ace0000000000003",
+      "fromSide": "left",
+      "toNode": "ace0000000000002",
+      "toSide": "right",
+      "label": "reads"
+    },
+    {
+      "id": "ace000000000000c",
+      "fromNode": "ace0000000000003",
+      "fromSide": "right",
+      "toNode": "ace0000000000004",
+      "toSide": "left",
+      "label": "owns"
+    },
+    {
+      "id": "ace0000000000014",
+      "fromNode": "ace0000000000003",
+      "fromSide": "bottom",
+      "toNode": "05b95aed591b7c94",
+      "toSide": "top",
+      "label": "inherits"
     }
   ]
 }

@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: editor
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - editor
@@ -17,7 +17,9 @@ The editor’s sample content owns one [[Mesh]], two [[Texture2D]] instances, tw
 
 For another asset, revisit the centering transform, scale and camera framing. See [[Asset Pipeline]] and [[Math and Coordinates]].
 
+The named scope `DemoScene::Update` appears under the application update in [[ProfilerPanel]]. See [[CPU Profiling]] for adding similar scopes.
+
 ## Source
 
-- [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/DemoScene.h)
-- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/editor/src/DemoScene.cpp)
+- [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/DemoScene.h)
+- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/editor/src/DemoScene.cpp)

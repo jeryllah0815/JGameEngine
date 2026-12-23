@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: vulkan
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - vulkan
@@ -19,5 +19,5 @@ Owns a Vulkan buffer and bound device memory. The constructor queries the alloca
 
 ## Source
 
-- [core/src/Graphics/Vulkan/VulkanBuffer.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanBuffer.h)
-- [core/src/Graphics/Vulkan/VulkanBuffer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanBuffer.cpp)
+- [core/src/Graphics/Vulkan/VulkanBuffer.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanBuffer.h)
+- [core/src/Graphics/Vulkan/VulkanBuffer.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanBuffer.cpp)

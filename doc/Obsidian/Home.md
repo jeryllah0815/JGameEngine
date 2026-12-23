@@ -2,7 +2,7 @@
 type: index
 status: snapshot
 subsystem: architecture
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - architecture
@@ -11,7 +11,7 @@ tags:
 
 # Home
 
-A field guide to the JGameEngine editor and its C++20 runtime. The source links follow [dev at e027579](https://github.com/jeryllah0815/JGameEngine/tree/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b).
+A field guide to the JGameEngine editor and its C++20 runtime. The source links follow [feature/profiler at 65919ca](https://github.com/jeryllah0815/JGameEngine/tree/65919caa53016e43f2d040fc09d3c833cd3f4b57).
 
 > [!tip] What should I see?
 > [[DemoScene]] draws the same textured horse twice. The two materials use different normal strengths. Hold the right mouse button over the image to look around. Move with W/A/S/D and Q/E. Release the button or press Escape to leave camera mode.
@@ -25,6 +25,7 @@ A field guide to the JGameEngine editor and its C++20 runtime. The source links 
 | Why are there two kinds of resize? | [[Swapchain Recreation]] → [[Synchronization]] → [[Resource Ownership]] |
 | How does an OBJ become a draw? | [[Asset Pipeline]] → [[Buffer Upload Flow]] → [[Descriptors and Uniforms]] |
 | Where does input go? | [[Event System]] → [[FreeCameraController]] → [[Coordinate Conventions]] |
+| Which function took the most time? | [[CPU Profiling]] → [[ProfilerPanel]] → [[ProfileHierarchy]] |
 | Where does a log line go? | [[Logger]] → [[ConsolePanel]] |
 | How would I add a backend? | [[API Boundaries]] → [[Rendering System]] → [[Rendering Roadmap]] |
 

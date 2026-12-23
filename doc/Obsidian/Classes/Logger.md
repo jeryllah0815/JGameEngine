@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: runtime
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - runtime
@@ -19,5 +19,5 @@ The sink keeps the most recent 2,000 messages. Each `LogMessage` contains an inc
 
 ## Source
 
-- [core/src/Debug/Logger.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Logger.h)
-- [core/src/Debug/Logger.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Debug/Logger.cpp)
+- [core/src/Debug/Logger.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/Logger.h)
+- [core/src/Debug/Logger.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Debug/Logger.cpp)

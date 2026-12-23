@@ -2,7 +2,7 @@
 type: index
 status: reference
 subsystem: documentation
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - documentation
@@ -34,3 +34,7 @@ Open an SVG for a standalone view. Follow the note link to edit its Mermaid bloc
 | [17 · Scene and UI passes](Attachments/Diagrams/17-Offscreen-Rendering-1.svg) | [[Offscreen Rendering]] |
 | [18 · Panel input and image registration](Attachments/Diagrams/18-Editor-and-Docking-1.svg) | [[Editor and Docking]] |
 | [19 · Shared mesh and materials](Attachments/Diagrams/19-Asset-Pipeline-1.svg) | [[Asset Pipeline]] |
+| [20 · Internal and Tracy capture paths](Attachments/Diagrams/20-CPU-Profiling-1.svg) | [[CPU Profiling]] |
+| [21 · Frame publication and cancellation](Attachments/Diagrams/21-ProfileRecorder-1.svg) | [[ProfileRecorder]] |
+| [22 · Bounded history eviction](Attachments/Diagrams/22-ProfileHistory-1.svg) | [[ProfileHistory]] |
+| [23 · Grouping repeated calls](Attachments/Diagrams/23-ProfileHierarchy-1.svg) | [[ProfileHierarchy]] |

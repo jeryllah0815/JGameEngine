@@ -1,19 +1,25 @@
 # Documentation validation
 
-The reviewed engine snapshot is [dev at e027579](https://github.com/jeryllah0815/JGameEngine/tree/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b). For runtime coverage and remaining Windows checks, see [Milestone Checks](<Obsidian/Systems/Milestone Checks.md>).
+The reviewed engine snapshot is [feature/profiler at 65919ca](https://github.com/jeryllah0815/JGameEngine/tree/65919caa53016e43f2d040fc09d3c833cd3f4b57). For runtime coverage and remaining Windows checks, see [Milestone Checks](<Obsidian/Systems/Milestone Checks.md>).
 
 ## Vault checks
 
 | Check | Result |
 | --- | --- |
-| Notes | 80 with frontmatter and unique filenames |
-| Links | 563 directed links between notes, 434 unique undirected pairs |
-| Navigation | All 80 notes reachable from Home following outgoing links, no orphans or broken note links |
-| Diagrams | 19 Mermaid blocks rendered in headless Chromium using Mermaid 11.4.1 |
-| Exports | 19 standalone SVGs parsed as XML with positive dimensions |
-| Architecture canvas | 16 note cards in four groups, 18 connections, one connected component |
-| Source links | 298 references to 105 distinct files checked against the Git tree at the pinned revision |
+| Notes | 86 with frontmatter and unique filenames |
+| Links | 632 directed links between notes, 484 unique undirected pairs |
+| Navigation | All 86 notes reachable from Home following outgoing links, no orphans or broken note links |
+| Diagrams | 23 Mermaid blocks rendered in headless Chromium using Mermaid 11.4.1 |
+| Exports | 23 standalone SVGs parsed as XML with positive dimensions |
+| Architecture canvas | 20 note cards in five groups, 22 connections, one connected component |
+| Source links | 319 references to 116 distinct files checked against the Git tree at the pinned revision |
 | Configuration | Shared settings parsed as JSON, Graph and Canvas enabled |
+
+## Profiler milestone
+
+Open [CPU Profiling](<Obsidian/Systems/CPU Profiling.md>) from Home. Follow its links to the recorder, scope guard, history, panel and hierarchy notes. The four new exports are numbered 20–23 in [Diagram Exports](<Obsidian/Diagram Exports.md>). The Canvas links the profiler to its editor base class.
+
+The Linux editor built and linked with the internal profiler and Tracy enabled. A virtual X11 display was used for a panel smoke test. The captured timings illustrate how to read the hierarchy. They are unsuitable for comparing hardware performance.
 
 ## Repeat the graph check
 

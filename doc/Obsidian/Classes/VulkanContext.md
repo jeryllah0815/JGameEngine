@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: vulkan
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - vulkan
@@ -25,7 +25,9 @@ Concrete [[GraphicsContext]] coordinating a window surface, [[VulkanDevice]], [[
 
 Scene and material factories produce [[VulkanMesh]], [[VulkanTexture2D]] and [[VulkanMaterial]]. The context owns backend infrastructure while [[DemoScene]] owns these returned objects. See [[Resource Ownership]].
 
+[[CPU Profiling]] instruments rendering, pass recording and the call to `vkQueueSubmit`. The submission scope ends when the host call returns. GPU work may still be running.
+
 ## Source
 
-- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.h)
-- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/Vulkan/VulkanContext.cpp)
+- [core/src/Graphics/Vulkan/VulkanContext.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.h)
+- [core/src/Graphics/Vulkan/VulkanContext.cpp](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/Vulkan/VulkanContext.cpp)

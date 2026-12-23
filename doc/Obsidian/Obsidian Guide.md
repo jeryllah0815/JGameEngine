@@ -2,7 +2,7 @@
 type: guide
 status: reference
 subsystem: documentation
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - documentation
@@ -27,6 +27,7 @@ The supplied graph groups colour classes, systems, architecture, concepts, and r
 
 | Search | Purpose |
 | --- | --- |
+| `tag:#profiling` | [[CPU Profiling]], recording, history and panel notes |
 | `tag:#editor` | Panels and platform integration |
 | `tag:#vulkan` | Backend resources |
 | `path:Classes` | Class and namespace references |

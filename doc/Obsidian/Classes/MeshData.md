@@ -2,7 +2,7 @@
 type: class
 status: implemented
 subsystem: graphics
-source_commit: e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b
+source_commit: 65919caa53016e43f2d040fc09d3c833cd3f4b57
 tags:
   - jgameengine
   - graphics
@@ -17,4 +17,4 @@ The GPU [[Mesh]] has a separate lifetime. [[DemoScene]] can discard local CPU ge
 
 ## Source
 
-- [core/src/Graphics/MeshData.h](https://github.com/jeryllah0815/JGameEngine/blob/e027579d0c0cb4d3f9aeb7715ead6ed54f089f8b/core/src/Graphics/MeshData.h)
+- [core/src/Graphics/MeshData.h](https://github.com/jeryllah0815/JGameEngine/blob/65919caa53016e43f2d040fc09d3c833cd3f4b57/core/src/Graphics/MeshData.h)
