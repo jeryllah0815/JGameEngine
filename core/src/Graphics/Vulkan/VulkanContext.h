@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <span>
 #include <vector>
 
@@ -71,7 +72,15 @@ namespace Core
         void RenderPlatformWindows();
 
     private:
+        enum class SwapchainUpdate
+        {
+            None,
+            Resize,
+            Suboptimal,
+            OutOfDate
+        };
         static constexpr uint32_t s_MaxFramesInFlight = 2;
+        static constexpr std::uint64_t s_ResizeIntervalMs = 50;
 
         Window* m_Window = nullptr;
 
@@ -98,7 +107,8 @@ namespace Core
         uint32_t m_CurrentFrame = 0;
         uint32_t m_UIMinImageCount = 0;
 
-        bool m_SwapchainNeedsRebuild = false;
         bool m_UIRendererNeedsRebuild = false;
+        SwapchainUpdate m_SwapchainUpdate = SwapchainUpdate::None;
+        std::uint64_t m_NextResizeMs = 0;
     };
 }

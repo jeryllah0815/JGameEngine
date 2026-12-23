@@ -6,6 +6,7 @@
 #include <format>
 #include <algorithm>
 #include <SDL3/SDL_vulkan.h>
+#include <SDL3/SDL_timer.h>
 #include <imgui.h>
 
 #include "Debug/Profiler.h"
@@ -82,10 +83,22 @@ namespace Core
         bool renderMainWindow =
             !(SDL_GetWindowFlags(window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) && width > 0 && height > 0;
 
-        if (!renderMainWindow)
-            m_SwapchainNeedsRebuild = true;
-        else if (m_SwapchainNeedsRebuild && !RecreateSwapchain())
-            renderMainWindow = false;
+        if (renderMainWindow && m_SwapchainUpdate != SwapchainUpdate::None)
+        {
+            const auto extent = m_Swapchain.GetExtent();
+
+            if (m_SwapchainUpdate == SwapchainUpdate::Resize &&
+                extent.width == static_cast<uint32_t>(width) &&
+                extent.height == static_cast<uint32_t>(height))
+            {
+                m_SwapchainUpdate = SwapchainUpdate::None;
+            }
+            else if (m_SwapchainUpdate == SwapchainUpdate::OutOfDate ||
+                     SDL_GetTicks() >= m_NextResizeMs)
+            {
+                renderMainWindow = RecreateSwapchain();
+            }
+        }
 
         if (m_UIRendererNeedsRebuild)
             return;
@@ -105,7 +118,7 @@ namespace Core
 
             if (res == VK_ERROR_OUT_OF_DATE_KHR)
             {
-                m_SwapchainNeedsRebuild = true;
+                m_SwapchainUpdate = SwapchainUpdate::OutOfDate;
                 renderMainWindow = false;
             }
             else
@@ -166,16 +179,20 @@ namespace Core
         if (renderMainWindow)
         {
             res = m_Swapchain.Present(m_Device.GetPresentQueue(), imageIndex);
-            if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR)
-                m_SwapchainNeedsRebuild = true;
+
+            if (res == VK_ERROR_OUT_OF_DATE_KHR)
+            {
+                m_SwapchainUpdate = SwapchainUpdate::OutOfDate;
+            }
+            else if (res == VK_SUBOPTIMAL_KHR ||
+                    (res == VK_SUCCESS && isSuboptimal))
+            {
+                m_SwapchainUpdate = SwapchainUpdate::Suboptimal;
+            }
             else
+            {
                 ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to present swapchain image!");
-
-            if (isSuboptimal)
-                m_SwapchainNeedsRebuild = true;
-
-            if (m_SwapchainNeedsRebuild)
-                ENGINE_LOG_TRACE("Main swapchain rebuild scheduled.");
+            }
         }
 
         RenderPlatformWindows();
@@ -248,7 +265,8 @@ namespace Core
 
     void VulkanContext::RequestResize()
     {
-        m_SwapchainNeedsRebuild = true;
+        if (m_SwapchainUpdate == SwapchainUpdate::None)
+            m_SwapchainUpdate = SwapchainUpdate::Resize;
     }
 
     void VulkanContext::RequestSceneResize(uint32_t width, uint32_t height)
@@ -540,7 +558,22 @@ namespace Core
 
         vkCmdBeginRenderPass(commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-        m_ImGuiRenderer->Render(ImGui::GetDrawData(), commandBuffer);
+        ImDrawData* drawData = ImGui::GetDrawData();
+
+        const auto extent = passInfo.renderArea.extent;
+        const ImVec2 originalScale = drawData->FramebufferScale;
+
+        if (drawData->DisplaySize.x > 0.0f && drawData->DisplaySize.y > 0.0f)
+        {
+            drawData->FramebufferScale = ImVec2{
+                static_cast<float>(extent.width) / drawData->DisplaySize.x,
+                static_cast<float>(extent.height) / drawData->DisplaySize.y
+            };
+
+            m_ImGuiRenderer->Render(drawData, commandBuffer);
+
+            drawData->FramebufferScale = originalScale;
+        }
 
         vkCmdEndRenderPass(commandBuffer);
     }
@@ -614,9 +647,13 @@ namespace Core
             m_UIRendererNeedsRebuild = true;
         }
 
-        m_SwapchainNeedsRebuild = false;
+        m_SwapchainUpdate = SwapchainUpdate::None;
+        m_NextResizeMs = SDL_GetTicks() + s_ResizeIntervalMs;
 
-        ENGINE_LOG_INFO("Swapchain recreated!");
+        ENGINE_LOG_INFO(
+            "Swapchain recreated at {}x{}",
+            extent.width,
+            extent.height);
 
         return true;
     }
