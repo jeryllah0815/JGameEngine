@@ -147,6 +147,7 @@ namespace Core
         submitInfo.commandBufferCount = 1;
         submitInfo.pCommandBuffers = &commandBuffer;
 
+        const bool deferFrameFence = ImGui::GetPlatformIO().Viewports.Size > 1;
         frame.ResetFence();
 
         {
@@ -155,7 +156,9 @@ namespace Core
                 m_Device.GetGraphicsQueue(),
                 1,
                 &submitInfo,
-                frame.GetFrameFence());
+                deferFrameFence
+                    ? VK_NULL_HANDLE
+                    : frame.GetFrameFence());
         }
 
         ENGINE_CORE_ASSERT(res == VK_SUCCESS, "Failed to submit graphics commands!");
@@ -176,6 +179,22 @@ namespace Core
         }
 
         RenderPlatformWindows();
+
+        if (deferFrameFence)
+        {
+            ENGINE_PROFILE_SCOPE("Signal frame fence");
+
+            res = vkQueueSubmit(
+                m_Device.GetGraphicsQueue(),
+                0,
+                nullptr,
+                frame.GetFrameFence());
+
+            ENGINE_CORE_ASSERT(
+                res == VK_SUCCESS,
+                "Failed to submit frame fence!");
+        }
+
         m_CurrentFrame = (m_CurrentFrame + 1) % s_MaxFramesInFlight;
     }
 
@@ -708,8 +727,6 @@ namespace Core
 
             ImGui::RenderPlatformWindowsDefault();
         }
-
-        WaitIdle();
     }
 
 }
