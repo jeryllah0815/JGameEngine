@@ -19,7 +19,6 @@
 
 #include "ECS/Entity.h"
 #include "ECS/Registry.h"
-#include "ECS/ComponentStorage.h"
 #include "ECS/Components/Position.h"
 
 namespace Editor
@@ -106,21 +105,53 @@ namespace Editor
         void TestECS()
         {
             using namespace Core::ECS;
-            struct Health { int HP; };
+            struct Health
+            {
+                explicit Health(int hp) : HP(hp) { LOG_INFO("Constructed Health with {}", HP);}
+                int HP;
+            };
 
             Registry registry;
 
             Entity horse = registry.CreateEntity();
+            Entity tree = registry.CreateEntity();
 
-            auto& positions = registry.GetOrCreateStorage<Position>();
-            positions.Add(horse, {10.0f, 20.0f});
 
-            auto& health = registry.GetOrCreateStorage<Health>();
-            auto& again = registry.GetOrCreateStorage<Position>();
+            auto* position = registry.AddComponent<Position>(horse);
+            if (!position)
+            {
+                LOG_ERROR("Failed to add Position");
+                return;
+            }
+            LOG_INFO("Horse Default Pos: {}, {}", position->X, position->Y);
 
-            LOG_INFO("Same storage: {}", &positions == &again);
-            LOG_INFO("Position retained: {}", again.Has(horse));
-            LOG_INFO("Has health: {}", health.Has(horse));
+            position->X = 10.0f;
+            position->Y = 20.0f;
+
+            auto* duplicate = registry.AddComponent<Position>(horse, {2.0f, 1.0f});
+            LOG_INFO("Duplicate rejected: {}", duplicate == nullptr);
+            LOG_INFO("Horse: {}, {}", position->X, position->Y);
+
+            Position spawn{5.0f, 6.0f};
+            auto* copy = registry.AddComponent<Position>(tree, spawn);
+            spawn.X = 42.0f;
+
+            if (copy)
+                LOG_INFO("Tree: {}, {}", copy->X, copy->Y);
+
+            auto* first = registry.EmplaceComponent<Health>(horse, 100);
+            auto* second = registry.EmplaceComponent<Health>(horse, 50);
+
+            LOG_INFO(
+                "Health added: {}, duplicate rejected: {}",
+                first != nullptr,
+                second == nullptr
+            );
+
+            // Test invalid entity
+            auto* invalid = registry.AddComponent<Position>(0);
+
+            LOG_INFO("Invalid ID rejected: {}", invalid == nullptr);
         }
     private:
         Core::Unique<DemoScene> m_Scene;

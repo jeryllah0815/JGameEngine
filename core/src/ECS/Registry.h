@@ -21,6 +21,26 @@ namespace Core::ECS
         }
 
         template<typename T>
+        T* AddComponent(Entity entity)
+        {
+            return EmplaceComponent<T>(entity);
+        }
+        template<typename T>
+        T* AddComponent(Entity entity, const T& component)
+        {
+            return EmplaceComponent<T>(entity, component);
+        }
+        template<typename T, typename... Args>
+        T* EmplaceComponent(Entity entity, Args&&... args)
+        {
+            if (entity == 0 || entity >= m_NextEntity)
+                return nullptr;
+
+            auto& storage = GetOrCreateStorage<T>();
+            return storage.Emplace(entity, std::forward<Args>(args)...);
+        }
+    private:
+        template<typename T>
         ComponentStorage<T>& GetOrCreateStorage()
         {
             // Ensures T is not const or &
@@ -34,7 +54,7 @@ namespace Core::ECS
             if (it == m_Storages.end())
             {
                 auto storage = std::make_unique<ComponentStorage<T>>();
-                // transfer ownersgip of unique ptr to storage
+                // Transfer ownership to the registry
                 it = m_Storages.emplace(key, std::move(storage)).first;
             }
 
@@ -47,7 +67,5 @@ namespace Core::ECS
             std::type_index,
             std::unique_ptr<IComponentStorage>
         > m_Storages;
-
-
     };
 }
