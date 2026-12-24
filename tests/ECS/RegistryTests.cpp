@@ -312,11 +312,62 @@ namespace
         Check(registry.DestroyEntity(current),
             "Destroy final entity");
     }
+
+    void CheckStorageRemovalAndReuse()
+    {
+        ComponentStorage<Position> storage;
+
+        constexpr Entity horse{2, 1};
+        constexpr Entity wolf{7, 1};
+        constexpr Entity tree{4, 1};
+        constexpr Entity dragon{7, 2};
+
+        Check(storage.Add(horse, {10.0f, 0.0f}),
+            "Add horse");
+
+        Check(storage.Add(wolf, {20.0f, 0.0f}),
+            "Add wolf");
+
+        Check(storage.Add(tree, {30.0f, 0.0f}),
+            "Add tree");
+
+        Check(!storage.Has({3, 1}),
+            "Gap has no position");
+
+        Check(storage.Remove(wolf),
+            "Remove middle entry");
+
+        Check(!storage.Has(wolf),
+            "Wolf is gone");
+
+        const auto* moved = storage.Get(tree);
+
+        Check(moved && moved->X == 30.0f,
+            "Tree kept its position");
+
+        Check(storage.Add(dragon, {40.0f, 0.0f}),
+            "Reuse index 7");
+
+        Check(!storage.Get(wolf),
+            "Reject stale read");
+
+        Check(!storage.Remove(wolf),
+            "Reject stale removal");
+
+        const auto* current = storage.Get(dragon);
+
+        Check(current && current->X == 40.0f,
+            "Dragon survived");
+
+        Check(storage.Remove(dragon),
+            "Remove last entry");
+    }
 }
 
 int main()
 {
     CheckStorage();
+    CheckStorageRemovalAndReuse();
     CheckRegistry();
     CheckOwnership();
     CheckEntityLifetime();

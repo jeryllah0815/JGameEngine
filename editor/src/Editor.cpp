@@ -17,10 +17,6 @@
 #include "Panels/ViewportPanel.h"
 #include "Panels/ProfilerPanel.h"
 
-#include "ECS/Entity.h"
-#include "ECS/Registry.h"
-#include "ECS/Components/Position.h"
-
 namespace Editor
 {
     class EditorApplication final : public Core::Application
@@ -53,8 +49,6 @@ namespace Editor
             m_Panels.push_back(std::move(viewport));
             m_Panels.push_back(Core::CreateUnique<ConsolePanel>());
             m_Panels.push_back(Core::CreateUnique<ProfilerPanel>());
-
-            TestECS();
         }
         void OnUpdate(float deltaTimeSeconds) override { m_Scene->Update(deltaTimeSeconds); }
 
