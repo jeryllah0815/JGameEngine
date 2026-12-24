@@ -1,0 +1,123 @@
+// Tutorial 3G. Compile as a separate C++23 executable with core/src on the include path.
+#include "ECS/Registry.h"
+#include "ECS/ComponentStorage.h"
+#include "ECS/Components/Position.h"
+
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+#include <source_location>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+
+namespace
+{
+    using namespace Core::ECS;
+
+    // Keep checks active in Release builds too.
+    void Check(bool passed, std::string_view description,
+               std::source_location where = std::source_location::current())
+    {
+        if (!passed)
+        {
+            std::cerr << where.file_name() << '(' << where.line() << ") failed - " << description << '\n';
+            std::exit(EXIT_FAILURE);
+        }
+    }
+
+    struct Health
+    {
+        int HP;
+    };
+
+    struct Resource
+    {
+        std::unique_ptr<int> Data;
+    };
+
+    void CheckStorage()
+    {
+        ComponentStorage<Position> storage;
+        const auto& view = storage;
+        constexpr Entity horse = 1;
+
+        static_assert(std::is_same_v<decltype(storage.Get(horse)), Position*>);
+        static_assert(std::is_same_v<decltype(view.Get(horse)), const Position*>);
+
+        auto* saved = storage.Add(horse, {10.0f, 20.0f});
+        Check(saved && saved == view.Get(horse), "Add returns the stored component");
+        Check(storage.Add(horse, {99.0f, 99.0f}) == nullptr, "Duplicate Add fails");
+        Check(storage.Get(horse)->X == 10.0f, "Duplicate Add preserves the original");
+        IComponentStorage& base = storage;
+        Check(base.Remove(horse), "Removal through the base interface");
+        Check(view.Get(horse) == nullptr, "Removal clears the component");
+    }
+
+    void CheckRegistry()
+    {
+        Registry registry;
+        const Registry& view = registry;
+        const Entity horse = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+        static_assert(std::is_same_v<decltype(registry.GetComponent<Health>(horse)), Health*>);
+        static_assert(std::is_same_v<decltype(view.GetComponent<Health>(horse)), const Health*>);
+
+        Check(horse != 0 && horse != wolf, "Distinct entity IDs");
+        Check(!registry.AddComponent<Health>(0), "Reject null ID");
+        Check(!registry.AddComponent<Health>(wolf + 1), "Reject unissued ID");
+        Check(!view.GetComponent<Health>(horse), "Read before first insertion");
+        Check(!view.HasComponent<Health>(horse), "No health initially");
+        Check(!registry.RemoveComponent<Health>(horse), "Remove before first insertion");
+
+        Check(registry.EmplaceComponent<Health>(horse, 100) != nullptr, "Horse health");
+        Check(!view.GetComponent<Health>(wolf), "Storage exists but wolf has no health");
+        Check(registry.AddComponent<Health>(wolf, {150}) != nullptr, "Wolf health");
+        Check(!registry.AddComponent<Health>(horse, {999}), "Reject duplicate health");
+        Check(registry.AddComponent<Position>(horse) != nullptr, "Default position");
+
+        auto* health = registry.GetComponent<Health>(horse);
+        Check(health && health->HP == 100, "Horse retained its original health");
+        health->HP -= 30;
+        const auto* readOnly = view.GetComponent<Health>(horse);
+        Check(readOnly && readOnly->HP == 70, "Const view sees the change");
+        Check(view.HasComponent<Health>(horse), "Horse still has health");
+
+        Check(registry.RemoveComponent<Health>(horse), "First removal succeeds");
+        // Both previous pointers to the horse's Health are now invalid.
+        Check(!registry.RemoveComponent<Health>(horse), "Second removal fails");
+        Check(!view.HasComponent<Health>(horse) && !view.GetComponent<Health>(horse), "Health is gone");
+        Check(view.HasComponent<Position>(horse), "Other components survive");
+        const auto* wolfHealth = view.GetComponent<Health>(wolf);
+        Check(wolfHealth && wolfHealth->HP == 150, "Other entities survive");
+
+        Check(registry.EmplaceComponent<Health>(horse, 200) != nullptr, "Reinsert health");
+        const auto* fresh = view.GetComponent<Health>(horse);
+        Check(fresh && fresh->HP == 200, "Retrieve the new component");
+
+        Registry other;
+        const Entity tree = other.CreateEntity();
+        Check(tree == horse && !other.HasComponent<Health>(tree), "Independent registries");
+    }
+
+    void CheckOwnership()
+    {
+        Registry registry;
+        const Entity horse = registry.CreateEntity();
+        auto first = std::make_unique<int>(100);
+        auto* stored = registry.EmplaceComponent<Resource>(horse, std::move(first));
+        Check(!first && stored && stored->Data && *stored->Data == 100, "Ownership transferred");
+
+        auto second = std::make_unique<int>(200);
+        Check(!registry.EmplaceComponent<Resource>(horse, std::move(second)), "Reject duplicate resource");
+        Check(second && *second == 200, "Rejected insertion keeps ownership");
+    }
+}
+
+int main()
+{
+    CheckStorage();
+    CheckRegistry();
+    CheckOwnership();
+    std::cout << "ECS regression checks passed\n";
+}

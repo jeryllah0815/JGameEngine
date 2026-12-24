@@ -21,3 +21,24 @@ endif()
 
 add_subdirectory(core)
 add_subdirectory(editor)
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_executable(JGameECSTests
+        tests/ECS/RegistryTests.cpp
+    )
+
+    target_include_directories(JGameECSTests PRIVATE
+        core/src
+    )
+
+    target_compile_features(JGameECSTests PRIVATE
+        cxx_std_23
+    )
+
+    add_test(
+        NAME ECS.Registry
+        COMMAND JGameECSTests
+    )
+endif()
