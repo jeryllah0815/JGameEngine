@@ -3,15 +3,16 @@
 #include <unordered_map>
 
 #include "ECS/Entity.h"
+#include "ECS/IComponentStorage.h"
 
 namespace Core::ECS
 {
     template<typename T>
-    class ComponentStorage
+    class ComponentStorage : public IComponentStorage
     {
     public:
         bool Add(Entity entity, const T& component) { return m_Components.try_emplace(entity, component).second; }
-        bool Remove(Entity entity)
+        bool Remove(Entity entity) override
         {
             return m_Components.erase(entity) > 0;
         }

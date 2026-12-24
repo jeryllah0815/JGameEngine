@@ -106,40 +106,36 @@ namespace Editor
         void TestECS()
         {
             using namespace Core::ECS;
+            struct Health { int HP; };
 
             Registry registry;
+
             ComponentStorage<Position> positions;
+            ComponentStorage<Health> health;
 
             auto horse = registry.CreateEntity();
             Entity tree = registry.CreateEntity();
 
-            LOG_INFO("Add horse: {}", positions.Add(horse, {10.0f, 20.0f}));
-            LOG_INFO("Duplicate horse: {}", positions.Add(horse, {30.0f, 40.0f}));
-            LOG_INFO("Horse has position: {}", positions.Has(horse));
-            LOG_INFO("Tree has position: {}", positions.Has(tree));
+            positions.Add(horse, {10.0f, 20.0f});
+            positions.Add(tree, {5.0f, 6.0f});
 
-            Position* position = positions.Get(horse);
+            health.Add(horse, {100});
 
-            if (position)
+            IComponentStorage* storages[] = {
+                &positions,
+                &health
+            };
+
+            for (auto* storage : storages)
             {
-                LOG_INFO("Position: {}, {}", position->X, position->Y);
+                const bool removed = storage->Remove(horse);
 
-                position->X = 100.0f;
+                LOG_INFO("Removed: {}", removed);
             }
 
-            // Test modification
-            if (auto* updated = positions.Get(horse))
-            {
-                LOG_INFO("Updated position: {}, {}", updated->X, updated->Y);
-            }
-
-            // Test removal
-            LOG_INFO("Remove horse: {}", positions.Remove(horse));
-            LOG_INFO("Remove horse again: {}", positions.Remove(horse));
-
-            // Test missing component
-            LOG_INFO("Horse has position: {}", positions.Has(horse));
-            LOG_INFO("Missing position: {}", positions.Get(horse) == nullptr);
+            LOG_INFO("Horse position: {}", positions.Has(horse));
+            LOG_INFO("Horse health: {}", health.Has(horse));
+            LOG_INFO("Tree position: {}", positions.Has(tree));
         }
     private:
         Core::Unique<DemoScene> m_Scene;
