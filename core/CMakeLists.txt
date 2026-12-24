@@ -114,7 +114,7 @@ set_target_properties(core_lib PROPERTIES
     WINDOWS_EXPORT_ALL_SYMBOLS OFF
 )
 
-target_compile_features(core_lib PUBLIC cxx_std_20)
+target_compile_features(core_lib PUBLIC cxx_std_23)
 
 # ------------------------------------------------------------------------------
 # Tracy Profiler

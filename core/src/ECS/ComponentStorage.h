@@ -12,7 +12,7 @@ namespace Core::ECS
     class ComponentStorage : public IComponentStorage
     {
     public:
-        T* Add(Entity entity, const T& component) { return Emplace(entity, component).second; }
+        T* Add(Entity entity, const T& component) { return Emplace(entity, component); }
 
         template<typename... Args>
         T* Emplace(Entity entity, Args&&... args)
@@ -26,16 +26,10 @@ namespace Core::ECS
             return m_Components.erase(entity) > 0;
         }
 
-        T* Get(Entity entity)
+        auto Get(this auto& self, Entity entity)
         {
-            auto it = m_Components.find(entity);
-            return it != m_Components.end() ? &it->second : nullptr;
-        }
-
-        const T* Get(Entity entity) const
-        {
-            auto it = m_Components.find(entity);
-            return it != m_Components.end() ? &it->second : nullptr;
+            auto it = self.m_Components.find(entity);
+            return it != self.m_Components.end() ? &it->second : nullptr;
         }
 
         bool Has(Entity entity) const

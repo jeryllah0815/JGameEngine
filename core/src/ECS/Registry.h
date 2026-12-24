@@ -40,15 +40,9 @@ namespace Core::ECS
             return storage.Emplace(entity, std::forward<Args>(args)...);
         }
         template<typename T>
-        T* GetComponent(Entity entity)
+        auto GetComponent(this auto& self, Entity entity)
         {
-            auto* storage = FindStorage<T>();
-            return storage ? storage->Get(entity) : nullptr;
-        }
-        template<typename T>
-        const T* GetComponent(Entity entity) const
-        {
-            auto* storage = FindStorage<T>();
+            auto* storage = self.template FindStorage<T>();
             return storage ? storage->Get(entity) : nullptr;
         }
         template<typename T>
@@ -72,23 +66,20 @@ namespace Core::ECS
 
             return std::type_index{typeid(T)};
         }
-        template<typename T>
-        ComponentStorage<T>* FindStorage()
+        template<typename T, typename Self>
+        auto FindStorage(this Self& self)
         {
-            auto it = m_Storages.find(StorageKey<T>());
-            if (it == m_Storages.end())
-                return nullptr;
+            using Storage = std::conditional_t<
+                std::is_const_v<Self>,
+                const ComponentStorage<T>,
+                ComponentStorage<T>
+            >;
 
-            return static_cast<ComponentStorage<T>*>(it->second.get());
-        }
-        template<typename T>
-        const ComponentStorage<T>* FindStorage() const
-        {
-            auto it = m_Storages.find(StorageKey<T>());
-            if (it == m_Storages.end())
-                return nullptr;
+            auto it = self.m_Storages.find(StorageKey<T>());
 
-            return static_cast<ComponentStorage<T>*>(it->second.get());
+            return it != self.m_Storages.end()
+                ? static_cast<Storage*>(it->second.get())
+                : nullptr;
         }
         template<typename T>
         ComponentStorage<T>& GetOrCreateStorage()
