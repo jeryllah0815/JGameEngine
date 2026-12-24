@@ -110,32 +110,17 @@ namespace Editor
 
             Registry registry;
 
-            ComponentStorage<Position> positions;
-            ComponentStorage<Health> health;
+            Entity horse = registry.CreateEntity();
 
-            auto horse = registry.CreateEntity();
-            Entity tree = registry.CreateEntity();
-
+            auto& positions = registry.GetOrCreateStorage<Position>();
             positions.Add(horse, {10.0f, 20.0f});
-            positions.Add(tree, {5.0f, 6.0f});
 
-            health.Add(horse, {100});
+            auto& health = registry.GetOrCreateStorage<Health>();
+            auto& again = registry.GetOrCreateStorage<Position>();
 
-            IComponentStorage* storages[] = {
-                &positions,
-                &health
-            };
-
-            for (auto* storage : storages)
-            {
-                const bool removed = storage->Remove(horse);
-
-                LOG_INFO("Removed: {}", removed);
-            }
-
-            LOG_INFO("Horse position: {}", positions.Has(horse));
-            LOG_INFO("Horse health: {}", health.Has(horse));
-            LOG_INFO("Tree position: {}", positions.Has(tree));
+            LOG_INFO("Same storage: {}", &positions == &again);
+            LOG_INFO("Position retained: {}", again.Has(horse));
+            LOG_INFO("Has health: {}", health.Has(horse));
         }
     private:
         Core::Unique<DemoScene> m_Scene;
