@@ -39,15 +39,62 @@ namespace Core::ECS
             auto& storage = GetOrCreateStorage<T>();
             return storage.Emplace(entity, std::forward<Args>(args)...);
         }
+        template<typename T>
+        T* GetComponent(Entity entity)
+        {
+            auto* storage = FindStorage<T>();
+            return storage ? storage->Get(entity) : nullptr;
+        }
+        template<typename T>
+        const T* GetComponent(Entity entity) const
+        {
+            auto* storage = FindStorage<T>();
+            return storage ? storage->Get(entity) : nullptr;
+        }
+        template<typename T>
+        bool HasComponent(Entity entity) const
+        {
+            const auto* storage = FindStorage<T>();
+            return storage && storage->Has(entity);
+        }
+        template<typename T>
+        bool RemoveComponent(Entity entity)
+        {
+            auto* storage = FindStorage<T>();
+            return storage && storage->Remove(entity);
+        }
     private:
         template<typename T>
-        ComponentStorage<T>& GetOrCreateStorage()
+        static std::type_index StorageKey()
         {
-            // Ensures T is not const or &
             static_assert(std::is_same_v<T, std::remove_cvref_t<T>>,
                 "Use a plain component type.");
 
-            const std::type_index key{typeid(T)};
+            return std::type_index{typeid(T)};
+        }
+        template<typename T>
+        ComponentStorage<T>* FindStorage()
+        {
+            auto it = m_Storages.find(StorageKey<T>());
+            if (it == m_Storages.end())
+                return nullptr;
+
+            return static_cast<ComponentStorage<T>*>(it->second.get());
+        }
+        template<typename T>
+        const ComponentStorage<T>* FindStorage() const
+        {
+            auto it = m_Storages.find(StorageKey<T>());
+            if (it == m_Storages.end())
+                return nullptr;
+
+            return static_cast<ComponentStorage<T>*>(it->second.get());
+        }
+        template<typename T>
+        ComponentStorage<T>& GetOrCreateStorage()
+        {
+
+            const std::type_index key = StorageKey<T>();
 
             auto it = m_Storages.find(key);
 
@@ -60,6 +107,7 @@ namespace Core::ECS
 
             return static_cast<ComponentStorage<T>&>(*it->second);
         }
+
     private:
         Entity m_NextEntity = 1;
 

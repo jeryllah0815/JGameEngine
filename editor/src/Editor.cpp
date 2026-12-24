@@ -112,46 +112,32 @@ namespace Editor
             };
 
             Registry registry;
+            const Registry& view = registry;
 
             Entity horse = registry.CreateEntity();
             Entity tree = registry.CreateEntity();
 
-
             auto* position = registry.AddComponent<Position>(horse);
             if (!position)
-            {
-                LOG_ERROR("Failed to add Position");
                 return;
-            }
-            LOG_INFO("Horse Default Pos: {}, {}", position->X, position->Y);
 
             position->X = 10.0f;
-            position->Y = 20.0f;
 
-            auto* duplicate = registry.AddComponent<Position>(horse, {2.0f, 1.0f});
-            LOG_INFO("Duplicate rejected: {}", duplicate == nullptr);
-            LOG_INFO("Horse: {}, {}", position->X, position->Y);
+            if (auto* editable = registry.GetComponent<Position>(horse))
+                editable->X += 5.0f;
 
-            Position spawn{5.0f, 6.0f};
-            auto* copy = registry.AddComponent<Position>(tree, spawn);
-            spawn.X = 42.0f;
+            if (const auto* readOnly = view.GetComponent<Position>(horse))
+                LOG_INFO("Horse X: {}", readOnly->X);
 
-            if (copy)
-                LOG_INFO("Tree: {}, {}", copy->X, copy->Y);
+            LOG_INFO("Tree has position: {}", view.HasComponent<Position>(tree));
+            LOG_INFO("Missing HP: {}", view.GetComponent<Health>(horse) == nullptr);
 
-            auto* first = registry.EmplaceComponent<Health>(horse, 100);
-            auto* second = registry.EmplaceComponent<Health>(horse, 50);
+            const bool first = registry.RemoveComponent<Position>(horse);
+            const bool second = registry.RemoveComponent<Position>(horse);
 
-            LOG_INFO(
-                "Health added: {}, duplicate rejected: {}",
-                first != nullptr,
-                second == nullptr
-            );
+            LOG_INFO("Removed : {}, again: {}", first, second);
 
-            // Test invalid entity
-            auto* invalid = registry.AddComponent<Position>(0);
-
-            LOG_INFO("Invalid ID rejected: {}", invalid == nullptr);
+            LOG_INFO("Gone: {}", view.GetComponent<Position>(horse) == nullptr);
         }
     private:
         Core::Unique<DemoScene> m_Scene;

@@ -32,6 +32,12 @@ namespace Core::ECS
             return it != m_Components.end() ? &it->second : nullptr;
         }
 
+        const T* Get(Entity entity) const
+        {
+            auto it = m_Components.find(entity);
+            return it != m_Components.end() ? &it->second : nullptr;
+        }
+
         bool Has(Entity entity) const
         {
             return m_Components.find(entity) != m_Components.end();
