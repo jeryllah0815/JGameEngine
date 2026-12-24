@@ -102,44 +102,6 @@ namespace Editor
         std::span<const Core::DrawCommand> GetDrawCommands() const override { return m_Scene->GetDrawCommands(); }
 
     private:
-        void TestECS()
-        {
-            using namespace Core::ECS;
-            struct Health
-            {
-                explicit Health(int hp) : HP(hp) { LOG_INFO("Constructed Health with {}", HP);}
-                int HP;
-            };
-
-            Registry registry;
-            const Registry& view = registry;
-
-            Entity horse = registry.CreateEntity();
-            Entity tree = registry.CreateEntity();
-
-            auto* position = registry.AddComponent<Position>(horse);
-            if (!position)
-                return;
-
-            position->X = 10.0f;
-
-            if (auto* editable = registry.GetComponent<Position>(horse))
-                editable->X += 5.0f;
-
-            if (const auto* readOnly = view.GetComponent<Position>(horse))
-                LOG_INFO("Horse X: {}", readOnly->X);
-
-            LOG_INFO("Tree has position: {}", view.HasComponent<Position>(tree));
-            LOG_INFO("Missing HP: {}", view.GetComponent<Health>(horse) == nullptr);
-
-            const bool first = registry.RemoveComponent<Position>(horse);
-            const bool second = registry.RemoveComponent<Position>(horse);
-
-            LOG_INFO("Removed : {}, again: {}", first, second);
-
-            LOG_INFO("Gone: {}", view.GetComponent<Position>(horse) == nullptr);
-        }
-    private:
         Core::Unique<DemoScene> m_Scene;
         std::vector<Core::Unique<EditorPanel>> m_Panels;
 
