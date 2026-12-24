@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <limits>
 #include <memory>
 #include <type_traits>
@@ -19,26 +20,54 @@ namespace Core::ECS
     public:
         Entity CreateEntity()
         {
-            if (m_Slots.size() > (std::numeric_limits<Entity>::max)())
-                return 0;
+            if (!m_FreeIndices.empty()) //Recycle free indices
+            {
+                const auto index = m_FreeIndices.back();
+                m_FreeIndices.pop_back();
 
-            const Entity entity = static_cast<Entity>(m_Slots.size());
-            m_Slots.push_back(EntitySlot{true});
+                auto& slot = m_Slots[index];
+                slot.Alive = true;
 
-            return entity;
+                // Note: Generation is incremented during destruction
+                return {index, slot.Generation};
+            }
+
+            if (m_Slots.size() > (std::numeric_limits<std::uint32_t>::max)())
+            {
+                return {};
+            }
+
+            const auto index = static_cast<std::uint32_t>(m_Slots.size());
+            m_Slots.push_back(EntitySlot{1, true});
+
+            return {index, 1};
         }
         bool IsAlive(Entity entity) const
         {
-            return entity != 0 && entity < m_Slots.size() && m_Slots[entity].Alive;
+            if (entity.Index == 0 || entity.Index >= m_Slots.size())
+                return false;
+
+            const auto& slot = m_Slots[entity.Index];
+
+            return slot.Alive && slot.Generation == entity.Generation;
         }
         bool DestroyEntity(Entity entity)
         {
             if (!IsAlive(entity))
                 return false;
 
-            m_Slots[entity].Alive = false;
+            m_Slots[entity.Index].Alive = false;
             for (auto& [key, storage] : m_Storages)
                 storage->Remove(entity);
+
+            auto& slot = m_Slots[entity.Index];
+
+            //Increment generation
+            if (slot.Generation < (std::numeric_limits<std::uint32_t>::max)())
+            {
+                ++slot.Generation;
+                m_FreeIndices.push_back(entity.Index);
+            }
 
             return true;
         }
@@ -122,9 +151,14 @@ namespace Core::ECS
             return static_cast<ComponentStorage<T>&>(*it->second);
         }
 
-        struct EntitySlot { bool Alive = false; };
+        struct EntitySlot
+        {
+            std::uint32_t Generation = 0;
+            bool Alive = false;
+        };
     private:
         std::vector<EntitySlot> m_Slots{EntitySlot{}};
+        std::vector<std::uint32_t> m_FreeIndices;
 
         std::unordered_map<
             std::type_index,

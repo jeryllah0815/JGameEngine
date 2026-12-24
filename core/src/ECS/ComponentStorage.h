@@ -37,6 +37,6 @@ namespace Core::ECS
             return m_Components.find(entity) != m_Components.end();
         }
     private:
-        std::unordered_map<Entity, T> m_Components;
+        std::unordered_map<Entity, T, EntityHash> m_Components;
     };
 }

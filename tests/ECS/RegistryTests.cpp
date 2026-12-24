@@ -40,7 +40,7 @@ namespace
     {
         ComponentStorage<Position> storage;
         const auto& view = storage;
-        constexpr Entity horse = 1;
+        constexpr Entity horse{1, 1};
 
         static_assert(std::is_same_v<decltype(storage.Get(horse)), Position*>);
         static_assert(std::is_same_v<decltype(view.Get(horse)), const Position*>);
@@ -63,9 +63,9 @@ namespace
         static_assert(std::is_same_v<decltype(registry.GetComponent<Health>(horse)), Health*>);
         static_assert(std::is_same_v<decltype(view.GetComponent<Health>(horse)), const Health*>);
 
-        Check(horse != 0 && horse != wolf, "Distinct entity IDs");
-        Check(!registry.AddComponent<Health>(0), "Reject null ID");
-        Check(!registry.AddComponent<Health>(wolf + 1), "Reject unissued ID");
+        Check(horse.Index != 0 && horse != wolf, "Distinct entity IDs");
+        Check(!registry.AddComponent<Health>(Entity{}), "Reject null ID");
+        Check(!registry.AddComponent<Health>(Entity{wolf.Index + 1, 1}), "Reject unissued ID");
         Check(!view.GetComponent<Health>(horse), "Read before first insertion");
         Check(!view.HasComponent<Health>(horse), "No health initially");
         Check(!registry.RemoveComponent<Health>(horse), "Remove before first insertion");
@@ -122,8 +122,8 @@ namespace
 
         Check(registry.IsAlive(horse), "Empty entity is alive");
 
-        Check(!registry.DestroyEntity(0), "Reject null ID");
-        Check(!registry.DestroyEntity(wolf + 1), "Reject unissued ID");
+        Check(!registry.DestroyEntity(Entity{}), "Reject null ID");
+        Check(!registry.DestroyEntity(Entity{wolf.Index + 1, 1}), "Reject unissued ID");
 
         Check(registry.AddComponent<Position>(horse), "Horse position");
 
@@ -161,6 +161,61 @@ namespace
         Check(registry.DestroyEntity(tree),
             "Destroy empty entity");
     }
+
+    void CheckSlotReuse()
+    {
+        Registry registry;
+
+        const Entity horse = registry.CreateEntity();
+
+        Check(registry.DestroyEntity(horse),
+            "Destroy horse");
+
+        Check(!registry.DestroyEntity(horse),
+            "Reject double destruction");
+
+        const Entity wolf = registry.CreateEntity();
+
+        Check(wolf.Index == horse.Index,
+            "Reused slot");
+
+        Check(wolf.Generation == horse.Generation + 1,
+            "Advanced generation");
+
+        Check(!registry.IsAlive(horse),
+            "Horse stays dead");
+
+        Check(registry.IsAlive(wolf),
+            "Wolf is alive");
+
+        Check(registry.EmplaceComponent<Health>(wolf, 150),
+            "Wolf health");
+
+        Check(!registry.GetComponent<Health>(horse),
+            "No stale read");
+
+        Check(!registry.HasComponent<Health>(horse),
+            "No stale membership");
+
+        Check(!registry.RemoveComponent<Health>(horse),
+            "No stale removal");
+
+        Check(!registry.AddComponent<Position>(horse),
+            "No stale insertion");
+
+        Check(!registry.DestroyEntity(horse),
+            "No stale destruction");
+
+        const auto* hp = registry.GetComponent<Health>(wolf);
+
+        Check(hp && hp->HP == 150,
+            "Wolf survived");
+
+        const Entity tree = registry.CreateEntity();
+
+        Check(registry.IsAlive(tree) && tree.Index != wolf.Index,
+            "No duplicate free index");
+    }
 }
 
 int main()
@@ -169,5 +224,6 @@ int main()
     CheckRegistry();
     CheckOwnership();
     CheckEntityLifetime();
+    CheckSlotReuse();
     std::cout << "ECS regression checks passed\n";
 }
