@@ -4,6 +4,7 @@
 #include "ECS/Components/Position.h"
 
 #include <cstdlib>
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <source_location>
@@ -216,6 +217,101 @@ namespace
         Check(registry.IsAlive(tree) && tree.Index != wolf.Index,
             "No duplicate free index");
     }
+
+    void CheckInvalidHandles()
+    {
+        Registry registry;
+
+        Check(!registry.IsAlive({}),
+            "Null handle");
+
+        Check(!registry.IsAlive({1, 1}),
+            "No entity issued yet");
+
+        const Entity horse = registry.CreateEntity();
+
+        Check(!registry.IsAlive({horse.Index + 1, 1}),
+            "Past the last slot");
+
+        Check(!registry.IsAlive({horse.Index, 0}),
+            "Zero generation");
+
+        const Entity future{
+            horse.Index,
+            horse.Generation + 1
+        };
+
+        Check(!registry.DestroyEntity(future),
+            "Reject future generation");
+
+        Check(registry.IsAlive(horse),
+            "Horse survived");
+    }
+
+    void CheckSlotGrowth()
+    {
+        Registry registry;
+
+        const Entity horse = registry.CreateEntity();
+
+        Check(registry.EmplaceComponent<Health>(horse, 100),
+            "Horse health");
+
+        for (int i = 0; i < 10000; ++i)
+        {
+            Check(registry.IsAlive(registry.CreateEntity()),
+                "Created live entity");
+        }
+
+        Check(registry.IsAlive(horse),
+            "Original handle survived growth");
+
+        const auto* hp =
+            registry.GetComponent<Health>(horse);
+
+        Check(hp && hp->HP == 100,
+            "Original health survived growth");
+    }
+
+    void CheckRepeatedReuse()
+    {
+        Registry registry;
+
+        const Entity first = registry.CreateEntity();
+
+        Entity current = first;
+
+        for (std::uint32_t i = 1; i < 1'000'000; ++i)
+        {
+            Check(registry.DestroyEntity(current),
+                "Destroy current entity");
+
+            const Entity next = registry.CreateEntity();
+
+            Check(next.Index == first.Index,
+                "Reused the same slot");
+
+            Check(next.Generation == current.Generation + 1,
+                "Advanced once");
+
+            Check(!registry.IsAlive(current),
+                "Previous handle expired");
+
+            Check(!registry.IsAlive(first),
+                "First handle stayed expired");
+
+            Check(registry.IsAlive(next),
+                "Replacement is alive");
+
+            current = next;
+        }
+
+        Check(current.Generation == 1'000'000,
+            "Millionth generation");
+
+        Check(registry.DestroyEntity(current),
+            "Destroy final entity");
+    }
 }
 
 int main()
@@ -225,5 +321,9 @@ int main()
     CheckOwnership();
     CheckEntityLifetime();
     CheckSlotReuse();
+    CheckInvalidHandles();
+    CheckSlotGrowth();
+    CheckRepeatedReuse();
+
     std::cout << "ECS regression checks passed\n";
 }
