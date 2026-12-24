@@ -1,14 +1,16 @@
 #pragma once
 
-#include "ECS/ComponentStorage.h"
-#include "ECS/Entity.h"
-#include "ECS/IComponentStorage.h"
-
+#include <limits>
 #include <memory>
 #include <type_traits>
 #include <typeindex>
 #include <unordered_map>
 #include <utility>
+#include <vector>
+
+#include "ECS/ComponentStorage.h"
+#include "ECS/Entity.h"
+#include "ECS/IComponentStorage.h"
 
 namespace Core::ECS
 {
@@ -17,7 +19,28 @@ namespace Core::ECS
     public:
         Entity CreateEntity()
         {
-            return m_NextEntity++;
+            if (m_Slots.size() > (std::numeric_limits<Entity>::max)())
+                return 0;
+
+            const Entity entity = static_cast<Entity>(m_Slots.size());
+            m_Slots.push_back(EntitySlot{true});
+
+            return entity;
+        }
+        bool IsAlive(Entity entity) const
+        {
+            return entity != 0 && entity < m_Slots.size() && m_Slots[entity].Alive;
+        }
+        bool DestroyEntity(Entity entity)
+        {
+            if (!IsAlive(entity))
+                return false;
+
+            m_Slots[entity].Alive = false;
+            for (auto& [key, storage] : m_Storages)
+                storage->Remove(entity);
+
+            return true;
         }
 
         template<typename T>
@@ -33,7 +56,7 @@ namespace Core::ECS
         template<typename T, typename... Args>
         T* EmplaceComponent(Entity entity, Args&&... args)
         {
-            if (entity == 0 || entity >= m_NextEntity)
+            if (!IsAlive(entity))
                 return nullptr;
 
             auto& storage = GetOrCreateStorage<T>();
@@ -99,12 +122,14 @@ namespace Core::ECS
             return static_cast<ComponentStorage<T>&>(*it->second);
         }
 
+        struct EntitySlot { bool Alive = false; };
     private:
-        Entity m_NextEntity = 1;
+        std::vector<EntitySlot> m_Slots{EntitySlot{}};
 
         std::unordered_map<
             std::type_index,
             std::unique_ptr<IComponentStorage>
         > m_Storages;
+
     };
 }

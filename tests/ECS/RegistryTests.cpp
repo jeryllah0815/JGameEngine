@@ -112,6 +112,55 @@ namespace
         Check(!registry.EmplaceComponent<Resource>(horse, std::move(second)), "Reject duplicate resource");
         Check(second && *second == 200, "Rejected insertion keeps ownership");
     }
+
+    void CheckEntityLifetime()
+    {
+        Registry registry;
+
+        const Entity horse = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+
+        Check(registry.IsAlive(horse), "Empty entity is alive");
+
+        Check(!registry.DestroyEntity(0), "Reject null ID");
+        Check(!registry.DestroyEntity(wolf + 1), "Reject unissued ID");
+
+        Check(registry.AddComponent<Position>(horse), "Horse position");
+
+        Check(registry.EmplaceComponent<Health>(horse, 100),
+            "Horse health");
+
+        Check(registry.EmplaceComponent<Health>(wolf, 150),
+            "Wolf health");
+
+        Check(registry.DestroyEntity(horse), "Destroy horse");
+        Check(!registry.IsAlive(horse), "Horse is dead");
+
+        Check(!registry.DestroyEntity(horse),
+            "Reject double destruction");
+
+        Check(!registry.GetComponent<Position>(horse),
+            "Position removed");
+
+        Check(!registry.HasComponent<Health>(horse),
+            "Health removed");
+
+        Check(!registry.AddComponent<Position>(horse),
+            "Reject stale ID");
+
+        const auto* health = registry.GetComponent<Health>(wolf);
+
+        Check(health && health->HP == 150,
+            "Wolf is unaffected");
+
+        const Entity tree = registry.CreateEntity();
+
+        Check(tree != horse && registry.IsAlive(tree),
+            "New ID is live");
+
+        Check(registry.DestroyEntity(tree),
+            "Destroy empty entity");
+    }
 }
 
 int main()
@@ -119,5 +168,6 @@ int main()
     CheckStorage();
     CheckRegistry();
     CheckOwnership();
+    CheckEntityLifetime();
     std::cout << "ECS regression checks passed\n";
 }
