@@ -103,6 +103,11 @@ namespace Core::ECS
             return FindDenseIndex(entity) != InvalidIndex;
         }
 
+        std::size_t Size() const noexcept
+        {
+            return m_DenseComponents.size();
+        }
+
         template<typename Func>
         void ForEach(this auto& self, Func&& callback)
         {

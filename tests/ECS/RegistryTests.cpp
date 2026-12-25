@@ -1,7 +1,8 @@
-// Tutorial 3G. Compile as a separate C++23 executable with core/src on the include path.
 #include "ECS/Registry.h"
 #include "ECS/ComponentStorage.h"
 #include "ECS/Components/Position.h"
+#include "ECS/Components/Velocity.h"
+
 
 #include <cstdlib>
 #include <cstdint>
@@ -440,6 +441,125 @@ namespace
                         const Position&>);
             });
     }
+
+    void CheckTwoComponentIteration()
+    {
+        Registry registry;
+
+        const Entity horse = registry.CreateEntity();
+        const Entity tree = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+
+        Check(registry.AddComponent<Position>(
+                horse, {10, 0}),
+            "Horse position");
+
+        Check(registry.AddComponent<Position>(
+                tree, {50, 0}),
+            "Tree position");
+
+        Check(registry.AddComponent<Position>(
+                wolf, {20, 0}),
+            "Wolf position");
+
+        int visits = 0;
+
+        registry.ForEach<Position, Velocity>(
+            [&](Entity, Position&, Velocity&)
+            {
+                ++visits;
+            });
+
+        Check(visits == 0,
+            "Missing velocity storage");
+
+        Check(registry.AddComponent<Velocity>(
+                wolf, {-4, 0}),
+            "Wolf velocity");
+
+        Check(registry.AddComponent<Velocity>(
+                horse, {2, 0}),
+            "Horse velocity");
+
+        registry.ForEach<Position, const Velocity>(
+            [&](Entity, auto& position, auto& velocity)
+            {
+                static_assert(
+                    std::is_same_v<
+                        decltype(position),
+                        Position&>);
+
+                static_assert(
+                    std::is_same_v<
+                        decltype(velocity),
+                        const Velocity&>);
+
+                position.X += velocity.X * 0.5f;
+
+                ++visits;
+            });
+
+        Check(visits == 2,
+            "Two moving entities");
+
+        const auto* stationary =
+            registry.GetComponent<Position>(tree);
+
+        Check(stationary && stationary->X == 50,
+            "Tree stayed still");
+
+        const Registry& view = registry;
+
+        int matches = 0;
+
+        view.ForEach<Velocity, Position>(
+            [&](Entity entity, auto& velocity, auto& position)
+            {
+                static_assert(
+                    std::is_same_v<
+                        decltype(velocity),
+                        const Velocity&>);
+
+                static_assert(
+                    std::is_same_v<
+                        decltype(position),
+                        const Position&>);
+
+                if (entity == horse &&
+                    position.X == 11 &&
+                    velocity.X == 2)
+                {
+                    ++matches;
+                }
+
+                if (entity == wolf &&
+                    position.X == 18 &&
+                    velocity.X == -4)
+                {
+                    ++matches;
+                }
+            });
+
+        Check(matches == 2,
+            "Both entity and component pairs are correct");
+
+        Check(registry.RemoveComponent<Position>(wolf),
+            "Remove wolf position");
+
+        visits = 0;
+
+        registry.ForEach<Position, const Velocity>(
+            [&](Entity entity, Position&, const Velocity&)
+            {
+                Check(entity == horse,
+                    "Only horse still matches");
+
+                ++visits;
+            });
+
+        Check(visits == 1,
+            "Skip partial matches");
+    }
 }
 
 int main()
@@ -454,6 +574,7 @@ int main()
     CheckSlotGrowth();
     CheckRepeatedReuse();
     CheckSingleComponentIteration();
+    CheckTwoComponentIteration();
 
     std::cout << "ECS regression checks passed\n";
 }

@@ -112,18 +112,56 @@ namespace Core::ECS
         template<typename T, typename Func>
         void ForEach(this auto& self, Func&& callback)
         {
-            // remove const as both refer to same underlying component storage
-            using Component = std::remove_const_t<T>;
-            auto* storage = self.template FindStorage<Component>();
-            if (!storage)
-                return;
+            auto* storage = self.template FindQueryStorage<T>();
 
-            if constexpr (std::is_const_v<T>)
-                std::as_const(*storage).ForEach(callback);
-            else
+            if (storage)
                 storage->ForEach(callback);
         }
+        template<typename A, typename B, typename Func>
+        void ForEach(this auto& self, Func&& callback)
+        {
+            static_assert(!std::is_same_v<std::remove_const_t<A>, std::remove_const_t<B>>,
+                "Query two different component types");
+
+            auto* first = self.template FindQueryStorage<A>();
+            auto* second = self.template FindQueryStorage<B>();
+
+            if (!first || !second)
+                return;
+
+            if (first->Size() <= second->Size())
+            {
+                first->ForEach(
+                    [&](Entity entity, auto& a)
+                    {
+                        if (auto* b = second->Get(entity))
+                            callback(entity, a, *b);
+                    }
+                );
+            }
+            else
+            {
+                second->ForEach(
+                    [&](Entity entity, auto& b)
+                    {
+                        if (auto* a = first->Get(entity))
+                            callback(entity, *a, b);
+                    }
+                );
+            }
+        }
     private:
+        template<typename T>
+        auto FindQueryStorage(this auto& self)
+        {
+            // remove const as both refer to same underlying component storage
+            using Component = std::remove_const_t<T>;
+
+            if constexpr (std::is_const_v<T>)
+                return std::as_const(self).template FindStorage<Component>();
+            else
+                return self.template FindStorage<Component>();
+        }
         template<typename T>
         static std::type_index StorageKey()
         {
