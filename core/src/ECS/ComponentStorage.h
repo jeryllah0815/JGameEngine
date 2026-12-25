@@ -102,6 +102,17 @@ namespace Core::ECS
         {
             return FindDenseIndex(entity) != InvalidIndex;
         }
+
+        template<typename Func>
+        void ForEach(this auto& self, Func&& callback)
+        {
+            const auto count = self.m_DenseComponents.size();
+            for(std::size_t i = 0; i < count; i++)
+            {
+                const Entity entity = self.m_DenseEntities[i];
+                callback(entity, self.m_DenseComponents[i]);
+            }
+        }
     private:
         Index FindDenseIndex(Entity entity) const
         {

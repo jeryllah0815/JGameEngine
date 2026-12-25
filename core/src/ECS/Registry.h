@@ -109,6 +109,20 @@ namespace Core::ECS
             auto* storage = FindStorage<T>();
             return storage && storage->Remove(entity);
         }
+        template<typename T, typename Func>
+        void ForEach(this auto& self, Func&& callback)
+        {
+            // remove const as both refer to same underlying component storage
+            using Component = std::remove_const_t<T>;
+            auto* storage = self.template FindStorage<Component>();
+            if (!storage)
+                return;
+
+            if constexpr (std::is_const_v<T>)
+                std::as_const(*storage).ForEach(callback);
+            else
+                storage->ForEach(callback);
+        }
     private:
         template<typename T>
         static std::type_index StorageKey()

@@ -362,6 +362,84 @@ namespace
         Check(storage.Remove(dragon),
             "Remove last entry");
     }
+    void CheckSingleComponentIteration()
+    {
+        Registry registry;
+        const Registry& view = registry;
+
+        int visits = 0;
+
+        registry.ForEach<Position>(
+            [&](Entity, Position&)
+            {
+                ++visits;
+            });
+
+        Check(visits == 0,
+            "Missing storage is empty");
+
+        const Entity horse = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+        const Entity tree = registry.CreateEntity();
+
+        Check(registry.AddComponent<Position>(
+                horse, {10.0f, 0.0f}),
+            "Horse");
+
+        Check(registry.AddComponent<Position>(
+                wolf, {20.0f, 0.0f}),
+            "Wolf");
+
+        Check(registry.AddComponent<Position>(
+                tree, {30.0f, 0.0f}),
+            "Tree");
+
+        Check(registry.RemoveComponent<Position>(wolf),
+            "Remove middle entry");
+
+        registry.ForEach<Position>(
+            [&](Entity entity, Position& position)
+            {
+                Check(entity == horse || entity == tree,
+                    "Only current owners");
+
+                position.X += 5.0f;
+                ++visits;
+            });
+
+        Check(visits == 2,
+            "Visited two positions");
+
+        int horses = 0;
+        int trees = 0;
+
+        view.ForEach<Position>(
+            [&](Entity entity, auto& position)
+            {
+                static_assert(
+                    std::is_same_v<
+                        decltype(position),
+                        const Position&>);
+
+                if (entity == horse && position.X == 15.0f)
+                    ++horses;
+
+                if (entity == tree && position.X == 35.0f)
+                    ++trees;
+            });
+
+        Check(horses == 1 && trees == 1,
+            "Correct owners and stored changes");
+
+        registry.ForEach<const Position>(
+            [](Entity, auto& position)
+            {
+                static_assert(
+                    std::is_same_v<
+                        decltype(position),
+                        const Position&>);
+            });
+    }
 }
 
 int main()
@@ -375,6 +453,7 @@ int main()
     CheckInvalidHandles();
     CheckSlotGrowth();
     CheckRepeatedReuse();
+    CheckSingleComponentIteration();
 
     std::cout << "ECS regression checks passed\n";
 }
