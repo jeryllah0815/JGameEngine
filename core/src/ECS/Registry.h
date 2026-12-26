@@ -1,10 +1,12 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <limits>
 #include <memory>
 #include <type_traits>
 #include <typeindex>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -109,48 +111,29 @@ namespace Core::ECS
             auto* storage = FindStorage<T>();
             return storage && storage->Remove(entity);
         }
-        template<typename T, typename Func>
+        template<typename... Components, typename Func>
+            requires (sizeof...(Components) > 0) //Ensures at least one component type is supplied
         void ForEach(this auto& self, Func&& callback)
         {
-            auto* storage = self.template FindQueryStorage<T>();
+            static_assert(IsUniqueTypes<std::remove_const_t<Components>...>(),
+                "Each component type may only appear once.");
 
-            if (storage)
-                storage->ForEach(callback);
+            RunQuery(callback, self.template FindQueryStorage<Components>()...);
         }
-        template<typename A, typename B, typename Func>
-        void ForEach(this auto& self, Func&& callback)
+    private:
+        template<typename First, typename ... Others>
+        static consteval bool IsUniqueTypes()
         {
-            static_assert(!std::is_same_v<std::remove_const_t<A>, std::remove_const_t<B>>,
-                "Query two different component types");
-
-            auto* first = self.template FindQueryStorage<A>();
-            auto* second = self.template FindQueryStorage<B>();
-
-            if (!first || !second)
-                return;
-
-            if (first->Size() <= second->Size())
+            if constexpr (sizeof...(Others) == 0)
             {
-                first->ForEach(
-                    [&](Entity entity, auto& a)
-                    {
-                        if (auto* b = second->Get(entity))
-                            callback(entity, a, *b);
-                    }
-                );
+                return true;
             }
             else
             {
-                second->ForEach(
-                    [&](Entity entity, auto& b)
-                    {
-                        if (auto* a = first->Get(entity))
-                            callback(entity, *a, b);
-                    }
-                );
+                return ((!std::is_same_v<First, Others>) && ...) &&
+                        IsUniqueTypes<Others...>();
             }
         }
-    private:
         template<typename T>
         auto FindQueryStorage(this auto& self)
         {
@@ -161,6 +144,62 @@ namespace Core::ECS
                 return std::as_const(self).template FindStorage<Component>();
             else
                 return self.template FindStorage<Component>();
+        }
+        template<typename Func, typename... Stores>
+        static void RunQuery(Func& callback, Stores*... stores)
+        {
+            if ((!stores || ...)) //Checks for missing storage
+                return;
+
+            // If single-component, just invoke callback
+            if constexpr (sizeof...(Stores) == 1)
+            {
+                (stores->ForEach(callback), ...);
+            }
+            else
+            {
+                const auto smallest = std::min({stores->Size()...});
+                if (smallest == 0)
+                    return;
+
+                auto tryRun = [&](auto* driver)
+                {
+                    if (driver->Size() != smallest)
+                        return false;
+
+                    IterateFrom(driver, callback, stores...);
+
+                    return true;
+                };
+
+                (tryRun(stores) || ...);
+            }
+        }
+        template<typename Driver, typename Func, typename... Stores>
+        static void IterateFrom(Driver* driver, Func& callback, Stores*... stores)
+        {
+            driver->ForEach(
+                [&](Entity entity, auto& current)
+                {
+                    auto resolve = [&](auto* store)
+                    {
+                        if constexpr (std::is_same_v<decltype(store), Driver*>)
+                            return std::addressof(current);
+                        else
+                            return store->Get(entity);
+                    };
+
+                    auto matches = std::tuple{resolve(stores)...};
+
+                    std::apply(
+                        [&](auto*... pointers)
+                        {
+                            if ((pointers && ...))
+                                callback(entity, *pointers...);
+                        },
+                        matches);
+                }
+            );
         }
         template<typename T>
         static std::type_index StorageKey()

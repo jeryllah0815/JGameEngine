@@ -363,6 +363,7 @@ namespace
         Check(storage.Remove(dragon),
             "Remove last entry");
     }
+
     void CheckSingleComponentIteration()
     {
         Registry registry;
@@ -560,6 +561,111 @@ namespace
         Check(visits == 1,
             "Skip partial matches");
     }
+
+    void CheckVariadicIteration()
+    {
+        Registry registry;
+
+        const Entity horse = registry.CreateEntity();
+        const Entity tree = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+
+        Check(registry.AddComponent<Position>(
+                horse, {10, 0}),
+            "Horse position");
+
+        Check(registry.AddComponent<Position>(
+                tree, {50, 0}),
+            "Tree position");
+
+        Check(registry.AddComponent<Position>(
+                wolf, {20, 0}),
+            "Wolf position");
+
+        Check(registry.AddComponent<Velocity>(
+                wolf, {-4, 0}),
+            "Wolf velocity");
+
+        Check(registry.AddComponent<Velocity>(
+                horse, {2, 0}),
+            "Horse velocity");
+
+        int visits = 0;
+
+        auto move = [&](Entity entity,
+                        auto& p,
+                        auto& v,
+                        auto& h)
+        {
+            static_assert(
+                std::is_same_v<decltype(p), Position&>);
+
+            static_assert(
+                std::is_same_v<decltype(v), const Velocity&>);
+
+            static_assert(
+                std::is_same_v<decltype(h), const Health&>);
+
+            Check(entity == horse && h.HP == 100,
+                "Only the horse matches");
+
+            p.X += v.X * 0.5f;
+
+            ++visits;
+        };
+
+        registry.ForEach<Position, const Velocity, const Health>(
+            move);
+
+        Check(visits == 0,
+            "Missing health storage");
+
+        Check(registry.EmplaceComponent<Health>(horse, 100),
+            "Horse health");
+
+        registry.ForEach<Position, const Velocity, const Health>(
+            move);
+
+        Check(visits == 1,
+            "Smallest storage is last");
+
+        Check(registry.EmplaceComponent<Health>(tree, 50),
+            "Tree health");
+
+        registry.ForEach<Position, const Velocity, const Health>(
+            move);
+
+        Check(visits == 2,
+            "Tied sizes run once");
+
+        const Registry& view = registry;
+
+        int reads = 0;
+
+        view.ForEach<Health, Position, Velocity>(
+            [&](Entity entity, auto& h, auto& p, auto& v)
+            {
+                static_assert(
+                    std::is_same_v<decltype(h), const Health&>);
+
+                static_assert(
+                    std::is_same_v<decltype(p), const Position&>);
+
+                static_assert(
+                    std::is_same_v<decltype(v), const Velocity&>);
+
+                Check(entity == horse &&
+                    h.HP == 100 &&
+                    p.X == 12 &&
+                    v.X == 2,
+                    "Read back changes in requested order");
+
+                ++reads;
+            });
+
+        Check(reads == 1,
+            "One complete match");
+    }
 }
 
 int main()
@@ -575,6 +681,7 @@ int main()
     CheckRepeatedReuse();
     CheckSingleComponentIteration();
     CheckTwoComponentIteration();
+    CheckVariadicIteration();
 
     std::cout << "ECS regression checks passed\n";
 }
