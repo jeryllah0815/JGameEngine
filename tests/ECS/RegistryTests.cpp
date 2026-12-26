@@ -2,7 +2,8 @@
 #include "ECS/ComponentStorage.h"
 #include "ECS/Components/Position.h"
 #include "ECS/Components/Velocity.h"
-
+#include "ECS/Components/Acceleration.h"
+#include "ECS/Systems/MotionSystems.h"
 
 #include <cstdlib>
 #include <cstdint>
@@ -666,12 +667,72 @@ namespace
         Check(reads == 1,
             "One complete match");
     }
+
+    void CheckMotionSystems()
+    {
+        Registry registry;
+
+        const Entity horse = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+        const Entity tree = registry.CreateEntity();
+
+        Check(registry.AddComponent<Position>(
+                horse, {10, 0}),
+            "Horse position");
+
+        Check(registry.AddComponent<Position>(
+                wolf, {20, 0}),
+            "Wolf position");
+
+        Check(registry.AddComponent<Position>(
+                tree, {50, 0}),
+            "Tree position");
+
+        Check(registry.AddComponent<Velocity>(
+                wolf, {-4, 0}),
+            "Wolf velocity");
+
+        Check(registry.AddComponent<Velocity>(
+                horse, {2, 0}),
+            "Horse velocity");
+
+        Check(registry.AddComponent<Acceleration>(
+                horse, {4, -8}),
+            "Horse acceleration");
+
+        Systems::StepMotion(registry, 0.5f);
+
+        const auto* v =
+            registry.GetComponent<Velocity>(horse);
+
+        const auto* p =
+            registry.GetComponent<Position>(horse);
+
+        const auto* w =
+            registry.GetComponent<Position>(wolf);
+
+        const auto* t =
+            registry.GetComponent<Position>(tree);
+
+        Check(v && v->X == 4 && v->Y == -4,
+            "Velocity changed");
+
+        Check(p && p->X == 12 && p->Y == -2,
+            "Position used updated velocity");
+
+        Check(w && w->X == 18,
+            "Wolf moved without acceleration");
+
+        Check(t && t->X == 50,
+            "Tree stayed still");
+    }
 }
 
 int main()
 {
     CheckStorage();
     CheckStorageRemovalAndReuse();
+
     CheckRegistry();
     CheckOwnership();
     CheckEntityLifetime();
@@ -679,9 +740,12 @@ int main()
     CheckInvalidHandles();
     CheckSlotGrowth();
     CheckRepeatedReuse();
+
     CheckSingleComponentIteration();
     CheckTwoComponentIteration();
     CheckVariadicIteration();
+
+    CheckMotionSystems();
 
     std::cout << "ECS regression checks passed\n";
 }
