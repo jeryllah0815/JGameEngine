@@ -800,6 +800,144 @@ namespace
         Check(commands.Playback() == 0,
             "Empty playback");
     }
+
+    void CheckStaleDestroyCommand()
+    {
+        Registry registry;
+        EntityCommandBuffer commands{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        commands.DestroyEntity(horse);
+
+        Check(registry.DestroyEntity(horse),
+            "Immediate removal outside query");
+
+        const Entity dragon = registry.CreateEntity();
+
+        Check(dragon.Index == horse.Index &&
+            dragon != horse,
+            "Reused slot");
+
+        Check(commands.Playback() == 0,
+            "Rejected stale command");
+
+        Check(registry.IsAlive(dragon),
+            "Replacement survived");
+    }
+
+    void CheckDeferredCreation()
+    {
+        Registry registry;
+        EntityCommandBuffer commands{registry};
+
+        commands.CreateEntity(
+            Position{10, 0},
+            Velocity{2, 0});
+
+        int visits = 0;
+
+        Entity spawned{};
+
+        auto find = [&](Entity entity,
+                        const Position& p,
+                        const Velocity& v)
+        {
+            Check(p.X == 10 && v.X == 2,
+                "Initial components");
+
+            spawned = entity;
+
+            ++visits;
+        };
+
+        registry.ForEach<const Position, const Velocity>(find);
+
+        Check(visits == 0,
+            "No entity before playback");
+
+        Check(commands.Playback() == 1,
+            "One spawn command");
+
+        registry.ForEach<const Position, const Velocity>(find);
+
+        Check(visits == 1 && registry.IsAlive(spawned),
+            "Spawn visible");
+
+        commands.AddComponent(
+            spawned,
+            Resource{std::make_unique<int>(42)});
+
+        Check(commands.Playback() == 1,
+            "Move-only add");
+
+        const auto* resource =
+            registry.GetComponent<Resource>(spawned);
+
+        Check(resource &&
+            resource->Data &&
+            *resource->Data == 42,
+            "Ownership preserved");
+
+        commands.CreateEntity(
+            Health{1},
+            Health{2});
+
+        Check(commands.Playback() == 0,
+            "Duplicate component rejected");
+
+        int leftovers = 0;
+
+        registry.ForEach<const Health>(
+            [&](Entity, const Health&)
+            {
+                ++leftovers;
+            });
+
+        Check(leftovers == 0,
+            "No partial spawn");
+    }
+
+    void CheckCommandOrder()
+    {
+        Registry registry;
+        EntityCommandBuffer commands{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        commands.AddComponent(horse, Health{100});
+        commands.RemoveComponent<Health>(horse);
+
+        Check(!registry.HasComponent<Health>(horse),
+            "Still deferred");
+
+        Check(commands.Playback() == 2,
+            "Add then remove");
+
+        Check(!registry.HasComponent<Health>(horse),
+            "Health removed");
+
+        commands.RemoveComponent<Health>(horse);
+        commands.AddComponent(horse, Health{25});
+
+        Check(commands.Playback() == 1,
+            "Missing remove skipped");
+
+        const auto* hp =
+            registry.GetComponent<Health>(horse);
+
+        Check(hp && hp->HP == 25,
+            "Health added last");
+
+        commands.DestroyEntity(horse);
+        commands.AddComponent(horse, Health{99});
+
+        Check(commands.Playback() == 1,
+            "Cannot add after destruction");
+
+        Check(!registry.IsAlive(horse),
+            "Horse is gone");
+    }
 }
 
 int main()
@@ -820,6 +958,12 @@ int main()
     CheckVariadicIteration();
 
     CheckMotionSystems();
+
+    CheckDeferredDestruction();
+    CheckStaleDestroyCommand();
+
+    CheckCommandOrder();
+    CheckDeferredCreation();
 
     std::cout << "ECS regression checks passed\n";
 }
