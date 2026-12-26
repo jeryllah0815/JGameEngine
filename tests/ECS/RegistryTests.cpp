@@ -4,6 +4,7 @@
 #include "ECS/Components/Velocity.h"
 #include "ECS/Components/Acceleration.h"
 #include "ECS/Systems/MotionSystems.h"
+#include "ECS/EntityCommandBuffer.h"
 
 #include <cstdlib>
 #include <cstdint>
@@ -725,6 +726,79 @@ namespace
 
         Check(t && t->X == 50,
             "Tree stayed still");
+    }
+
+    void CheckDeferredDestruction()
+    {
+        Registry registry;
+        EntityCommandBuffer commands{registry};
+
+        const Entity horse = registry.CreateEntity();
+        const Entity wolf = registry.CreateEntity();
+        const Entity tree = registry.CreateEntity();
+
+        Check(registry.EmplaceComponent<Health>(horse, 0),
+            "Horse health");
+
+        Check(registry.EmplaceComponent<Health>(wolf, 50),
+            "Wolf health");
+
+        Check(registry.EmplaceComponent<Health>(tree, -5),
+            "Tree health");
+
+        Check(registry.AddComponent<Position>(horse),
+            "Horse position");
+
+        int visits = 0;
+
+        registry.ForEach<const Health>(
+            [&](Entity entity, const Health& health)
+            {
+                ++visits;
+
+                if (health.HP <= 0)
+                    commands.DestroyEntity(entity);
+            });
+
+        Check(visits == 3,
+            "Visited every entity");
+
+        Check(commands.PendingCount() == 2,
+            "Two requests recorded");
+
+        Check(registry.IsAlive(horse) &&
+            registry.IsAlive(tree),
+            "Still alive");
+
+        Check(registry.HasComponent<Position>(horse),
+            "Components still present");
+
+        commands.DestroyEntity(horse);
+
+        Check(commands.PendingCount() == 3,
+            "Duplicate is recorded");
+
+        Check(commands.Playback() == 2,
+            "Two distinct entities destroyed");
+
+        Check(!registry.IsAlive(horse) &&
+            !registry.IsAlive(tree),
+            "Expired");
+
+        Check(!registry.HasComponent<Position>(horse),
+            "Position removed");
+
+        const auto* health =
+            registry.GetComponent<Health>(wolf);
+
+        Check(health && health->HP == 50,
+            "Survivor unchanged");
+
+        Check(commands.PendingCount() == 0,
+            "Buffer cleared");
+
+        Check(commands.Playback() == 0,
+            "Empty playback");
     }
 }
 
