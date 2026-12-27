@@ -1,5 +1,6 @@
 #include "ECS/Registry.h"
 #include "ECS/ComponentStorage.h"
+#include "ECS/EditContext.h"
 
 #include <algorithm>
 #include <chrono>
@@ -458,6 +459,187 @@ namespace
         mapTimes.Print("unordered_map");
     }
 
+    void RunEditCase(std::size_t count)
+    {
+        Timings record;
+        Timings pending;
+        Timings playback;
+        Timings first;
+        Timings repeat;
+        Timings raw;
+        Timings has;
+
+        for (std::size_t i = 0;
+            i < WarmupCount + SampleCount;
+            ++i)
+        {
+            Registry registry;
+            EditContext edits{registry};
+
+            std::vector<Entity> order;
+
+            std::uint64_t expected = 0;
+
+            for (std::size_t j = 0; j < count; ++j)
+            {
+                const Entity entity = registry.CreateEntity();
+
+                order.push_back(entity);
+
+                expected += entity.Index;
+            }
+
+            std::mt19937 random{42};
+
+            std::shuffle(
+                order.begin(),
+                order.end(),
+                random);
+
+            auto measure = [&](Timings& times, auto function)
+            {
+                if (i < WarmupCount)
+                    function();
+                else
+                    times.Record(function);
+            };
+
+            // Record deferred component additions.
+            measure(
+                record,
+                [&]
+                {
+                    for (Entity entity : order)
+                    {
+                        edits.AddComponent(
+                            entity,
+                            BenchPosition{entity.Index});
+                    }
+                });
+
+            Require(
+                edits.PendingCount() == count,
+                "queued additions");
+
+            // Shared lookup and validation logic.
+            auto scan = [&](Timings& times, auto get)
+            {
+                std::uint64_t sum = 0;
+
+                measure(
+                    times,
+                    [&]
+                    {
+                        for (Entity entity : order)
+                        {
+                            if (const auto* position = get(entity))
+                                sum += position->X;
+                        }
+                    });
+
+                Require(
+                    sum == expected,
+                    "edit lookup checksum");
+            };
+
+            auto readEdit = [&](Entity entity)
+            {
+                return edits.GetComponent<BenchPosition>(
+                    entity).Get();
+            };
+
+            auto readRegistry = [&](Entity entity)
+            {
+                return registry.GetComponent<BenchPosition>(
+                    entity);
+            };
+
+            // Change lookup order from insertion order.
+            std::shuffle(
+                order.begin(),
+                order.end(),
+                random);
+
+            // Retrieve pending components.
+            scan(pending, readEdit);
+
+            Require(
+                !readRegistry(order.front()),
+                "still deferred");
+
+            // Commit pending changes.
+            std::size_t applied = 0;
+
+            measure(
+                playback,
+                [&]
+                {
+                    applied = edits.Playback();
+                });
+
+            Require(
+                applied == count &&
+                edits.PendingCount() == 0,
+                "playback completed");
+
+            // Fresh context for committed component access.
+            EditContext reads{registry};
+
+            auto readCommitted = [&](Entity entity)
+            {
+                return reads.GetComponent<BenchPosition>(
+                    entity).Get();
+            };
+
+            if (i % 2 == 0)
+                scan(raw, readRegistry);
+
+            // First lookup creates edit entries.
+            scan(first, readCommitted);
+
+            // Second lookup reuses those entries.
+            scan(repeat, readCommitted);
+
+            if (i % 2 != 0)
+                scan(raw, readRegistry);
+
+            // Independent context for presence checks.
+            EditContext presence{registry};
+
+            std::size_t hits = 0;
+
+            measure(
+                has,
+                [&]
+                {
+                    for (Entity entity : order)
+                    {
+                        hits += presence.HasComponent<
+                            BenchPosition>(entity);
+                    }
+                });
+
+            Require(
+                hits == count,
+                "presence count");
+        }
+
+        std::cout
+            << "edit_entities=" << count
+            << '\n';
+
+        record.Print("edit_record_add");
+        pending.Print("edit_get_pending");
+        playback.Print("edit_playback");
+
+        raw.Print("registry_get");
+
+        first.Print("edit_get_first");
+        repeat.Print("edit_get_repeat");
+
+        has.Print("edit_has_first");
+    }
+
     void RunLookupCase(
     std::size_t count,
     std::size_t stride)
@@ -849,4 +1031,10 @@ int main()
     }
 
     RunRareComponentMemoryCase();
+
+    for (const std::size_t count :
+     {100u, 1000u, 10000u})
+    {
+        RunEditCase(count);
+    }
 }
