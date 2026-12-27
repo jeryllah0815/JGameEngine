@@ -42,3 +42,23 @@ if(BUILD_TESTING)
         COMMAND JGameECSTests
     )
 endif()
+
+option(
+    JGE_BUILD_ECS_BENCHMARKS
+    "Build standalone ECS benchmarks"
+    OFF
+)
+
+if(JGE_BUILD_ECS_BENCHMARKS)
+    add_executable(JGameECSBenchmarks
+        benchmarks/ECS/RegistryBenchmarks.cpp
+    )
+
+    target_include_directories(JGameECSBenchmarks PRIVATE
+        core/src
+    )
+
+    target_compile_features(JGameECSBenchmarks PRIVATE
+        cxx_std_23
+    )
+endif()
