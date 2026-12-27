@@ -1,9 +1,9 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <type_traits>
-#include <typeindex>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -12,6 +12,7 @@
 #include "ECS/Entity.h"
 #include "ECS/EntityCommandBuffer.h"
 #include "ECS/Registry.h"
+#include "ECS/ComponentType.h"
 
 namespace Core::ECS
 {
@@ -20,7 +21,7 @@ namespace Core::ECS
         struct ComponentKey
         {
             Entity Target;
-            std::type_index Type;
+            ComponentTypeID Type;
 
             bool operator==(const ComponentKey&) const = default;
         };
@@ -30,7 +31,7 @@ namespace Core::ECS
             std::size_t operator()(const ComponentKey& key) const noexcept
             {
                 const auto entityHash = EntityHash{}(key.Target);
-                const auto typeHash = key.Type.hash_code();
+                const auto typeHash = std::hash<ComponentTypeID>{}(key.Type);
 
                 return entityHash ^
                     (typeHash + std::size_t{0x9e3779b9u} +
@@ -54,7 +55,7 @@ namespace Core::ECS
             if (!IsVisible(entity))
                 return {};
 
-            const ComponentKey key{entity, typeid(T)};
+            const ComponentKey key{entity, GetComponentTypeID<T>()};
 
             if (auto it = m_Entries.find(key); it != m_Entries.end())
             {
@@ -80,9 +81,34 @@ namespace Core::ECS
         }
 
         template<typename T>
-        bool HasComponent(Entity entity)
+        bool HasComponent(Entity entity) const
         {
-            return GetComponent<T>(entity).IsValid();
+            static_assert(
+                std::is_same_v<T, std::remove_cvref_t<T>>,
+                "Use a plain component type.");
+
+            if (!IsVisible(entity))
+                return false;
+
+            const ComponentKey key{
+                entity,
+                GetComponentTypeID<T>()
+            };
+
+            if (auto it = m_Entries.find(key);
+                it != m_Entries.end())
+            {
+                if (!it->second)
+                    return false;
+
+                const auto entry =
+                    std::static_pointer_cast<Detail::EditEntry<T>>(
+                        it->second);
+
+                return entry->Resolve() != nullptr;
+            }
+
+            return m_Registry.HasComponent<T>(entity);
         }
 
         template<typename T>
@@ -95,7 +121,7 @@ namespace Core::ECS
             if (!IsVisible(entity) || HasComponent<T>(entity))
                 return {};
 
-            const ComponentKey key{entity, typeid(T)};
+            const ComponentKey key{entity, GetComponentTypeID<T>()};
 
             auto entry =
                 std::make_shared<Detail::EditEntry<T>>(
@@ -127,10 +153,20 @@ namespace Core::ECS
             if (!HasComponent<T>(entity))
                 return false;
 
-            const ComponentKey key{entity, typeid(T)};
-            auto it = m_Entries.find(key);
+            const ComponentKey key{entity, GetComponentTypeID<T>()};
+            auto [it, inserted] = m_Entries.try_emplace(key, nullptr);
 
-            m_Commands.RemoveComponent<T>(entity);
+            try
+            {
+                m_Commands.RemoveComponent<T>(entity);
+            }
+            catch(...)
+            {
+                if (inserted)
+                    m_Entries.erase(it);
+
+                throw;
+            }
 
             // Releases the old entry, expiring its handles.
             // Null marks the component as removed in this view.

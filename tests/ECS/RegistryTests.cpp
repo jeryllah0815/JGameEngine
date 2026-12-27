@@ -1322,6 +1322,65 @@ namespace
             caught && registry.DestroyEntity(horse),
             "Exception released guard");
     }
+
+    void CheckEditPresenceAndRemoval()
+    {
+        Registry registry;
+        EditContext edits{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        registry.AddComponent<Position>(
+            horse,
+            Position{1.0f, 2.0f});
+
+        const EditContext& readOnlyEdits = edits;
+
+        Check(
+            readOnlyEdits.HasComponent<Position>(horse),
+            "Committed component visible");
+
+        Check(
+            edits.RemoveComponent<Position>(horse),
+            "Removal works without prior GetComponent");
+
+        Check(
+            !edits.HasComponent<Position>(horse),
+            "Pending removal hides component");
+
+        Check(
+            registry.HasComponent<Position>(horse),
+            "Committed component remains until playback");
+
+        auto replacement = edits.AddComponent(
+            horse,
+            Position{10.0f, 20.0f});
+
+        Check(
+            replacement.IsValid(),
+            "Replacement pending");
+
+        replacement->X = 30.0f;
+
+        Check(
+            edits.HasComponent<Position>(horse),
+            "Pending replacement visible");
+
+        Check(
+            edits.Playback() == 2,
+            "Removal and replacement applied");
+
+        Check(
+            !replacement.IsValid(),
+            "Replacement handle expires");
+
+        const auto* stored =
+            registry.GetComponent<Position>(horse);
+
+        Check(
+            stored && stored->X == 30.0f,
+            "Replacement value committed");
+    }
 }
 
 int main()
@@ -1356,6 +1415,7 @@ int main()
     CheckDeferredCreation();
 
     TestImmediateDeferredAccess();
+    CheckEditPresenceAndRemoval();
 
     std::cout << "ECS regression checks passed\n";
 }
