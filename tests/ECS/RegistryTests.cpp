@@ -1418,6 +1418,115 @@ namespace
             stored && stored->X == 44.0f,
             "Pending edits committed");
     }
+
+    void CheckCachedEditHandleLifetime()
+    {
+        Registry registry;
+        EditContext edits{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        registry.AddComponent(
+            horse,
+            Position{1.0f, 2.0f});
+
+        auto original =
+            edits.GetComponent<Position>(horse);
+
+        // Force the committed component storage to grow.
+        for (int i = 0; i < 4096; ++i)
+        {
+            const Entity other = registry.CreateEntity();
+
+            registry.AddComponent(
+                other,
+                Position{});
+        }
+
+        Check(
+            original.Get() && original->X == 1.0f,
+            "Handle resolves after storage growth");
+
+        Check(
+            edits.RemoveComponent<Position>(horse),
+            "Removal queued");
+
+        Check(
+            !original.IsValid(),
+            "Removal invalidates old handle");
+
+        auto replacement = edits.AddComponent(
+            horse,
+            Position{10.0f, 20.0f});
+
+        auto second =
+            edits.GetComponent<Position>(horse);
+
+        second->X = 30.0f;
+
+        Check(
+            replacement.Get() == second.Get(),
+            "Pending handles share value");
+
+        Check(
+            !original.IsValid(),
+            "Replacement does not revive old handle");
+
+        Check(
+            edits.Playback() == 2,
+            "Replacement committed");
+
+        Check(
+            !replacement && !second,
+            "Playback expires pending handles");
+
+        auto committed =
+            edits.GetComponent<Position>(horse);
+
+        Check(
+            committed.Get() && committed->X == 30.0f,
+            "Committed handle resolves");
+
+        Check(
+            edits.Playback() == 0,
+            "No commands applied");
+
+        Check(
+            !committed,
+            "Empty playback also expires handles");
+
+        ComponentHandle<Position> escaped;
+
+        {
+            EditContext temporary{registry};
+
+            escaped =
+                temporary.GetComponent<Position>(horse);
+
+            Check(
+                escaped.IsValid(),
+                "Temporary context handle valid");
+        }
+
+        Check(
+            !escaped,
+            "Context destruction expires handle");
+
+        auto doomed =
+            edits.GetComponent<Position>(horse);
+
+        Check(
+            edits.DestroyEntity(horse),
+            "Destruction queued");
+
+        Check(
+            !doomed,
+            "Queued destruction invalidates handle");
+
+        Check(
+            edits.Playback() == 1,
+            "Destruction committed");
+    }
 }
 
 int main()
@@ -1453,8 +1562,8 @@ int main()
 
     TestImmediateDeferredAccess();
     CheckEditPresenceAndRemoval();
-
     CheckDeferredComponentExpiry();
+    CheckCachedEditHandleLifetime();
 
     std::cout << "ECS regression checks passed\n";
 }

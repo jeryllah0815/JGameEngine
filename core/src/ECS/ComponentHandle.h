@@ -46,6 +46,21 @@ namespace Core::ECS
 
     class EditContext;
 
+    // Temporary access through an EditContext.
+    //
+    // Committed components are resolved through the registry on access,
+    // allowing their storage address to change.
+    //
+    // Handles expire when their entry is removed, their entity is queued
+    // for destruction, their context is destroyed, or playback is allowed.
+    //
+    // Playback rejected during registry iteration preserves handles.
+    //
+    // Returned pointers and references are borrowed. Do not retain them
+    // across operations that move storage or invalidate the handle.
+    //
+    // The registry must outlive the context and all valid handles.
+    // Access follows the ECS single-threaded execution contract.
     template<typename T>
     class ComponentHandle
     {
