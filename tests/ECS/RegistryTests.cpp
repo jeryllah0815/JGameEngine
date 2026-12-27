@@ -5,6 +5,7 @@
 #include "ECS/Components/Acceleration.h"
 #include "ECS/Systems/MotionSystems.h"
 #include "ECS/EntityCommandBuffer.h"
+#include "ECS/EditContext.h"
 
 #include <cstdlib>
 #include <cstdint>
@@ -938,6 +939,58 @@ namespace
         Check(!registry.IsAlive(horse),
             "Horse is gone");
     }
+
+    void TestImmediateDeferredAccess()
+    {
+        using namespace Core::ECS;
+
+        Registry registry;
+        EditContext edits{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        auto added = edits.AddComponent<Velocity>(horse);
+
+        Check(added.IsValid(), "Pending handle valid");
+
+        added->X = 4.0f;
+        added->Y = 5.0f;
+
+        auto retrieved = edits.GetComponent<Velocity>(horse);
+
+        Check(retrieved.IsValid(), "Pending component retrievable");
+        Check(retrieved.Get() == added.Get(), "Same pending object");
+
+        retrieved->X += 40.0f;
+
+        Check(added->X == 44.0f, "Modification visible through both handles");
+        Check(edits.HasComponent<Velocity>(horse), "Visible in edit context");
+
+        Check(
+            !registry.HasComponent<Velocity>(horse),
+            "Storage unchanged before playback");
+
+        Check(
+            !edits.AddComponent<Velocity>(horse).IsValid(),
+            "Duplicate addition rejected");
+
+        Check(edits.PendingCount() == 1, "One command queued");
+        Check(edits.Playback() == 1, "Addition applied");
+
+        Check(!added.IsValid(), "Add handle expired");
+        Check(!retrieved.IsValid(), "Get handle expired");
+
+        const auto* stored = registry.GetComponent<Velocity>(horse);
+
+        Check(stored != nullptr, "Velocity committed");
+
+        if (stored)
+        {
+            Check(
+                stored->X == 44.0f && stored->Y == 5.0f,
+                "Edited value committed");
+        }
+    }
 }
 
 int main()
@@ -964,6 +1017,8 @@ int main()
 
     CheckCommandOrder();
     CheckDeferredCreation();
+
+    TestImmediateDeferredAccess();
 
     std::cout << "ECS regression checks passed\n";
 }

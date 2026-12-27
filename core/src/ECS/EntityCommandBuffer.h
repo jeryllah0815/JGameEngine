@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -10,6 +11,24 @@
 
 namespace Core::ECS
 {
+    template<typename T>
+    class DeferredComponent
+    {
+        friend class EntityCommandBuffer;
+    public:
+        DeferredComponent() = default;
+        bool IsValid() const noexcept { return !m_Value.expired(); }
+        explicit operator bool() const noexcept { return IsValid(); }
+        T* operator->() const { return Get(); }
+        T& operator*() const { return *Get(); }
+    private:
+        explicit DeferredComponent(const std::shared_ptr<T>& value)
+            : m_Value(value) { }
+        T* Get() const { return std::shared_ptr<T>{m_Value}.get(); }
+    private:
+        std::weak_ptr<T> m_Value;
+    };
+
     class EntityCommandBuffer
     {
     using Command = std::move_only_function<bool(Registry&)>;
@@ -30,16 +49,24 @@ namespace Core::ECS
         }
 
         template<typename T>
-        void AddComponent(Entity entity, T component)
+        DeferredComponent<T> AddComponent(Entity entity, T component)
         {
-            //mutable lets us move value (the captured component) into registry storage
+            auto value = std::make_shared<T>(std::move(component));
+            DeferredComponent<T> handle{value};
             m_Pending.emplace_back(
-                [entity, value = std::move(component)]
-                (Registry& registry) mutable
+                [entity, value = std::move(value)]
+                (Registry& registry)
                 {
-                    return registry.EmplaceComponent<T>(entity, std::move(value)) != nullptr;
+                    return registry.EmplaceComponent<T>(entity, std::move(*value)) != nullptr;
                 }
             );
+            return handle;
+        }
+
+        template<typename T>
+        [[nodiscard]] DeferredComponent<T> AddComponent(Entity entity)
+        {
+            return AddComponent<T>(entity, T{});
         }
 
         template<typename T>

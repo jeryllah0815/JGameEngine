@@ -37,3 +37,4 @@
 
 # Allow OBJ model assets
 !/core/assets/models/**/*.obj
+.aitools/

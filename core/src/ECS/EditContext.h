@@ -1,0 +1,205 @@
+#pragma once
+
+#include <cstddef>
+#include <memory>
+#include <type_traits>
+#include <typeindex>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+
+#include "ECS/ComponentHandle.h"
+#include "ECS/Entity.h"
+#include "ECS/EntityCommandBuffer.h"
+#include "ECS/Registry.h"
+
+namespace Core::ECS
+{
+    class EditContext
+    {
+        struct ComponentKey
+        {
+            Entity Target;
+            std::type_index Type;
+
+            bool operator==(const ComponentKey&) const = default;
+        };
+
+        struct ComponentKeyHash
+        {
+            std::size_t operator()(const ComponentKey& key) const noexcept
+            {
+                const auto entityHash = EntityHash{}(key.Target);
+                const auto typeHash = key.Type.hash_code();
+
+                return entityHash ^
+                    (typeHash + std::size_t{0x9e3779b9u} +
+                     (entityHash << 6u) + (entityHash >> 2u));
+            }
+        };
+
+    public:
+        explicit EditContext(Registry& registry)
+            : m_Registry(registry), m_Commands(registry)
+        {
+        }
+
+        template<typename T>
+        ComponentHandle<T> GetComponent(Entity entity)
+        {
+            static_assert(
+                std::is_same_v<T, std::remove_cvref_t<T>>,
+                "Use a plain component type.");
+
+            if (!IsVisible(entity))
+                return {};
+
+            const ComponentKey key{entity, typeid(T)};
+
+            if (auto it = m_Entries.find(key); it != m_Entries.end())
+            {
+                if (!it->second)
+                    return {};
+
+                return ComponentHandle<T>{
+                    std::static_pointer_cast<Detail::EditEntry<T>>(
+                        it->second)
+                };
+            }
+
+            if (!m_Registry.HasComponent<T>(entity))
+                return {};
+
+            auto entry =
+                std::make_shared<Detail::EditEntry<T>>(
+                    m_Registry, entity);
+
+            m_Entries.emplace(key, entry);
+
+            return ComponentHandle<T>{entry};
+        }
+
+        template<typename T>
+        bool HasComponent(Entity entity)
+        {
+            return GetComponent<T>(entity).IsValid();
+        }
+
+        template<typename T>
+        ComponentHandle<T> AddComponent(Entity entity, T component)
+        {
+            static_assert(
+                std::is_same_v<T, std::remove_cvref_t<T>>,
+                "Use a plain component type.");
+
+            if (!IsVisible(entity) || HasComponent<T>(entity))
+                return {};
+
+            const ComponentKey key{entity, typeid(T)};
+
+            auto entry =
+                std::make_shared<Detail::EditEntry<T>>(
+                    m_Registry, entity);
+
+            // Prepare the map entry before recording the command.
+            auto [it, inserted] = m_Entries.try_emplace(key, nullptr);
+            (void)inserted;
+
+            entry->Pending =
+                m_Commands.AddComponent<T>(
+                    entity, std::move(component));
+
+            entry->IsPending = true;
+            it->second = entry;
+
+            return ComponentHandle<T>{entry};
+        }
+
+        template<typename T>
+        ComponentHandle<T> AddComponent(Entity entity)
+        {
+            return AddComponent<T>(entity, T{});
+        }
+
+        template<typename T>
+        bool RemoveComponent(Entity entity)
+        {
+            if (!HasComponent<T>(entity))
+                return false;
+
+            const ComponentKey key{entity, typeid(T)};
+            auto it = m_Entries.find(key);
+
+            m_Commands.RemoveComponent<T>(entity);
+
+            // Releases the old entry, expiring its handles.
+            // Null marks the component as removed in this view.
+            it->second.reset();
+
+            return true;
+        }
+
+        bool DestroyEntity(Entity entity)
+        {
+            if (!IsVisible(entity))
+                return false;
+
+            auto [it, inserted] = m_Destroyed.insert(entity);
+            (void)inserted;
+
+            try
+            {
+                m_Commands.DestroyEntity(entity);
+            }
+            catch (...)
+            {
+                m_Destroyed.erase(it);
+                throw;
+            }
+
+            std::erase_if(
+                m_Entries,
+                [entity](const auto& pair)
+                {
+                    return pair.first.Target == entity;
+                });
+
+            return true;
+        }
+
+        std::size_t PendingCount() const noexcept
+        {
+            return m_Commands.PendingCount();
+        }
+
+        std::size_t Playback()
+        {
+            // All context handles expire at this boundary.
+            m_Entries.clear();
+            m_Destroyed.clear();
+
+            return m_Commands.Playback();
+        }
+
+        EditContext(const EditContext&) = delete;
+        EditContext& operator=(const EditContext&) = delete;
+
+    private:
+        bool IsVisible(Entity entity) const
+        {
+            return m_Registry.IsAlive(entity) &&
+                   !m_Destroyed.contains(entity);
+        }
+
+        Registry& m_Registry;
+        EntityCommandBuffer m_Commands;
+
+        std::unordered_map<
+            ComponentKey,
+            std::shared_ptr<Detail::EditEntryBase>,
+            ComponentKeyHash
+        > m_Entries;
+
+        std::unordered_set<Entity, EntityHash> m_Destroyed;
+    };
+}
