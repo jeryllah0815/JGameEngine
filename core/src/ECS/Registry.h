@@ -20,6 +20,7 @@ namespace Core::ECS
     class Registry
     {
     public:
+        Registry() = default;
         Entity CreateEntity()
         {
             if (IsIterating())
@@ -136,6 +137,11 @@ namespace Core::ECS
 
         [[nodiscard]]
         bool IsIterating() const noexcept { return m_IterationDepth != 0; }
+
+        Registry(const Registry&) = delete;
+        Registry& operator=(const Registry&) = delete;
+        Registry(Registry&&) = delete;
+        Registry& operator=(Registry&&) = delete;
     private:
         // RAII guard for iteration
         class IterationGuard
