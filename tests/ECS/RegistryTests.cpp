@@ -1198,6 +1198,130 @@ namespace
             registry.DestroyEntity(entity),
             "Destruction skips empty storage slots");
     }
+
+    void CheckIterationGuard()
+    {
+        Registry registry;
+
+        EntityCommandBuffer commands{registry};
+        EditContext edits{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        registry.AddComponent<Position>(
+            horse,
+            Position{1.0f, 2.0f});
+
+        int visits = 0;
+
+        registry.ForEach<Position>(
+            [&](Entity entity, Position& position)
+            {
+                ++visits;
+
+                // Existing component values remain editable.
+                position.X += 3.0f;
+
+                Check(
+                    registry.CreateEntity() == Entity{},
+                    "Create blocked");
+
+                Check(
+                    !registry.DestroyEntity(entity),
+                    "Destroy blocked");
+
+                Check(
+                    !registry.AddComponent<Velocity>(entity),
+                    "Add blocked");
+
+                // A nested const query is permitted.
+                std::as_const(registry).ForEach<Position>(
+                    [&](Entity, const Position& nestedPosition)
+                    {
+                        Check(
+                            nestedPosition.X == 4.0f,
+                            "Nested read");
+
+                        Check(
+                            registry.IsIterating(),
+                            "Nested guard active");
+                    });
+
+                // The outer query must still be protected.
+                Check(
+                    !registry.RemoveComponent<Position>(entity),
+                    "Outer guard active");
+
+                // Recording commands remains permitted.
+                commands.RemoveComponent<Position>(entity);
+
+                auto velocity =
+                    edits.AddComponent<Velocity>(entity);
+
+                velocity->X = 7.0f;
+
+                Check(
+                    commands.Playback() == 0 &&
+                    commands.PendingCount() == 1,
+                    "Command preserved");
+
+                Check(
+                    edits.Playback() == 0 &&
+                    edits.PendingCount() == 1,
+                    "Edit preserved");
+
+                Check(
+                    velocity.IsValid() &&
+                    edits.HasComponent<Velocity>(entity),
+                    "Pending handle preserved");
+            });
+
+        Check(
+            visits == 1 && !registry.IsIterating(),
+            "Query finished");
+
+        Check(
+            commands.Playback() == 1 &&
+            !registry.HasComponent<Position>(horse),
+            "Removal applied");
+
+        Check(
+            edits.Playback() == 1,
+            "Addition applied");
+
+        const auto* velocity =
+            registry.GetComponent<Velocity>(horse);
+
+        Check(
+            velocity && velocity->X == 7.0f,
+            "Pending value committed");
+
+        // Ensure exceptions release iteration protection.
+        struct Stop {};
+
+        bool caught = false;
+
+        try
+        {
+            std::as_const(registry).ForEach<Velocity>(
+                [&](Entity, const Velocity&)
+                {
+                    Check(
+                        !registry.DestroyEntity(horse),
+                        "Const query protected");
+
+                    throw Stop{};
+                });
+        }
+        catch (const Stop&)
+        {
+            caught = true;
+        }
+
+        Check(
+            caught && registry.DestroyEntity(horse),
+            "Exception released guard");
+    }
 }
 
 int main()
@@ -1221,6 +1345,7 @@ int main()
     CheckSingleComponentIteration();
     CheckTwoComponentIteration();
     CheckVariadicIteration();
+    CheckIterationGuard();
 
     CheckMotionSystems();
 

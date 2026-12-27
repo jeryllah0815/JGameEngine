@@ -121,7 +121,7 @@ namespace Core::ECS
 
         std::size_t Playback()
         {
-            if (m_Pending.empty() || !m_Playing.empty())
+            if (m_Registry.IsIterating() || m_Pending.empty() || !m_Playing.empty())
                 return 0;
 
             m_Playing.swap(m_Pending);

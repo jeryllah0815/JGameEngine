@@ -174,6 +174,9 @@ namespace Core::ECS
 
         std::size_t Playback()
         {
+            if (m_Registry.IsIterating())
+                return 0;
+
             // All context handles expire at this boundary.
             m_Entries.clear();
             m_Destroyed.clear();

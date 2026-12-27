@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -21,6 +22,9 @@ namespace Core::ECS
     public:
         Entity CreateEntity()
         {
+            if (IsIterating())
+                return {};
+
             if (!m_FreeIndices.empty()) //Recycle free indices
             {
                 const auto index = m_FreeIndices.back();
@@ -54,7 +58,7 @@ namespace Core::ECS
         }
         bool DestroyEntity(Entity entity)
         {
-            if (!IsAlive(entity))
+            if (IsIterating() || !IsAlive(entity))
                 return false;
 
             m_Slots[entity.Index].Alive = false;
@@ -90,7 +94,7 @@ namespace Core::ECS
         template<typename T, typename... Args>
         T* EmplaceComponent(Entity entity, Args&&... args)
         {
-            if (!IsAlive(entity))
+            if (IsIterating() || !IsAlive(entity))
                 return nullptr;
 
             auto& storage = GetOrCreateStorage<T>();
@@ -111,9 +115,13 @@ namespace Core::ECS
         template<typename T>
         bool RemoveComponent(Entity entity)
         {
+            if (IsIterating())
+                return false;
+
             auto* storage = FindStorage<T>();
-            return storage && storage->Remove(entity);
+            return storage ? storage->Remove(entity) : false;
         }
+
         template<typename... Components, typename Func>
             requires (sizeof...(Components) > 0) //Ensures at least one component type is supplied
         void ForEach(this auto& self, Func&& callback)
@@ -121,9 +129,28 @@ namespace Core::ECS
             static_assert(IsUniqueTypes<std::remove_const_t<Components>...>(),
                 "Each component type may only appear once.");
 
+            IterationGuard guard{self.m_IterationDepth};
+
             RunQuery(callback, self.template FindQueryStorage<Components>()...);
         }
+
+        [[nodiscard]]
+        bool IsIterating() const noexcept { return m_IterationDepth != 0; }
     private:
+        // RAII guard for iteration
+        class IterationGuard
+        {
+        public:
+            explicit IterationGuard(std::size_t& depth) noexcept
+                : m_Depth(depth) { ++m_Depth; }
+
+            ~IterationGuard() { --m_Depth; }
+            IterationGuard(const IterationGuard&) = delete;
+            IterationGuard& operator=(const IterationGuard&) = delete;
+        private:
+            std::size_t& m_Depth;
+        };
+
         template<typename First, typename ... Others>
         static consteval bool IsUniqueTypes()
         {
@@ -243,10 +270,14 @@ namespace Core::ECS
             bool Alive = false;
         };
     private:
+        // Handles EntityID assignments and reuse.
         std::vector<EntitySlot> m_Slots{EntitySlot{}};
         std::vector<std::uint32_t> m_FreeIndices;
 
+        // Stores vector of component storages
         std::vector<std::unique_ptr<IComponentStorage>> m_Storages;
+
+        mutable std::size_t m_IterationDepth = 0;
 
     };
 }
