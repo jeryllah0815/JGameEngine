@@ -121,26 +121,39 @@ namespace Core::ECS
             if (!IsVisible(entity) || HasComponent<T>(entity))
                 return {};
 
-            const ComponentKey key{entity, GetComponentTypeID<T>()};
+            const ComponentKey key{
+                entity,
+                GetComponentTypeID<T>()
+            };
 
             auto entry =
                 std::make_shared<Detail::EditEntry<T>>(
-                    m_Registry, entity);
+                    m_Registry,
+                    entity);
 
-            // Prepare the map entry before recording the command.
-            auto [it, inserted] = m_Entries.try_emplace(key, nullptr);
-            (void)inserted;
+            auto [it, inserted] =
+                m_Entries.try_emplace(key, nullptr);
 
-            entry->Pending =
-                m_Commands.AddComponent<T>(
-                    entity, std::move(component));
+            try
+            {
+                entry->Pending =
+                    m_Commands.AddComponent<T>(
+                        entity,
+                        std::move(component));
+            }
+            catch (...)
+            {
+                if (inserted)
+                    m_Entries.erase(it);
+
+                throw;
+            }
 
             entry->IsPending = true;
             it->second = entry;
 
             return ComponentHandle<T>{entry};
         }
-
         template<typename T>
         ComponentHandle<T> AddComponent(Entity entity)
         {

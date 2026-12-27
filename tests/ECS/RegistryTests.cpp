@@ -21,6 +21,14 @@ namespace
 {
     using namespace Core::ECS;
 
+    static_assert(std::is_default_constructible_v<Registry>);
+
+    static_assert(!std::is_copy_constructible_v<Registry>);
+    static_assert(!std::is_copy_assignable_v<Registry>);
+
+    static_assert(!std::is_move_constructible_v<Registry>);
+    static_assert(!std::is_move_assignable_v<Registry>);
+
     // Keep checks active in Release builds too.
     void Check(bool passed, std::string_view description,
                std::source_location where = std::source_location::current())
