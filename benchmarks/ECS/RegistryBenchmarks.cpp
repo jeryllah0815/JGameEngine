@@ -468,6 +468,7 @@ namespace
         Timings repeat;
         Timings raw;
         Timings has;
+        Timings cachedHandle;
 
         for (std::size_t i = 0;
             i < WarmupCount + SampleCount;
@@ -603,6 +604,33 @@ namespace
             if (i % 2 != 0)
                 scan(raw, readRegistry);
 
+            std::vector<ComponentHandle<BenchPosition>> handles;
+            handles.reserve(order.size());
+
+            // Acquire handles outside the measured section.
+            for (Entity entity : order)
+            {
+                handles.push_back(
+                    reads.GetComponent<BenchPosition>(entity));
+            }
+
+            std::uint64_t handleSum = 0;
+
+            measure(
+                cachedHandle,
+                [&]
+                {
+                    for (const auto& handle : handles)
+                    {
+                        if (const auto* position = handle.Get())
+                            handleSum += position->X;
+                    }
+                });
+
+            Require(
+                handleSum == expected,
+                "Cached handle checksum");
+
             // Independent context for presence checks.
             EditContext presence{registry};
 
@@ -638,6 +666,7 @@ namespace
         repeat.Print("edit_get_repeat");
 
         has.Print("edit_has_first");
+        cachedHandle.Print("edit_cached_handle_get");
     }
 
     void RunLookupCase(

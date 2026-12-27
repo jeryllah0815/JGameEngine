@@ -1381,6 +1381,43 @@ namespace
             stored && stored->X == 30.0f,
             "Replacement value committed");
     }
+
+    void CheckDeferredComponentExpiry()
+    {
+        Registry registry;
+        EntityCommandBuffer commands{registry};
+
+        const Entity horse = registry.CreateEntity();
+
+        auto pending = commands.AddComponent(
+            horse,
+            Position{4.0f, 5.0f});
+
+        Check(
+            pending.Get() != nullptr,
+            "Pending value accessible");
+
+        pending->X = 44.0f;
+
+        Check(
+            commands.Playback() == 1,
+            "Pending component committed");
+
+        Check(
+            !pending.IsValid(),
+            "Deferred handle expired");
+
+        Check(
+            pending.Get() == nullptr,
+            "Expired Get returns nullptr");
+
+        const auto* stored =
+            registry.GetComponent<Position>(horse);
+
+        Check(
+            stored && stored->X == 44.0f,
+            "Pending edits committed");
+    }
 }
 
 int main()
@@ -1416,6 +1453,8 @@ int main()
 
     TestImmediateDeferredAccess();
     CheckEditPresenceAndRemoval();
+
+    CheckDeferredComponentExpiry();
 
     std::cout << "ECS regression checks passed\n";
 }

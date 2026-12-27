@@ -17,14 +17,18 @@ namespace Core::ECS
         friend class EntityCommandBuffer;
     public:
         DeferredComponent() = default;
+        T* Get() const noexcept
+        {
+            auto value = m_Value.lock();
+            return value.get();
+        }
         bool IsValid() const noexcept { return !m_Value.expired(); }
         explicit operator bool() const noexcept { return IsValid(); }
         T* operator->() const { return Get(); }
         T& operator*() const { return *Get(); }
     private:
-        explicit DeferredComponent(const std::shared_ptr<T>& value)
-            : m_Value(value) { }
-        T* Get() const { return std::shared_ptr<T>{m_Value}.get(); }
+    explicit DeferredComponent(const std::shared_ptr<T>& value)
+    : m_Value(value) { }
     private:
         std::weak_ptr<T> m_Value;
     };

@@ -31,11 +31,7 @@ namespace Core::ECS
                     return nullptr;
 
                 if (IsPending)
-                {
-                    return Pending.IsValid()
-                        ? Pending.operator->()
-                        : nullptr;
-                }
+                    return Pending.Get();
 
                 return RegistryRef.GetComponent<T>(Target);
             }
