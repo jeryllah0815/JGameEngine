@@ -1,0 +1,55 @@
+﻿Assertions disabled. Confirm Release optimization in the build log.
+entities=1000, velocity_percent=1, matches=10, checksum=500600
+sparse, median_us=0.200, p95_us=0.300
+unordered_map, median_us=0.200, p95_us=0.200
+entities=1000, velocity_percent=10, matches=100, checksum=510500
+sparse, median_us=0.500, p95_us=0.600
+unordered_map, median_us=1.300, p95_us=1.400
+entities=1000, velocity_percent=100, matches=1000, checksum=609500
+sparse, median_us=3.300, p95_us=4.700
+unordered_map, median_us=14.500, p95_us=35.600
+operation_entities=1000, checksum=55169840
+insert_fresh_sparse, median_us=101.800, p95_us=236.800
+insert_fresh_map, median_us=118.050, p95_us=387.000
+lookup_hit_sparse, median_us=54.700, p95_us=123.900
+lookup_hit_map, median_us=14.050, p95_us=25.900
+remove_half_sparse, median_us=30.750, p95_us=80.600
+remove_half_map, median_us=30.150, p95_us=53.000
+lookup_half_missing_sparse, median_us=81.250, p95_us=250.600
+lookup_half_missing_map, median_us=15.050, p95_us=41.700
+entities=10000, velocity_percent=1, matches=100, checksum=50006000
+sparse, median_us=0.800, p95_us=2.300
+unordered_map, median_us=2.000, p95_us=10.800
+entities=10000, velocity_percent=10, matches=1000, checksum=50105000
+sparse, median_us=5.900, p95_us=7.900
+unordered_map, median_us=20.000, p95_us=23.600
+entities=10000, velocity_percent=100, matches=10000, checksum=51095000
+sparse, median_us=44.800, p95_us=162.700
+unordered_map, median_us=561.150, p95_us=4115.000
+operation_entities=10000, checksum=5468211100
+insert_fresh_sparse, median_us=1027.550, p95_us=2459.400
+insert_fresh_map, median_us=1786.350, p95_us=3536.200
+lookup_hit_sparse, median_us=702.250, p95_us=1436.300
+lookup_hit_map, median_us=440.550, p95_us=952.200
+remove_half_sparse, median_us=351.900, p95_us=744.200
+remove_half_map, median_us=603.750, p95_us=3067.500
+lookup_half_missing_sparse, median_us=889.050, p95_us=1460.200
+lookup_half_missing_map, median_us=496.600, p95_us=814.200
+entities=100000, velocity_percent=1, matches=1000, checksum=5000060000
+sparse, median_us=8.200, p95_us=14.400
+unordered_map, median_us=20.200, p95_us=40.800
+entities=100000, velocity_percent=10, matches=10000, checksum=5001050000
+sparse, median_us=228.000, p95_us=332.100
+unordered_map, median_us=730.950, p95_us=2022.300
+entities=100000, velocity_percent=100, matches=100000, checksum=5010950000
+sparse, median_us=1173.550, p95_us=3747.100
+unordered_map, median_us=12524.900, p95_us=30304.000
+operation_entities=100000, checksum=548455724740
+insert_fresh_sparse, median_us=14960.250, p95_us=33128.100
+insert_fresh_map, median_us=34113.500, p95_us=79052.600
+lookup_hit_sparse, median_us=15894.250, p95_us=36598.300
+lookup_hit_map, median_us=6784.900, p95_us=19405.300
+remove_half_sparse, median_us=6240.250, p95_us=19816.700
+remove_half_map, median_us=14398.400, p95_us=30714.300
+lookup_half_missing_sparse, median_us=14672.600, p95_us=29610.700
+lookup_half_missing_map, median_us=7394.550, p95_us=15240.900
