@@ -991,12 +991,76 @@ namespace
                 "Edited value committed");
         }
     }
+
+    void CheckStorageMemoryUsage()
+    {
+        ComponentStorage<Position> storage;
+
+        const Entity horse{1, 1};
+        const Entity tree{2, 1};
+
+        const auto empty = storage.GetMemoryUsage();
+
+        Check(empty.ComponentCount == 0,
+            "Initially empty");
+
+        Check(empty.UsedBytes == 0,
+            "Initially no used bytes");
+
+        storage.Add(horse, Position{10.0f, 20.0f});
+        storage.Add(tree, Position{30.0f, 40.0f});
+
+        const auto filled = storage.GetMemoryUsage();
+
+        Check(filled.ComponentCount == 2,
+            "Two stored components");
+
+        Check(filled.SparseSize == 3,
+            "Sparse index includes reserved index zero");
+
+        const std::size_t expectedBytes =
+            3 * sizeof(std::uint32_t) +
+            2 * sizeof(Entity) +
+            2 * sizeof(Position);
+
+        Check(filled.UsedBytes == expectedBytes,
+            "Correct used memory");
+
+        Check(filled.ReservedBytes >= filled.UsedBytes,
+            "Capacity covers used memory");
+
+        storage.Remove(horse);
+        storage.Remove(tree);
+
+        const auto removed = storage.GetMemoryUsage();
+
+        Check(removed.ComponentCount == 0,
+            "All components removed");
+
+        Check(removed.SparseSize == filled.SparseSize,
+            "Sparse index retained");
+
+        Check(removed.ReservedBytes == filled.ReservedBytes,
+            "Allocated capacity retained");
+
+        Check(
+            removed.UsedBytes == 3 * sizeof(std::uint32_t),
+            "Only sparse indices remain");
+
+        storage.Add(horse, Position{50.0f, 60.0f});
+
+        const auto refilled = storage.GetMemoryUsage();
+
+        Check(refilled.ReservedBytes == filled.ReservedBytes,
+            "Existing capacity reused");
+    }
 }
 
 int main()
 {
     CheckStorage();
     CheckStorageRemovalAndReuse();
+    CheckStorageMemoryUsage();
 
     CheckRegistry();
     CheckOwnership();

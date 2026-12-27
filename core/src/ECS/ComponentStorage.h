@@ -108,6 +108,31 @@ namespace Core::ECS
             return m_DenseComponents.size();
         }
 
+        StorageMemoryUsage GetMemoryUsage() const noexcept override
+        {
+            StorageMemoryUsage usage{};
+
+            usage.ComponentCount = m_DenseComponents.size();
+
+            usage.SparseSize = m_Sparse.size();
+            usage.SparseCapacity = m_Sparse.capacity();
+
+            usage.EntityCapacity = m_DenseEntities.capacity();
+            usage.ComponentCapacity = m_DenseComponents.capacity();
+
+            usage.UsedBytes =
+                m_Sparse.size() * sizeof(Index) +
+                m_DenseEntities.size() * sizeof(Entity) +
+                m_DenseComponents.size() * sizeof(T);
+
+            usage.ReservedBytes =
+                m_Sparse.capacity() * sizeof(Index) +
+                m_DenseEntities.capacity() * sizeof(Entity) +
+                m_DenseComponents.capacity() * sizeof(T);
+
+            return usage;
+        }
+
         template<typename Func>
         void ForEach(this auto& self, Func&& callback)
         {

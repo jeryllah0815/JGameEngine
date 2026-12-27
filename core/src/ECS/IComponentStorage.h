@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ECS/Entity.h"
+#include "ECS/StorageMemoryUsage.h"
 
 namespace Core::ECS
 {
@@ -10,5 +11,6 @@ namespace Core::ECS
         virtual ~IComponentStorage() = default;
 
         virtual bool Remove(Entity entity) = 0;
+        virtual StorageMemoryUsage GetMemoryUsage() const noexcept = 0;
     };
 }

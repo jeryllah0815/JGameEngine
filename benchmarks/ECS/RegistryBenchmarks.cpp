@@ -1,4 +1,5 @@
 #include "ECS/Registry.h"
+#include "ECS/ComponentStorage.h"
 
 #include <algorithm>
 #include <chrono>
@@ -83,6 +84,181 @@ namespace
                 << '\n';
         }
     };
+
+    void PrintStorageMemory(
+        std::string_view stage,
+        const ComponentStorage<BenchPosition>& storage)
+    {
+        const auto memory = storage.GetMemoryUsage();
+
+        std::cout
+            << "stage=" << stage
+            << ", components=" << memory.ComponentCount
+            << ", sparse_size=" << memory.SparseSize
+            << ", sparse_capacity=" << memory.SparseCapacity
+            << ", entity_capacity=" << memory.EntityCapacity
+            << ", component_capacity=" << memory.ComponentCapacity
+            << ", used_bytes=" << memory.UsedBytes
+            << ", reserved_bytes=" << memory.ReservedBytes
+            << ", unused_bytes=" << memory.GetUnusedBytes()
+            << ", utilization_percent="
+            << memory.GetUtilization() * 100.0
+            << '\n';
+    }
+
+    void RunReuseCase(std::size_t count)
+    {
+        ComponentStorage<BenchPosition> storage;
+
+        std::vector<Entity> insertionOrder;
+        insertionOrder.reserve(count);
+
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            insertionOrder.push_back({
+                static_cast<std::uint32_t>(i + 1),
+                1
+            });
+        }
+
+        std::mt19937 random{42};
+
+        std::shuffle(
+            insertionOrder.begin(),
+            insertionOrder.end(),
+            random);
+
+        auto removalOrder = insertionOrder;
+
+        std::shuffle(
+            removalOrder.begin(),
+            removalOrder.end(),
+            random);
+
+        std::cout << "reuse_entities=" << count << '\n';
+        PrintStorageMemory("empty", storage);
+
+        for (const Entity entity : insertionOrder)
+        {
+            Require(
+                storage.Add(
+                    entity,
+                    BenchPosition{entity.Index}) != nullptr,
+                "initial storage fill");
+        }
+
+        PrintStorageMemory("filled", storage);
+
+        const auto baseline = storage.GetMemoryUsage();
+
+        auto checkCapacity = [&]
+        {
+            const auto memory = storage.GetMemoryUsage();
+
+            Require(
+                memory.SparseSize == baseline.SparseSize &&
+                memory.SparseCapacity == baseline.SparseCapacity &&
+                memory.EntityCapacity == baseline.EntityCapacity &&
+                memory.ComponentCapacity == baseline.ComponentCapacity,
+                "capacity stable during reuse");
+        };
+
+        Timings removeTimes;
+        Timings refillTimes;
+
+        std::uint64_t checksum = 0;
+
+        for (std::size_t sample = 0;
+            sample < WarmupCount + SampleCount;
+            ++sample)
+        {
+            std::size_t removed = 0;
+
+            auto remove = [&]
+            {
+                for (const Entity entity : removalOrder)
+                    removed += storage.Remove(entity);
+            };
+
+            if (sample < WarmupCount)
+                remove();
+            else
+                removeTimes.Record(remove);
+
+            Require(
+                removed == count && storage.Size() == 0,
+                "storage emptied");
+
+            checkCapacity();
+
+            for (const Entity entity : insertionOrder)
+            {
+                Require(
+                    storage.Get(entity) == nullptr,
+                    "removed component absent");
+            }
+
+            if (sample == 0)
+                PrintStorageMemory("emptied", storage);
+
+            std::size_t added = 0;
+
+            auto refill = [&]
+            {
+                for (const Entity entity : insertionOrder)
+                {
+                    added += storage.Add(
+                        entity,
+                        BenchPosition{entity.Index}) != nullptr;
+                }
+            };
+
+            if (sample < WarmupCount)
+                refill();
+            else
+                refillTimes.Record(refill);
+
+            Require(
+                added == count && storage.Size() == count,
+                "storage refilled");
+
+            checkCapacity();
+
+            for (const Entity entity : insertionOrder)
+            {
+                const auto* position = storage.Get(entity);
+
+                Require(
+                    position && position->X == entity.Index,
+                    "refilled component value");
+
+                checksum += position->X;
+            }
+
+            if (sample == 0)
+                PrintStorageMemory("refilled", storage);
+        }
+
+        removeTimes.Print("remove_all_direct_sparse");
+        refillTimes.Print("refill_direct_sparse");
+
+        std::cout << "reuse_checksum=" << checksum << '\n';
+    }
+
+    void RunRareComponentMemoryCase()
+    {
+        ComponentStorage<BenchPosition> storage;
+
+        Require(
+            storage.Add(
+                Entity{1000000, 1},
+                BenchPosition{7}) != nullptr,
+            "rare component insertion");
+
+        PrintStorageMemory(
+            "one_high_index_component",
+            storage);
+    }
 
     template<typename SparseFunction, typename MapFunction>
     void MeasurePair(
@@ -525,13 +701,17 @@ int main()
 #endif
 
     std::cout << std::fixed << std::setprecision(3);
+    std::cout << std::unitbuf;
 
     for (const std::size_t count :
-         {1000u, 10000u, 100000u})
+        {1000u, 10000u, 100000u})
     {
         for (const std::size_t percent : {1u, 10u, 100u})
             RunCase(count, percent);
 
         RunOperationCase(count);
+        RunReuseCase(count);
     }
+
+    RunRareComponentMemoryCase();
 }
