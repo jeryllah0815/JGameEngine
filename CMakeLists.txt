@@ -25,8 +25,9 @@ add_subdirectory(editor)
 include(CTest)
 
 if(BUILD_TESTING)
-    add_executable(JGameECSTests
+     add_executable(JGameECSTests
         tests/ECS/RegistryTests.cpp
+        core/src/ECS/ComponentType.cpp
     )
 
     target_include_directories(JGameECSTests PRIVATE
@@ -35,6 +36,10 @@ if(BUILD_TESTING)
 
     target_compile_features(JGameECSTests PRIVATE
         cxx_std_23
+    )
+
+    target_compile_definitions(JGameECSTests PRIVATE
+        JGE_ECS_STANDALONE
     )
 
     add_test(
@@ -52,6 +57,7 @@ option(
 if(JGE_BUILD_ECS_BENCHMARKS)
     add_executable(JGameECSBenchmarks
         benchmarks/ECS/RegistryBenchmarks.cpp
+        core/src/ECS/ComponentType.cpp
     )
 
     target_include_directories(JGameECSBenchmarks PRIVATE
@@ -60,5 +66,9 @@ if(JGE_BUILD_ECS_BENCHMARKS)
 
     target_compile_features(JGameECSBenchmarks PRIVATE
         cxx_std_23
+    )
+
+    target_compile_definitions(JGameECSBenchmarks PRIVATE
+        JGE_ECS_STANDALONE
     )
 endif()

@@ -6,6 +6,7 @@
 #include "ECS/Systems/MotionSystems.h"
 #include "ECS/EntityCommandBuffer.h"
 #include "ECS/EditContext.h"
+#include "ECS/ComponentType.h"
 
 #include <cstdlib>
 #include <cstdint>
@@ -1054,10 +1055,157 @@ namespace
         Check(refilled.ReservedBytes == filled.ReservedBytes,
             "Existing capacity reused");
     }
+
+    void CheckComponentTypeIDs()
+    {
+        const auto positionID =
+            GetComponentTypeID<Position>();
+
+        const auto velocityID =
+            GetComponentTypeID<Velocity>();
+
+        const auto accelerationID =
+            GetComponentTypeID<Acceleration>();
+
+        Check(
+            positionID == GetComponentTypeID<Position>(),
+            "Position ID remains stable");
+
+        Check(
+            velocityID == GetComponentTypeID<Velocity>(),
+            "Velocity ID remains stable");
+
+        Check(
+            positionID != velocityID,
+            "Position and Velocity have different IDs");
+
+        Check(
+            positionID != accelerationID,
+            "Position and Acceleration have different IDs");
+
+        Check(
+            velocityID != accelerationID,
+            "Velocity and Acceleration have different IDs");
+    }
+
+    void CheckIndependentRegistries()
+    {
+        Registry first;
+        Registry second;
+
+        const Entity horse = first.CreateEntity();
+        const Entity car = second.CreateEntity();
+
+        Check(
+            first.AddComponent<Position>(
+                horse,
+                Position{10.0f, 20.0f}) != nullptr,
+            "First registry position added");
+
+        Check(
+            second.AddComponent<Velocity>(
+                car,
+                Velocity{4.0f, 5.0f}) != nullptr,
+            "Second registry velocity added");
+
+        Check(
+            first.HasComponent<Position>(horse),
+            "First registry owns Position");
+
+        Check(
+            !first.HasComponent<Velocity>(horse),
+            "First registry has no Velocity");
+
+        Check(
+            second.HasComponent<Velocity>(car),
+            "Second registry owns Velocity");
+
+        Check(
+            !second.HasComponent<Position>(car),
+            "Second registry has no Position");
+
+        Check(
+            first.DestroyEntity(horse),
+            "First registry destruction succeeds");
+
+        Check(
+            second.IsAlive(car),
+            "Second registry entity remains alive");
+
+        Check(
+            second.DestroyEntity(car),
+            "Second registry destruction succeeds");
+    }
+
+    void CheckStorageGaps()
+    {
+        struct FirstComponent
+        {
+            int Value = 0;
+        };
+
+        struct SecondComponent
+        {
+            int Value = 0;
+        };
+
+        struct ThirdComponent
+        {
+            int Value = 0;
+        };
+
+        const auto firstID =
+            GetComponentTypeID<FirstComponent>();
+
+        const auto secondID =
+            GetComponentTypeID<SecondComponent>();
+
+        const auto thirdID =
+            GetComponentTypeID<ThirdComponent>();
+
+        Check(
+            firstID < secondID && secondID < thirdID,
+            "New component IDs assigned consecutively in order");
+
+        Registry registry;
+
+        const Entity entity = registry.CreateEntity();
+
+        Check(
+            registry.AddComponent<ThirdComponent>(
+                entity,
+                ThirdComponent{42}) != nullptr,
+            "High ID component added");
+
+        Check(
+            registry.GetComponent<FirstComponent>(entity)
+                == nullptr,
+            "First empty slot returns nullptr");
+
+        Check(
+            registry.GetComponent<SecondComponent>(entity)
+                == nullptr,
+            "Second empty slot returns nullptr");
+
+        const auto* third =
+            registry.GetComponent<ThirdComponent>(entity);
+
+        Check(
+            third && third->Value == 42,
+            "Third component accessible");
+
+        Check(
+            registry.DestroyEntity(entity),
+            "Destruction skips empty storage slots");
+    }
 }
 
 int main()
 {
+    CheckComponentTypeIDs();
+    CheckIndependentRegistries();
+    CheckStorageGaps();
+
     CheckStorage();
     CheckStorageRemovalAndReuse();
     CheckStorageMemoryUsage();

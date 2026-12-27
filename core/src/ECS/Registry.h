@@ -5,15 +5,14 @@
 #include <limits>
 #include <memory>
 #include <type_traits>
-#include <typeindex>
 #include <tuple>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "ECS/ComponentStorage.h"
 #include "ECS/Entity.h"
 #include "ECS/IComponentStorage.h"
+#include "ECS/ComponentType.h"
 
 namespace Core::ECS
 {
@@ -59,8 +58,12 @@ namespace Core::ECS
                 return false;
 
             m_Slots[entity.Index].Alive = false;
-            for (auto& [key, storage] : m_Storages)
-                storage->Remove(entity);
+
+            for (auto& storage : m_Storages)
+            {
+                if (storage)
+                    storage->Remove(entity);
+            }
 
             auto& slot = m_Slots[entity.Index];
 
@@ -175,6 +178,7 @@ namespace Core::ECS
                 (tryRun(stores) || ...);
             }
         }
+
         template<typename Driver, typename Func, typename... Stores>
         static void IterateFrom(Driver* driver, Func& callback, Stores*... stores)
         {
@@ -201,14 +205,7 @@ namespace Core::ECS
                 }
             );
         }
-        template<typename T>
-        static std::type_index StorageKey()
-        {
-            static_assert(std::is_same_v<T, std::remove_cvref_t<T>>,
-                "Use a plain component type.");
 
-            return std::type_index{typeid(T)};
-        }
         template<typename T, typename Self>
         auto FindStorage(this Self& self)
         {
@@ -218,28 +215,26 @@ namespace Core::ECS
                 ComponentStorage<T>
             >;
 
-            auto it = self.m_Storages.find(StorageKey<T>());
+            const auto id = GetComponentTypeID<T>();
 
-            return it != self.m_Storages.end()
-                ? static_cast<Storage*>(it->second.get())
+            return id < self.m_Storages.size()
+                ? static_cast<Storage*>(self.m_Storages[id].get())
                 : nullptr;
         }
         template<typename T>
         ComponentStorage<T>& GetOrCreateStorage()
         {
+            const auto id = GetComponentTypeID<T>();
 
-            const std::type_index key = StorageKey<T>();
+            if (id >= m_Storages.size())
+                m_Storages.resize(id + 1);
 
-            auto it = m_Storages.find(key);
+            auto& slot = m_Storages[id];
 
-            if (it == m_Storages.end())
-            {
-                auto storage = std::make_unique<ComponentStorage<T>>();
-                // Transfer ownership to the registry
-                it = m_Storages.emplace(key, std::move(storage)).first;
-            }
+            if (!slot)
+                slot = std::make_unique<ComponentStorage<T>>();
 
-            return static_cast<ComponentStorage<T>&>(*it->second);
+            return static_cast<ComponentStorage<T>&>(*slot);
         }
 
         struct EntitySlot
@@ -251,10 +246,7 @@ namespace Core::ECS
         std::vector<EntitySlot> m_Slots{EntitySlot{}};
         std::vector<std::uint32_t> m_FreeIndices;
 
-        std::unordered_map<
-            std::type_index,
-            std::unique_ptr<IComponentStorage>
-        > m_Storages;
+        std::vector<std::unique_ptr<IComponentStorage>> m_Storages;
 
     };
 }
