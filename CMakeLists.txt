@@ -64,12 +64,17 @@ option(
 
 if(JGE_BUILD_ECS_BENCHMARKS)
     add_executable(JGameECSBenchmarks
+        benchmarks/ECS/Main.cpp
+        benchmarks/ECS/StorageBenchmarks.cpp
+        benchmarks/ECS/QueryBenchmarks.cpp
         benchmarks/ECS/RegistryBenchmarks.cpp
+        benchmarks/ECS/EditContextBenchmarks.cpp
         core/src/ECS/ComponentType.cpp
     )
 
     target_include_directories(JGameECSBenchmarks PRIVATE
         core/src
+        benchmarks
     )
 
     target_compile_features(JGameECSBenchmarks PRIVATE

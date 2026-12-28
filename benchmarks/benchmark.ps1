@@ -13,7 +13,13 @@ if ([string]::IsNullOrWhiteSpace($Label)) {
     throw "Benchmark label cannot be empty."
 }
 
-$safeLabel = ($Label.Trim() -replace '[\\/:*?"<>|]', '-')
+$safeLabel = (
+    $Label.Trim() -replace '[\\/:*?"<>|]', '-'
+).TrimEnd([char[]]". ")
+
+if ([string]::IsNullOrWhiteSpace($safeLabel)) {
+    throw "Benchmark label must contain a usable directory name."
+}
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
@@ -43,11 +49,21 @@ if (
 Write-Host "Using $ExecutablePath"
 Write-Host "Release benchmark configuration confirmed."
 
+$resultDirectory = Join-Path `
+    (Join-Path $PSScriptRoot "ECS\Results") `
+    $safeLabel
+
+New-Item `
+    -ItemType Directory `
+    -Force `
+    -Path $resultDirectory |
+    Out-Null
+
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 
 foreach ($run in 1..3) {
     $resultFile = Join-Path `
-        $PSScriptRoot `
+        $resultDirectory `
         "ecs-benchmark-$safeLabel-release-$run.txt"
 
     Write-Host "`nStarting benchmark run $run of 3..." `
