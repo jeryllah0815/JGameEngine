@@ -10,11 +10,11 @@
 #include <utility>
 #include <vector>
 
-#include "ECS/ComponentStorage.h"
-#include "ECS/Entity.h"
-#include "ECS/IComponentStorage.h"
 #include "ECS/ComponentType.h"
-#include "ECS/OperationGuard.h"
+#include "ECS/Detail/OperationGuard.h"
+#include "ECS/Entity.h"
+#include "ECS/Storage/ComponentStorage.h"
+#include "ECS/Storage/IComponentStorage.h"
 
 namespace Core::ECS
 {

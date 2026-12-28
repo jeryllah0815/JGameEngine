@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ECS/Entity.h"
-#include "ECS/StorageMemoryUsage.h"
+#include "ECS/Storage/StorageMemoryUsage.h"
 
 namespace Core::ECS
 {

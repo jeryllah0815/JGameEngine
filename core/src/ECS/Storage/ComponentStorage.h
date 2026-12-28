@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "ECS/Entity.h"
-#include "ECS/IComponentStorage.h"
+#include "ECS/Storage/IComponentStorage.h"
 
 namespace Core::ECS
 {

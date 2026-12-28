@@ -8,12 +8,13 @@
 #include <unordered_set>
 #include <utility>
 
-#include "ECS/ComponentHandle.h"
-#include "ECS/Entity.h"
-#include "ECS/EntityCommandBuffer.h"
-#include "ECS/Registry.h"
+#include "ECS/Commands/EntityCommandBuffer.h"
 #include "ECS/ComponentType.h"
-#include "ECS/OperationGuard.h"
+#include "ECS/Detail/EditEntry.h"
+#include "ECS/Detail/OperationGuard.h"
+#include "ECS/Editing/ComponentHandle.h"
+#include "ECS/Entity.h"
+#include "ECS/Registry.h"
 
 namespace Core::ECS
 {

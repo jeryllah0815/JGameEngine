@@ -1,12 +1,14 @@
 #include "ECS/Registry.h"
-#include "ECS/ComponentStorage.h"
+#include "ECS/ComponentType.h"
+#include "ECS/Storage/ComponentStorage.h"
 #include "ECS/Components/Position.h"
 #include "ECS/Components/Velocity.h"
 #include "ECS/Components/Acceleration.h"
 #include "ECS/Systems/MotionSystems.h"
-#include "ECS/EntityCommandBuffer.h"
-#include "ECS/EditContext.h"
-#include "ECS/ComponentType.h"
+#include "ECS/Editing/EditContext.h"
+#include "ECS/Editing/ComponentHandle.h"
+#include "ECS/Commands/EntityCommandBuffer.h"
+#include "ECS/Commands/DeferredComponent.h"
 
 #include <cstdlib>
 #include <cstdint>

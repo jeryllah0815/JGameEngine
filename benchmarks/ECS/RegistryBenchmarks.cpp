@@ -1,6 +1,6 @@
 #include "ECS/Registry.h"
-#include "ECS/ComponentStorage.h"
-#include "ECS/EditContext.h"
+#include "ECS/Storage/ComponentStorage.h"
+#include "ECS/Editing/EditContext.h"
 
 #include <algorithm>
 #include <chrono>

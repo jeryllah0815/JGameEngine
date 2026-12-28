@@ -4,46 +4,10 @@
 #include <cstdlib>
 #include <memory>
 
-#include "ECS/Entity.h"
-#include "ECS/EntityCommandBuffer.h"
-#include "ECS/Registry.h"
+#include "ECS/Detail/EditEntry.h"
 
 namespace Core::ECS
 {
-    namespace Detail
-    {
-        struct EditEntryBase
-        {
-            virtual ~EditEntryBase() = default;
-        };
-
-        template<typename T>
-        struct EditEntry final : EditEntryBase
-        {
-            EditEntry(Registry& registry, Entity entity)
-                : RegistryRef(registry), Target(entity)
-            {
-            }
-
-            T* Resolve() const
-            {
-                if (!RegistryRef.IsAlive(Target))
-                    return nullptr;
-
-                if (IsPending)
-                    return Pending.Get();
-
-                return RegistryRef.GetComponent<T>(Target);
-            }
-
-            Registry& RegistryRef;
-            Entity Target;
-
-            bool IsPending = false;
-            DeferredComponent<T> Pending;
-        };
-    }
-
     class EditContext;
 
     // Temporary access through an EditContext.
