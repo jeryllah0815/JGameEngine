@@ -1784,6 +1784,56 @@ namespace
             registry.HasComponent<Velocity>(second),
             "Next-batch component exists");
     }
+
+    void CheckDeferredHandleAccess()
+    {
+        DeferredComponent<Position> empty;
+
+        Check(
+            empty.Get() == nullptr && !empty.IsValid(),
+            "Default deferred handle is invalid");
+
+        Registry registry;
+        const Entity entity = registry.CreateEntity();
+
+        DeferredComponent<Position> escaped;
+
+        {
+            EntityCommandBuffer commands{registry};
+
+            auto pending = commands.AddComponent(
+                entity,
+                Position{4.0f, 5.0f});
+
+            Check(
+                pending.IsValid(),
+                "Recorded component has a valid handle");
+
+            Check(
+                std::addressof(*pending) == pending.Get(),
+                "Dereference and Get resolve the same payload");
+
+            (*pending).X = 44.0f;
+
+            Check(
+                pending->X == 44.0f,
+                "Both dereference operators access the same value");
+
+            escaped = pending;
+
+            Check(
+                escaped.Get() == pending.Get(),
+                "Copied handles reference the same payload");
+        }
+
+        Check(
+            escaped.Get() == nullptr && !escaped.IsValid(),
+            "Command-buffer destruction expires escaped handles");
+
+        Check(
+            !registry.HasComponent<Position>(entity),
+            "Unplayed component was never committed");
+    }
 }
 
 int main()
@@ -1825,6 +1875,7 @@ int main()
     CheckReentrantConstruction();
     CheckEditContextReentrancy();
     CheckCommandBufferReentrancy();
+    CheckDeferredHandleAccess();
 
     std::cout << "ECS regression checks passed\n";
 }
