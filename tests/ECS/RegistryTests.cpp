@@ -50,6 +50,19 @@ namespace
         std::unique_ptr<int> Data;
     };
 
+    struct ReentrantComponent
+    {
+        bool DestroySucceeded = false;
+
+        ReentrantComponent(
+            Registry& registry,
+            Entity entity)
+        {
+            DestroySucceeded =
+                registry.DestroyEntity(entity);
+        }
+    };
+
     void CheckStorage()
     {
         ComponentStorage<Position> storage;
@@ -1535,6 +1548,43 @@ namespace
             edits.Playback() == 1,
             "Destruction committed");
     }
+
+    void CheckReentrantConstruction()
+    {
+        Registry registry;
+
+        const Entity entity = registry.CreateEntity();
+
+        auto* component =
+            registry.EmplaceComponent<ReentrantComponent>(
+                entity,
+                registry,
+                entity);
+
+        Check(
+            component != nullptr,
+            "Component construction succeeds");
+
+        Check(
+            !component->DestroySucceeded,
+            "Recursive destruction is rejected");
+
+        Check(
+            registry.IsAlive(entity),
+            "Entity remains alive after construction");
+
+        Check(
+            registry.HasComponent<ReentrantComponent>(entity),
+            "Component belongs to a live entity");
+
+        Check(
+            registry.DestroyEntity(entity),
+            "Normal destruction works after construction");
+
+        Check(
+            !registry.HasComponent<ReentrantComponent>(entity),
+            "Destruction removes the component");
+    }
 }
 
 int main()
@@ -1573,5 +1623,6 @@ int main()
     CheckDeferredComponentExpiry();
     CheckCachedEditHandleLifetime();
 
+    CheckReentrantConstruction();
     std::cout << "ECS regression checks passed\n";
 }

@@ -14,6 +14,7 @@
 #include "ECS/Entity.h"
 #include "ECS/IComponentStorage.h"
 #include "ECS/ComponentType.h"
+#include "ECS/OperationGuard.h"
 
 namespace Core::ECS
 {
@@ -21,10 +22,17 @@ namespace Core::ECS
     {
     public:
         Registry() = default;
+        ~Registry()
+        {
+            m_IsMutating = true;
+            m_Storages.clear();
+        }
         Entity CreateEntity()
         {
-            if (IsIterating())
+            if (!CanModifyStructure())
                 return {};
+
+            Detail::OperationGuard guard{m_IsMutating};
 
             if (!m_FreeIndices.empty()) //Recycle free indices
             {
@@ -59,8 +67,10 @@ namespace Core::ECS
         }
         bool DestroyEntity(Entity entity)
         {
-            if (IsIterating() || !IsAlive(entity))
+            if (!CanModifyStructure() || !IsAlive(entity))
                 return false;
+
+            Detail::OperationGuard guard{m_IsMutating};
 
             m_Slots[entity.Index].Alive = false;
 
@@ -95,8 +105,10 @@ namespace Core::ECS
         template<typename T, typename... Args>
         T* EmplaceComponent(Entity entity, Args&&... args)
         {
-            if (IsIterating() || !IsAlive(entity))
+            if (!CanModifyStructure() || !IsAlive(entity))
                 return nullptr;
+
+            Detail::OperationGuard guard{m_IsMutating};
 
             auto& storage = GetOrCreateStorage<T>();
             return storage.Emplace(entity, std::forward<Args>(args)...);
@@ -104,20 +116,30 @@ namespace Core::ECS
         template<typename T>
         auto GetComponent(this auto& self, Entity entity)
         {
+            using Pointer = decltype(self.template FindStorage<T>()->Get(entity));
+
+            if (self.m_IsMutating)
+                return Pointer{nullptr};
+
             auto* storage = self.template FindStorage<T>();
             return storage ? storage->Get(entity) : nullptr;
         }
         template<typename T>
         bool HasComponent(Entity entity) const
         {
+            if (m_IsMutating)
+                return false;
+
             const auto* storage = FindStorage<T>();
             return storage && storage->Has(entity);
         }
         template<typename T>
         bool RemoveComponent(Entity entity)
         {
-            if (IsIterating())
+            if (!CanModifyStructure())
                 return false;
+
+            Detail::OperationGuard guard{m_IsMutating};
 
             auto* storage = FindStorage<T>();
             return storage ? storage->Remove(entity) : false;
@@ -130,6 +152,8 @@ namespace Core::ECS
             static_assert(IsUniqueTypes<std::remove_const_t<Components>...>(),
                 "Each component type may only appear once.");
 
+            if (self.m_IsMutating)
+                return;
             IterationGuard guard{self.m_IterationDepth};
 
             RunQuery(callback, self.template FindQueryStorage<Components>()...);
@@ -137,6 +161,8 @@ namespace Core::ECS
 
         [[nodiscard]]
         bool IsIterating() const noexcept { return m_IterationDepth != 0; }
+        [[nodiscard]]
+        bool CanModifyStructure() const noexcept { return !IsIterating() && !m_IsMutating; }
 
         Registry(const Registry&) = delete;
         Registry& operator=(const Registry&) = delete;
@@ -284,6 +310,6 @@ namespace Core::ECS
         std::vector<std::unique_ptr<IComponentStorage>> m_Storages;
 
         mutable std::size_t m_IterationDepth = 0;
-
+        bool m_IsMutating = false;
     };
 }
