@@ -13,6 +13,7 @@
 #include "ECS/EntityCommandBuffer.h"
 #include "ECS/Registry.h"
 #include "ECS/ComponentType.h"
+#include "ECS/OperationGuard.h"
 
 namespace Core::ECS
 {
@@ -44,6 +45,7 @@ namespace Core::ECS
             : m_Registry(registry), m_Commands(registry)
         {
         }
+        ~EditContext() { m_IsBusy = true; }
 
         template<typename T>
         ComponentHandle<T> GetComponent(Entity entity)
@@ -51,6 +53,11 @@ namespace Core::ECS
             static_assert(
                 std::is_same_v<T, std::remove_cvref_t<T>>,
                 "Use a plain component type.");
+
+            if (m_IsBusy)
+                return {};
+
+            Detail::OperationGuard guard{m_IsBusy};
 
             if (!IsVisible(entity))
                 return {};
@@ -118,6 +125,11 @@ namespace Core::ECS
                 std::is_same_v<T, std::remove_cvref_t<T>>,
                 "Use a plain component type.");
 
+            if (m_IsBusy)
+                return{};
+
+            Detail::OperationGuard guard{m_IsBusy};
+
             if (!IsVisible(entity) || HasComponent<T>(entity))
                 return {};
 
@@ -163,6 +175,11 @@ namespace Core::ECS
         template<typename T>
         bool RemoveComponent(Entity entity)
         {
+            if (m_IsBusy)
+                return false;
+
+            Detail::OperationGuard guard{m_IsBusy};
+
             if (!HasComponent<T>(entity))
                 return false;
 
@@ -190,6 +207,11 @@ namespace Core::ECS
 
         bool DestroyEntity(Entity entity)
         {
+            if (m_IsBusy)
+                return false;
+
+            Detail::OperationGuard guard{m_IsBusy};
+
             if (!IsVisible(entity))
                 return false;
 
@@ -223,8 +245,10 @@ namespace Core::ECS
 
         std::size_t Playback()
         {
-            if (m_Registry.IsIterating())
+            if (m_IsBusy || !m_Registry.CanModifyStructure())
                 return 0;
+
+            Detail::OperationGuard guard{m_IsBusy};
 
             // All context handles expire at this boundary.
             m_Entries.clear();
@@ -242,6 +266,8 @@ namespace Core::ECS
             return m_Registry.IsAlive(entity) &&
                    !m_Destroyed.contains(entity);
         }
+
+        bool m_IsBusy = false;
 
         Registry& m_Registry;
         EntityCommandBuffer m_Commands;

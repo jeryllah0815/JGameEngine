@@ -63,6 +63,31 @@ namespace
         }
     };
 
+    struct ReentrantEditComponent
+    {
+        static inline EditContext* Context = nullptr;
+        static inline Entity Target{};
+        static inline bool DestroyRejected = false;
+        static inline bool PlaybackRejected = false;
+
+        ReentrantEditComponent() = default;
+
+        ReentrantEditComponent(ReentrantEditComponent&&) noexcept
+        {
+            if (auto* context = std::exchange(Context, nullptr))
+            {
+                DestroyRejected =
+                    !context->DestroyEntity(Target);
+
+                PlaybackRejected =
+                    context->Playback() == 0;
+            }
+        }
+
+        ReentrantEditComponent&
+        operator=(ReentrantEditComponent&&) noexcept = default;
+    };
+
     void CheckStorage()
     {
         ComponentStorage<Position> storage;
@@ -1585,6 +1610,66 @@ namespace
             !registry.HasComponent<ReentrantComponent>(entity),
             "Destruction removes the component");
     }
+
+    void CheckEditContextReentrancy()
+    {
+        Registry registry;
+        EditContext edits{registry};
+
+        const Entity entity = registry.CreateEntity();
+
+        ReentrantEditComponent::Target = entity;
+        ReentrantEditComponent::DestroyRejected = false;
+        ReentrantEditComponent::PlaybackRejected = false;
+        ReentrantEditComponent::Context = &edits;
+
+        auto component =
+            edits.AddComponent<ReentrantEditComponent>(entity);
+
+        Check(
+            component.IsValid(),
+            "Outer addition returns a valid handle");
+
+        Check(
+            ReentrantEditComponent::DestroyRejected,
+            "Recursive destruction is rejected");
+
+        Check(
+            ReentrantEditComponent::PlaybackRejected,
+            "Recursive playback is rejected");
+
+        Check(
+            registry.IsAlive(entity),
+            "Entity survives recursive destruction attempt");
+
+        Check(
+            edits.PendingCount() == 1,
+            "Rejected callbacks preserve the pending addition");
+
+        Check(
+            edits.Playback() == 1,
+            "Normal playback commits the component");
+
+        Check(
+            !component.IsValid(),
+            "Playback expires the temporary handle");
+
+        Check(
+            registry.HasComponent<ReentrantEditComponent>(entity),
+            "Component exists after playback");
+
+        Check(
+            edits.DestroyEntity(entity),
+            "Context accepts operations after playback");
+
+        Check(
+            edits.Playback() == 1,
+            "Later destruction commits successfully");
+
+        Check(
+            !registry.IsAlive(entity),
+            "Entity is destroyed");
+    }
 }
 
 int main()
@@ -1624,5 +1709,7 @@ int main()
     CheckCachedEditHandleLifetime();
 
     CheckReentrantConstruction();
+    CheckEditContextReentrancy();
+
     std::cout << "ECS regression checks passed\n";
 }
