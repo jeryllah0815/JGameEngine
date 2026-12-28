@@ -38,12 +38,14 @@ namespace Core::ECS
     public:
         ComponentHandle() = default;
 
+        [[nodiscard]]
         T* Get() const
         {
             auto entry = m_Entry.lock();
             return entry ? entry->Resolve() : nullptr;
         }
 
+        [[nodiscard]]
         bool IsValid() const
         {
             return Get() != nullptr;

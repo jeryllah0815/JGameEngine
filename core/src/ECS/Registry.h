@@ -61,7 +61,8 @@ namespace Core::ECS
 
             return {index, 1};
         }
-        bool IsAlive(Entity entity) const
+        [[nodiscard]]
+        bool IsAlive(Entity entity) const noexcept
         {
             if (entity.Index == 0 || entity.Index >= m_Slots.size())
                 return false;
@@ -119,6 +120,7 @@ namespace Core::ECS
             return storage.Emplace(entity, std::forward<Args>(args)...);
         }
         template<typename T>
+        [[nodiscard]]
         auto GetComponent(this auto& self, Entity entity)
         {
             using Pointer = decltype(self.template FindStorage<T>()->Get(entity));
@@ -130,6 +132,7 @@ namespace Core::ECS
             return storage ? storage->Get(entity) : nullptr;
         }
         template<typename T>
+        [[nodiscard]]
         bool HasComponent(Entity entity) const
         {
             if (m_IsMutating)
@@ -181,7 +184,7 @@ namespace Core::ECS
             explicit IterationGuard(std::size_t& depth) noexcept
                 : m_Depth(depth) { ++m_Depth; }
 
-            ~IterationGuard() { --m_Depth; }
+            ~IterationGuard() noexcept { --m_Depth; }
             IterationGuard(const IterationGuard&) = delete;
             IterationGuard& operator=(const IterationGuard&) = delete;
         private:

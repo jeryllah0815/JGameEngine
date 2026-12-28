@@ -4,6 +4,7 @@
 #include "ECS/Fixtures/Position.h"
 #include "ECS/Fixtures/Velocity.h"
 #include "ECS/Registry.h"
+#include "ECS/Entity.h"
 
 namespace Tests::ECS::Fixtures::Systems
 {

@@ -1,6 +1,8 @@
 #include "ECS/Registry.h"
+#include "ECS/Entity.h"
 #include "ECS/ComponentType.h"
 #include "ECS/Storage/ComponentStorage.h"
+#include "ECS/Storage/IComponentStorage.h"
 #include "ECS/Editing/EditContext.h"
 #include "ECS/Editing/ComponentHandle.h"
 #include "ECS/Commands/EntityCommandBuffer.h"
@@ -11,6 +13,7 @@
 #include "ECS/Fixtures/Acceleration.h"
 #include "ECS/Fixtures/MotionSystems.h"
 
+#include <cstddef>
 #include <cstdlib>
 #include <cstdint>
 #include <functional>

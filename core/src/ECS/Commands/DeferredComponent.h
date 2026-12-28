@@ -25,12 +25,14 @@ namespace Core::ECS
     public:
         DeferredComponent() = default;
 
+        [[nodiscard]]
         T* Get() const noexcept
         {
             auto value = m_Value.lock();
             return value.get();
         }
 
+        [[nodiscard]]
         bool IsValid() const noexcept
         {
             return !m_Value.expired();

@@ -73,7 +73,7 @@ namespace Core::ECS
         }
 
         template<typename T>
-        [[nodiscard]] DeferredComponent<T> AddComponent(Entity entity)
+        DeferredComponent<T> AddComponent(Entity entity)
         {
             return AddComponent<T>(entity, T{});
         }
@@ -146,6 +146,7 @@ namespace Core::ECS
             return true;
         }
 
+        [[nodiscard]]
         std::size_t PendingCount() const noexcept
         {
             return m_Pending.size();

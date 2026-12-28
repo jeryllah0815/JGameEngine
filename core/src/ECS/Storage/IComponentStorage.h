@@ -11,6 +11,7 @@ namespace Core::ECS
         virtual ~IComponentStorage() = default;
 
         virtual bool Remove(Entity entity) = 0;
+        [[nodiscard]]
         virtual StorageMemoryUsage GetMemoryUsage() const noexcept = 0;
     };
 }

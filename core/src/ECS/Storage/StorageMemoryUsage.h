@@ -17,11 +17,13 @@ namespace Core::ECS
         std::size_t UsedBytes = 0;
         std::size_t ReservedBytes = 0;
 
+        [[nodiscard]]
         std::size_t GetUnusedBytes() const noexcept
         {
             return ReservedBytes - UsedBytes;
         }
 
+        [[nodiscard]]
         double GetUtilization() const noexcept
         {
             if (ReservedBytes == 0)

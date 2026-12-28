@@ -92,22 +92,26 @@ namespace Core::ECS
             return true;
         }
 
-        auto Get(this auto& self, Entity entity)
+        [[nodiscard]]
+        auto Get(this auto& self, Entity entity) noexcept
         {
             const Index dense = self.FindDenseIndex(entity);
             return dense == InvalidIndex ? nullptr : std::addressof(self.m_DenseComponents[dense]);
         }
 
-        bool Has(Entity entity) const
+        [[nodiscard]]
+        bool Has(Entity entity) const noexcept
         {
             return FindDenseIndex(entity) != InvalidIndex;
         }
 
+        [[nodiscard]]
         std::size_t Size() const noexcept
         {
             return m_DenseComponents.size();
         }
 
+        [[nodiscard]]
         StorageMemoryUsage GetMemoryUsage() const noexcept override
         {
             StorageMemoryUsage usage{};
@@ -144,7 +148,7 @@ namespace Core::ECS
             }
         }
     private:
-        Index FindDenseIndex(Entity entity) const
+        Index FindDenseIndex(Entity entity) const noexcept
         {
             if (entity.Index >= m_Sparse.size())
                 return InvalidIndex;

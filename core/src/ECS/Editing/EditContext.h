@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstddef>
-#include <functional>
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
@@ -42,34 +41,6 @@ namespace Core::ECS
             TrackedComponent,
             EntityHash
         >;
-
-        auto FindEntry(this auto& self, const ComponentKey& key)
-        {
-            const auto [first, last] = self.m_Entries.equal_range(key.Target);
-
-            for (auto it = first; it != last; ++it)
-            {
-                if (it->second.Type == key.Type)
-                    return it;
-            }
-
-            return self.m_Entries.end();
-        }
-
-        std::pair<EntryMap::iterator, bool> TryEntry(const ComponentKey& key)
-        {
-            auto it = FindEntry(key);
-
-            if (it != m_Entries.end())
-                return {it, false};
-
-            return {
-                m_Entries.emplace(
-                    key.Target,
-                    TrackedComponent{key.Type, nullptr}),
-                true
-            };
-        }
     public:
         explicit EditContext(Registry& registry)
             : m_Registry(registry), m_Commands(registry)
@@ -78,6 +49,7 @@ namespace Core::ECS
         ~EditContext() { m_IsBusy = true; }
 
         template<typename T>
+        [[nodiscard]]
         ComponentHandle<T> GetComponent(Entity entity)
         {
             if (m_IsBusy)
@@ -114,6 +86,7 @@ namespace Core::ECS
         }
 
         template<typename T>
+        [[nodiscard]]
         bool HasComponent(Entity entity) const
         {
             if (!IsVisible(entity))
@@ -269,6 +242,7 @@ namespace Core::ECS
             return true;
         }
 
+        [[nodiscard]]
         std::size_t PendingCount() const noexcept
         {
             return m_Commands.PendingCount();
@@ -293,11 +267,40 @@ namespace Core::ECS
         EditContext(EditContext&&) = delete;
         EditContext& operator=(EditContext&&) = delete;
     private:
+        auto FindEntry(this auto& self, const ComponentKey& key)
+        {
+            const auto [first, last] = self.m_Entries.equal_range(key.Target);
+
+            for (auto it = first; it != last; ++it)
+            {
+                if (it->second.Type == key.Type)
+                    return it;
+            }
+
+            return self.m_Entries.end();
+        }
+
+        std::pair<EntryMap::iterator, bool> TryEntry(const ComponentKey& key)
+        {
+            auto it = FindEntry(key);
+
+            if (it != m_Entries.end())
+                return {it, false};
+
+            return {
+                m_Entries.emplace(
+                    key.Target,
+                    TrackedComponent{key.Type, nullptr}),
+                true
+            };
+        }
+
         bool IsVisible(Entity entity) const
         {
             return m_Registry.IsAlive(entity) &&
-                   !m_Destroyed.contains(entity);
+            !m_Destroyed.contains(entity);
         }
+    private:
 
         bool m_IsBusy = false;
 
