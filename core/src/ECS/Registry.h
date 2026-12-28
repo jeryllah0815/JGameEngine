@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "ECS/ComponentType.h"
-#include "ECS/Detail/OperationGuard.h"
+#include "ECS/Utility/OperationGuard.h"
 #include "ECS/Entity.h"
 #include "ECS/Storage/ComponentStorage.h"
 #include "ECS/Storage/IComponentStorage.h"
@@ -37,7 +37,7 @@ namespace Core::ECS
             if (!CanModifyStructure())
                 return {};
 
-            Detail::OperationGuard guard{m_IsMutating};
+            Utility::OperationGuard guard{m_IsMutating};
 
             if (!m_FreeIndices.empty()) //Recycle free indices
             {
@@ -75,7 +75,7 @@ namespace Core::ECS
             if (!CanModifyStructure() || !IsAlive(entity))
                 return false;
 
-            Detail::OperationGuard guard{m_IsMutating};
+            Utility::OperationGuard guard{m_IsMutating};
 
             m_Slots[entity.Index].Alive = false;
 
@@ -113,7 +113,7 @@ namespace Core::ECS
             if (!CanModifyStructure() || !IsAlive(entity))
                 return nullptr;
 
-            Detail::OperationGuard guard{m_IsMutating};
+            Utility::OperationGuard guard{m_IsMutating};
 
             auto& storage = GetOrCreateStorage<T>();
             return storage.Emplace(entity, std::forward<Args>(args)...);
@@ -144,7 +144,7 @@ namespace Core::ECS
             if (!CanModifyStructure())
                 return false;
 
-            Detail::OperationGuard guard{m_IsMutating};
+            Utility::OperationGuard guard{m_IsMutating};
 
             auto* storage = FindStorage<T>();
             return storage ? storage->Remove(entity) : false;

@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
-#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -11,7 +10,7 @@
 #include "ECS/Commands/EntityCommandBuffer.h"
 #include "ECS/ComponentType.h"
 #include "ECS/Detail/EditEntry.h"
-#include "ECS/Detail/OperationGuard.h"
+#include "ECS/Utility/OperationGuard.h"
 #include "ECS/Editing/ComponentHandle.h"
 #include "ECS/Entity.h"
 #include "ECS/Registry.h"
@@ -81,14 +80,10 @@ namespace Core::ECS
         template<typename T>
         ComponentHandle<T> GetComponent(Entity entity)
         {
-            static_assert(
-                std::is_same_v<T, std::remove_cvref_t<T>>,
-                "Use a plain component type.");
-
             if (m_IsBusy)
                 return {};
 
-            Detail::OperationGuard guard{m_IsBusy};
+            Utility::OperationGuard guard{m_IsBusy};
 
             if (!IsVisible(entity))
                 return {};
@@ -121,10 +116,6 @@ namespace Core::ECS
         template<typename T>
         bool HasComponent(Entity entity) const
         {
-            static_assert(
-                std::is_same_v<T, std::remove_cvref_t<T>>,
-                "Use a plain component type.");
-
             if (!IsVisible(entity))
                 return false;
 
@@ -151,14 +142,10 @@ namespace Core::ECS
         template<typename T>
         ComponentHandle<T> AddComponent(Entity entity, T component)
         {
-            static_assert(
-                std::is_same_v<T, std::remove_cvref_t<T>>,
-                "Use a plain component type.");
-
             if (m_IsBusy)
                 return{};
 
-            Detail::OperationGuard guard{m_IsBusy};
+            Utility::OperationGuard guard{m_IsBusy};
 
             if (!IsVisible(entity) || HasComponent<T>(entity))
                 return {};
@@ -207,7 +194,7 @@ namespace Core::ECS
             if (m_IsBusy)
                 return false;
 
-            Detail::OperationGuard guard{m_IsBusy};
+            Utility::OperationGuard guard{m_IsBusy};
 
             if (!HasComponent<T>(entity))
                 return false;
@@ -239,7 +226,7 @@ namespace Core::ECS
             if (m_IsBusy)
                 return false;
 
-            Detail::OperationGuard guard{m_IsBusy};
+            Utility::OperationGuard guard{m_IsBusy};
 
             if (!IsVisible(entity))
                 return false;
@@ -271,7 +258,7 @@ namespace Core::ECS
             if (m_IsBusy)
                 return false;
 
-            Detail::OperationGuard guard{m_IsBusy};
+            Utility::OperationGuard guard{m_IsBusy};
 
             if (!m_Commands.Reserve(commandCount))
                 return false;
@@ -292,7 +279,7 @@ namespace Core::ECS
             if (m_IsBusy || !m_Commands.CanPlayback())
                 return 0;
 
-            Detail::OperationGuard guard{m_IsBusy};
+            Utility::OperationGuard guard{m_IsBusy};
 
             // All context handles expire at this boundary.
             m_Entries.clear();

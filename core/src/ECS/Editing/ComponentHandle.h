@@ -1,10 +1,9 @@
 #pragma once
 
-#include <cassert>
-#include <cstdlib>
 #include <memory>
 
 #include "ECS/Detail/EditEntry.h"
+#include "ECS/Utility/ComponentAccess.h"
 
 namespace Core::ECS
 {
@@ -57,14 +56,7 @@ namespace Core::ECS
 
         T* operator->() const
         {
-            T* value = Get();
-
-            assert(value && "Accessing an invalid component handle");
-
-            if (!value)
-                std::abort();
-
-            return value;
+            return Utility::RequireComponent(Get());
         }
 
         T& operator*() const

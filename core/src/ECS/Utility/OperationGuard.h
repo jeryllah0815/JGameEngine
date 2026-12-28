@@ -1,6 +1,6 @@
 #pragma once
 
-namespace Core::ECS::Detail
+namespace Core::ECS::Utility
 {
     class OperationGuard
     {

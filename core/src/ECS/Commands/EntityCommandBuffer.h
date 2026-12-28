@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "ECS/Commands/DeferredComponent.h"
-#include "ECS/Detail/OperationGuard.h"
+#include "ECS/Utility/OperationGuard.h"
 #include "ECS/Entity.h"
 #include "ECS/Registry.h"
 
@@ -42,7 +42,7 @@ namespace Core::ECS
             if (m_IsRecording)
                 return;
 
-            Detail::OperationGuard guard{m_IsRecording};
+            Utility::OperationGuard guard{m_IsRecording};
 
             m_Pending.emplace_back(
                 [entity](Registry& registry)
@@ -58,7 +58,7 @@ namespace Core::ECS
             if (m_IsRecording)
                 return {};
 
-            Detail::OperationGuard guard{m_IsRecording};
+            Utility::OperationGuard guard{m_IsRecording};
 
             auto value = std::make_shared<T>(std::move(component));
             DeferredComponent<T> handle{value};
@@ -84,7 +84,7 @@ namespace Core::ECS
             if (m_IsRecording)
                 return;
 
-            Detail::OperationGuard guard{m_IsRecording};
+            Utility::OperationGuard guard{m_IsRecording};
 
             m_Pending.emplace_back(
                 [entity](Registry& registry)
@@ -100,7 +100,7 @@ namespace Core::ECS
             if (m_IsRecording)
                 return;
 
-            Detail::OperationGuard guard{m_IsRecording};
+            Utility::OperationGuard guard{m_IsRecording};
 
             m_Pending.emplace_back(
                 [... values = std::move(components)]
@@ -139,7 +139,7 @@ namespace Core::ECS
             if (m_IsRecording || m_IsPlaying)
                 return false;
 
-            Detail::OperationGuard guard{m_IsRecording};
+            Utility::OperationGuard guard{m_IsRecording};
 
             m_Pending.reserve(commandCount);
             m_Playing.reserve(commandCount);
@@ -164,7 +164,7 @@ namespace Core::ECS
             if (!CanPlayback() ||m_Pending.empty())
                 return 0;
 
-            Detail::OperationGuard guard{m_IsPlaying};
+            Utility::OperationGuard guard{m_IsPlaying};
 
             m_Playing.swap(m_Pending);
 
