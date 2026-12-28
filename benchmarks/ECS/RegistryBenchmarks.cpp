@@ -1030,6 +1030,69 @@ namespace
         sparseMixed.Print("lookup_half_missing_sparse");
         mapMixed.Print("lookup_half_missing_map");
     }
+
+    void RunBulkEditDestroyCase(std::size_t count)
+    {
+        Timings timings;
+
+        for (std::size_t sample = 0;
+            sample < WarmupCount + SampleCount;
+            ++sample)
+        {
+            Registry registry;
+            EditContext edits{registry};
+
+            std::vector<Entity> entities;
+            entities.reserve(count);
+
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                const Entity entity = registry.CreateEntity();
+                entities.push_back(entity);
+
+                Require(
+                    registry.EmplaceComponent<BenchPosition>(entity)
+                        != nullptr,
+                    "Benchmark component added");
+
+                Require(
+                    edits.GetComponent<BenchPosition>(entity).IsValid(),
+                    "Benchmark entry tracked");
+            }
+
+            auto destroy = [&]
+            {
+                for (Entity entity : entities)
+                {
+                    Require(
+                        edits.DestroyEntity(entity),
+                        "Destruction recorded");
+                }
+            };
+
+            if (sample < WarmupCount)
+                destroy();
+            else
+                timings.Record(destroy);
+
+            Require(
+                edits.Playback() == count,
+                "All destruction commands applied");
+
+            for (Entity entity : entities)
+            {
+                Require(
+                    !registry.IsAlive(entity),
+                    "Entity destroyed");
+            }
+        }
+
+        std::cout
+            << "bulk_edit_destroy_entities=" << count
+            << '\n';
+
+        timings.Print("edit_record_bulk_destroy");
+    }
 }
 
 int main()
@@ -1046,8 +1109,7 @@ int main()
     std::cout << std::fixed << std::setprecision(3);
     std::cout << std::unitbuf;
 
-    for (const std::size_t count :
-        {1000u, 10000u, 100000u})
+    for (const std::size_t count : {1000u, 10000u, 100000u})
     {
         for (const std::size_t percent : {1u, 10u, 100u})
             RunCase(count, percent);
@@ -1061,9 +1123,13 @@ int main()
 
     RunRareComponentMemoryCase();
 
-    for (const std::size_t count :
-     {100u, 1000u, 10000u})
+    for (const std::size_t count : {100u, 1000u, 10000u})
     {
         RunEditCase(count);
+    }
+
+    for (const std::size_t count : {1000u, 4000u, 8000u})
+    {
+        RunBulkEditDestroyCase(count);
     }
 }

@@ -1834,6 +1834,83 @@ namespace
             !registry.HasComponent<Position>(entity),
             "Unplayed component was never committed");
     }
+
+    void CheckGroupedEditEntries()
+    {
+        Registry registry;
+        EditContext edits{registry};
+
+        const Entity horse = registry.CreateEntity();
+        const Entity tree = registry.CreateEntity();
+
+        registry.EmplaceComponent<Position>(
+            horse, Position{1.0f, 2.0f});
+
+        registry.EmplaceComponent<Velocity>(
+            horse, Velocity{3.0f, 4.0f});
+
+        registry.EmplaceComponent<Position>(
+            tree, Position{5.0f, 6.0f});
+
+        auto position = edits.GetComponent<Position>(horse);
+        auto velocity = edits.GetComponent<Velocity>(horse);
+        auto treePosition = edits.GetComponent<Position>(tree);
+
+        Check(
+            position && velocity && treePosition,
+            "Different grouped components resolve");
+
+        Check(
+            edits.RemoveComponent<Position>(horse),
+            "Remove one grouped component");
+
+        Check(
+            !position && velocity,
+            "Removal only expires matching handles");
+
+        Check(
+            !edits.HasComponent<Position>(horse),
+            "Removal marker hides position");
+
+        auto replacement = edits.AddComponent(
+            horse, Position{7.0f, 8.0f});
+
+        Check(
+            replacement && replacement->X == 7.0f,
+            "Re-add replaces removal marker");
+
+        Check(
+            edits.DestroyEntity(horse),
+            "Destroy grouped entity");
+
+        Check(
+            !replacement && !velocity,
+            "Destroy expires every handle for that entity");
+
+        Check(
+            treePosition && treePosition->X == 5.0f,
+            "Destroy preserves other entity entries");
+
+        Check(
+            registry.IsAlive(horse),
+            "Destruction remains deferred");
+
+        Check(
+            !edits.GetComponent<Position>(horse),
+            "Destroyed entity stays hidden");
+
+        Check(
+            edits.Playback() == 3,
+            "Remove, add and destroy execute in order");
+
+        Check(
+            !registry.IsAlive(horse) && registry.IsAlive(tree),
+            "Only target entity destroyed");
+
+        Check(
+            !treePosition,
+            "Playback expires remaining context handles");
+    }
 }
 
 int main()
@@ -1876,6 +1953,7 @@ int main()
     CheckEditContextReentrancy();
     CheckCommandBufferReentrancy();
     CheckDeferredHandleAccess();
+    CheckGroupedEditEntries();
 
     std::cout << "ECS regression checks passed\n";
 }

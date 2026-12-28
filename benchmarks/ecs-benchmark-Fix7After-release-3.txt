@@ -1,0 +1,137 @@
+﻿Assertions disabled. Confirm Release optimization in the build log.
+entities=1000, velocity_percent=1, matches=10, checksum=500600
+sparse, median_us=0.100, p95_us=0.100
+unordered_map, median_us=0.100, p95_us=0.200
+entities=1000, velocity_percent=10, matches=100, checksum=510500
+sparse, median_us=0.300, p95_us=0.400
+unordered_map, median_us=0.900, p95_us=1.000
+entities=1000, velocity_percent=100, matches=1000, checksum=609500
+sparse, median_us=2.700, p95_us=3.300
+unordered_map, median_us=10.100, p95_us=13.800
+operation_entities=1000, checksum=55169840
+insert_fresh_sparse, median_us=42.200, p95_us=104.400
+insert_fresh_map, median_us=85.550, p95_us=186.400
+lookup_hit_sparse, median_us=4.800, p95_us=6.600
+lookup_hit_map, median_us=8.700, p95_us=18.200
+remove_half_sparse, median_us=4.400, p95_us=5.500
+remove_half_map, median_us=21.700, p95_us=27.200
+lookup_half_missing_sparse, median_us=5.100, p95_us=14.300
+lookup_half_missing_map, median_us=6.300, p95_us=23.900
+reuse_entities=1000
+stage=empty, components=0, sparse_size=0, sparse_capacity=0, entity_capacity=0, component_capacity=0, used_bytes=0, reserved_bytes=0, unused_bytes=0, utilization_percent=0.000
+stage=filled, components=1000, sparse_size=1001, sparse_capacity=1284, entity_capacity=1066, component_capacity=1066, used_bytes=20004, reserved_bytes=22192, unused_bytes=2188, utilization_percent=90.141
+stage=emptied, components=0, sparse_size=1001, sparse_capacity=1284, entity_capacity=1066, component_capacity=1066, used_bytes=4004, reserved_bytes=22192, unused_bytes=18188, utilization_percent=18.043
+stage=refilled, components=1000, sparse_size=1001, sparse_capacity=1284, entity_capacity=1066, component_capacity=1066, used_bytes=20004, reserved_bytes=22192, unused_bytes=2188, utilization_percent=90.141
+remove_all_direct_sparse, median_us=1.950, p95_us=4.300
+refill_direct_sparse, median_us=3.450, p95_us=8.600
+reuse_checksum=55055000
+lookup_count=1000, hits=1000, checksum=500500
+direct_storage, median_us=1.950, p95_us=2.600
+registry, median_us=4.700, p95_us=5.800
+map, median_us=12.550, p95_us=18.500
+lookup_count=1000, hits=500, checksum=250000
+direct_storage, median_us=9.400, p95_us=11.100
+registry, median_us=15.200, p95_us=18.300
+map, median_us=23.650, p95_us=28.900
+entities=10000, velocity_percent=1, matches=100, checksum=50006000
+sparse, median_us=0.300, p95_us=0.400
+unordered_map, median_us=1.100, p95_us=1.400
+entities=10000, velocity_percent=10, matches=1000, checksum=50105000
+sparse, median_us=2.400, p95_us=3.100
+unordered_map, median_us=8.000, p95_us=14.900
+entities=10000, velocity_percent=100, matches=10000, checksum=51095000
+sparse, median_us=56.950, p95_us=129.100
+unordered_map, median_us=274.750, p95_us=960.500
+operation_entities=10000, checksum=5468211100
+insert_fresh_sparse, median_us=430.850, p95_us=926.200
+insert_fresh_map, median_us=1436.900, p95_us=2226.900
+lookup_hit_sparse, median_us=56.300, p95_us=139.700
+lookup_hit_map, median_us=297.650, p95_us=482.800
+remove_half_sparse, median_us=62.650, p95_us=81.600
+remove_half_map, median_us=373.600, p95_us=762.500
+lookup_half_missing_sparse, median_us=152.600, p95_us=497.800
+lookup_half_missing_map, median_us=352.200, p95_us=744.900
+reuse_entities=10000
+stage=empty, components=0, sparse_size=0, sparse_capacity=0, entity_capacity=0, component_capacity=0, used_bytes=0, reserved_bytes=0, unused_bytes=0, utilization_percent=0.000
+stage=filled, components=10000, sparse_size=10001, sparse_capacity=12457, entity_capacity=12138, component_capacity=12138, used_bytes=200004, reserved_bytes=244036, unused_bytes=44032, utilization_percent=81.957
+stage=emptied, components=0, sparse_size=10001, sparse_capacity=12457, entity_capacity=12138, component_capacity=12138, used_bytes=40004, reserved_bytes=244036, unused_bytes=204032, utilization_percent=16.393
+stage=refilled, components=10000, sparse_size=10001, sparse_capacity=12457, entity_capacity=12138, component_capacity=12138, used_bytes=200004, reserved_bytes=244036, unused_bytes=44032, utilization_percent=81.957
+remove_all_direct_sparse, median_us=78.800, p95_us=707.200
+refill_direct_sparse, median_us=84.900, p95_us=882.500
+reuse_checksum=5500550000
+lookup_count=10000, hits=10000, checksum=50005000
+direct_storage, median_us=31.400, p95_us=53.500
+registry, median_us=59.600, p95_us=164.500
+map, median_us=307.950, p95_us=1169.300
+lookup_count=10000, hits=5000, checksum=25000000
+direct_storage, median_us=99.900, p95_us=153.800
+registry, median_us=160.450, p95_us=377.800
+map, median_us=297.950, p95_us=399.400
+entities=100000, velocity_percent=1, matches=1000, checksum=5000060000
+sparse, median_us=3.600, p95_us=7.600
+unordered_map, median_us=8.450, p95_us=22.200
+entities=100000, velocity_percent=10, matches=10000, checksum=5001050000
+sparse, median_us=91.700, p95_us=176.000
+unordered_map, median_us=300.650, p95_us=485.300
+entities=100000, velocity_percent=100, matches=100000, checksum=5010950000
+sparse, median_us=632.900, p95_us=1654.400
+unordered_map, median_us=6879.750, p95_us=12419.600
+operation_entities=100000, checksum=548455724740
+insert_fresh_sparse, median_us=4093.350, p95_us=6271.100
+insert_fresh_map, median_us=16126.200, p95_us=20209.800
+lookup_hit_sparse, median_us=1130.800, p95_us=2222.900
+lookup_hit_map, median_us=3365.250, p95_us=5410.500
+remove_half_sparse, median_us=994.300, p95_us=1798.200
+remove_half_map, median_us=6131.900, p95_us=9987.000
+lookup_half_missing_sparse, median_us=1931.700, p95_us=2951.800
+lookup_half_missing_map, median_us=4285.150, p95_us=6547.600
+reuse_entities=100000
+stage=empty, components=0, sparse_size=0, sparse_capacity=0, entity_capacity=0, component_capacity=0, used_bytes=0, reserved_bytes=0, unused_bytes=0, utilization_percent=0.000
+stage=filled, components=100000, sparse_size=100001, sparse_capacity=101182, entity_capacity=138255, component_capacity=138255, used_bytes=2000004, reserved_bytes=2616808, unused_bytes=616804, utilization_percent=76.429
+stage=emptied, components=0, sparse_size=100001, sparse_capacity=101182, entity_capacity=138255, component_capacity=138255, used_bytes=400004, reserved_bytes=2616808, unused_bytes=2216804, utilization_percent=15.286
+stage=refilled, components=100000, sparse_size=100001, sparse_capacity=101182, entity_capacity=138255, component_capacity=138255, used_bytes=2000004, reserved_bytes=2616808, unused_bytes=616804, utilization_percent=76.429
+remove_all_direct_sparse, median_us=1189.450, p95_us=1999.600
+refill_direct_sparse, median_us=984.950, p95_us=2201.800
+reuse_checksum=550005500000
+lookup_count=100000, hits=100000, checksum=5000050000
+direct_storage, median_us=746.800, p95_us=1296.200
+registry, median_us=1290.200, p95_us=2564.300
+map, median_us=3728.800, p95_us=5987.900
+lookup_count=100000, hits=50000, checksum=2500000000
+direct_storage, median_us=1245.800, p95_us=2006.200
+registry, median_us=2047.250, p95_us=3302.800
+map, median_us=4552.700, p95_us=6860.700
+stage=one_high_index_component, components=1, sparse_size=1000001, sparse_capacity=1000001, entity_capacity=1, component_capacity=1, used_bytes=4000020, reserved_bytes=4000020, unused_bytes=0, utilization_percent=100.000
+edit_entities=100
+edit_record_add, median_us=32.750, p95_us=45.900
+edit_get_pending, median_us=14.000, p95_us=16.800
+edit_playback, median_us=17.400, p95_us=23.600
+registry_get, median_us=0.500, p95_us=0.700
+edit_get_first, median_us=23.250, p95_us=27.900
+edit_get_repeat, median_us=11.300, p95_us=13.500
+edit_has_first, median_us=3.800, p95_us=4.500
+edit_cached_handle_get, median_us=2.600, p95_us=3.100
+edit_entities=1000
+edit_record_add, median_us=329.900, p95_us=475.700
+edit_get_pending, median_us=155.200, p95_us=238.800
+edit_playback, median_us=153.700, p95_us=216.700
+registry_get, median_us=5.000, p95_us=7.300
+edit_get_first, median_us=233.700, p95_us=312.800
+edit_get_repeat, median_us=125.600, p95_us=211.400
+edit_has_first, median_us=37.400, p95_us=44.300
+edit_cached_handle_get, median_us=25.900, p95_us=31.000
+edit_entities=10000
+edit_record_add, median_us=3798.900, p95_us=5640.300
+edit_get_pending, median_us=2265.250, p95_us=3637.000
+edit_playback, median_us=1468.450, p95_us=2466.000
+registry_get, median_us=65.050, p95_us=84.200
+edit_get_first, median_us=2915.650, p95_us=4549.100
+edit_get_repeat, median_us=1697.250, p95_us=3160.200
+edit_has_first, median_us=372.700, p95_us=601.100
+edit_cached_handle_get, median_us=264.400, p95_us=648.400
+bulk_edit_destroy_entities=1000
+edit_record_bulk_destroy, median_us=217.150, p95_us=1098.700
+bulk_edit_destroy_entities=4000
+edit_record_bulk_destroy, median_us=909.100, p95_us=1657.900
+bulk_edit_destroy_entities=8000
+edit_record_bulk_destroy, median_us=1843.500, p95_us=3057.800

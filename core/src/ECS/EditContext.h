@@ -23,23 +23,47 @@ namespace Core::ECS
         {
             Entity Target;
             ComponentTypeID Type;
-
-            bool operator==(const ComponentKey&) const = default;
         };
 
-        struct ComponentKeyHash
+        struct TrackedComponent
         {
-            std::size_t operator()(const ComponentKey& key) const noexcept
-            {
-                const auto entityHash = EntityHash{}(key.Target);
-                const auto typeHash = std::hash<ComponentTypeID>{}(key.Type);
-
-                return entityHash ^
-                    (typeHash + std::size_t{0x9e3779b9u} +
-                     (entityHash << 6u) + (entityHash >> 2u));
-            }
+            ComponentTypeID Type;
+            std::shared_ptr<Detail::EditEntryBase> Entry;
         };
 
+        using EntryMap = std::unordered_multimap<
+            Entity,
+            TrackedComponent,
+            EntityHash
+        >;
+
+        auto FindEntry(this auto& self, const ComponentKey& key)
+        {
+            const auto [first, last] = self.m_Entries.equal_range(key.Target);
+
+            for (auto it = first; it != last; ++it)
+            {
+                if (it->second.Type == key.Type)
+                    return it;
+            }
+
+            return self.m_Entries.end();
+        }
+
+        std::pair<EntryMap::iterator, bool> TryEntry(const ComponentKey& key)
+        {
+            auto it = FindEntry(key);
+
+            if (it != m_Entries.end())
+                return {it, false};
+
+            return {
+                m_Entries.emplace(
+                    key.Target,
+                    TrackedComponent{key.Type, nullptr}),
+                true
+            };
+        }
     public:
         explicit EditContext(Registry& registry)
             : m_Registry(registry), m_Commands(registry)
@@ -64,14 +88,14 @@ namespace Core::ECS
 
             const ComponentKey key{entity, GetComponentTypeID<T>()};
 
-            if (auto it = m_Entries.find(key); it != m_Entries.end())
+            if (auto it = FindEntry(key); it != m_Entries.end())
             {
-                if (!it->second)
+                if (!it->second.Entry)
                     return {};
 
                 return ComponentHandle<T>{
                     std::static_pointer_cast<Detail::EditEntry<T>>(
-                        it->second)
+                        it->second.Entry)
                 };
             }
 
@@ -82,7 +106,7 @@ namespace Core::ECS
                 std::make_shared<Detail::EditEntry<T>>(
                     m_Registry, entity);
 
-            m_Entries.emplace(key, entry);
+            m_Entries.emplace(entity, TrackedComponent{key.Type, entry});
 
             return ComponentHandle<T>{entry};
         }
@@ -102,15 +126,14 @@ namespace Core::ECS
                 GetComponentTypeID<T>()
             };
 
-            if (auto it = m_Entries.find(key);
-                it != m_Entries.end())
+            if (auto it = FindEntry(key); it != m_Entries.end())
             {
-                if (!it->second)
+                if (!it->second.Entry)
                     return false;
 
                 const auto entry =
                     std::static_pointer_cast<Detail::EditEntry<T>>(
-                        it->second);
+                        it->second.Entry);
 
                 return entry->Resolve() != nullptr;
             }
@@ -143,8 +166,7 @@ namespace Core::ECS
                     m_Registry,
                     entity);
 
-            auto [it, inserted] =
-                m_Entries.try_emplace(key, nullptr);
+            auto [it, inserted] = TryEntry(key);
 
             try
             {
@@ -162,7 +184,7 @@ namespace Core::ECS
             }
 
             entry->IsPending = true;
-            it->second = entry;
+            it->second.Entry = entry;
 
             return ComponentHandle<T>{entry};
         }
@@ -184,7 +206,7 @@ namespace Core::ECS
                 return false;
 
             const ComponentKey key{entity, GetComponentTypeID<T>()};
-            auto [it, inserted] = m_Entries.try_emplace(key, nullptr);
+            auto [it, inserted] = TryEntry(key);
 
             try
             {
@@ -200,7 +222,7 @@ namespace Core::ECS
 
             // Releases the old entry, expiring its handles.
             // Null marks the component as removed in this view.
-            it->second.reset();
+            it->second.Entry.reset();
 
             return true;
         }
@@ -228,12 +250,7 @@ namespace Core::ECS
                 throw;
             }
 
-            std::erase_if(
-                m_Entries,
-                [entity](const auto& pair)
-                {
-                    return pair.first.Target == entity;
-                });
+            m_Entries.erase(entity);
 
             return true;
         }
@@ -272,11 +289,7 @@ namespace Core::ECS
         Registry& m_Registry;
         EntityCommandBuffer m_Commands;
 
-        std::unordered_map<
-            ComponentKey,
-            std::shared_ptr<Detail::EditEntryBase>,
-            ComponentKeyHash
-        > m_Entries;
+        EntryMap m_Entries;
 
         std::unordered_set<Entity, EntityHash> m_Destroyed;
     };
