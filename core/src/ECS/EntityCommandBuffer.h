@@ -8,6 +8,7 @@
 
 #include "ECS/Entity.h"
 #include "ECS/Registry.h"
+#include "ECS/OperationGuard.h"
 
 namespace Core::ECS
 {
@@ -42,8 +43,22 @@ namespace Core::ECS
         {
         }
 
+        ~EntityCommandBuffer()
+        {
+            m_IsRecording = true;
+            m_IsPlaying = true;
+
+            m_Pending.clear();
+            m_Playing.clear();
+        }
+
         void DestroyEntity(Entity entity)
         {
+            if (m_IsRecording)
+                return;
+
+            Detail::OperationGuard guard{m_IsRecording};
+
             m_Pending.emplace_back(
                 [entity](Registry& registry)
                 {
@@ -55,6 +70,11 @@ namespace Core::ECS
         template<typename T>
         DeferredComponent<T> AddComponent(Entity entity, T component)
         {
+            if (m_IsRecording)
+                return {};
+
+            Detail::OperationGuard guard{m_IsRecording};
+
             auto value = std::make_shared<T>(std::move(component));
             DeferredComponent<T> handle{value};
             m_Pending.emplace_back(
@@ -76,6 +96,11 @@ namespace Core::ECS
         template<typename T>
         void RemoveComponent(Entity entity)
         {
+            if (m_IsRecording)
+                return;
+
+            Detail::OperationGuard guard{m_IsRecording};
+
             m_Pending.emplace_back(
                 [entity](Registry& registry)
                 {
@@ -87,6 +112,11 @@ namespace Core::ECS
         template<typename... Components>
         void CreateEntity(Components... components)
         {
+            if (m_IsRecording)
+                return;
+
+            Detail::OperationGuard guard{m_IsRecording};
+
             m_Pending.emplace_back(
                 [... values = std::move(components)]
                 (Registry& registry) mutable
@@ -123,10 +153,20 @@ namespace Core::ECS
             return m_Pending.size();
         }
 
+        [[nodiscard]]
+        bool CanPlayback() const noexcept
+        {
+            return m_Registry.CanModifyStructure()
+                && !m_IsRecording
+                && !m_IsPlaying;
+        }
+
         std::size_t Playback()
         {
-            if (!m_Registry.CanModifyStructure() || m_Pending.empty() || !m_Playing.empty())
+            if (!CanPlayback() ||m_Pending.empty())
                 return 0;
+
+            Detail::OperationGuard guard{m_IsPlaying};
 
             m_Playing.swap(m_Pending);
 
@@ -158,5 +198,8 @@ namespace Core::ECS
 
         std::vector<Command> m_Pending;
         std::vector<Command> m_Playing;
+
+        bool m_IsRecording = false;
+        bool m_IsPlaying = false;
     };
 }

@@ -245,7 +245,7 @@ namespace Core::ECS
 
         std::size_t Playback()
         {
-            if (m_IsBusy || !m_Registry.CanModifyStructure())
+            if (m_IsBusy || !m_Commands.CanPlayback())
                 return 0;
 
             Detail::OperationGuard guard{m_IsBusy};

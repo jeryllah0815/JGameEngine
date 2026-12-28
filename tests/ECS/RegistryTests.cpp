@@ -10,6 +10,7 @@
 
 #include <cstdlib>
 #include <cstdint>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <source_location>
@@ -86,6 +87,22 @@ namespace
 
         ReentrantEditComponent&
         operator=(ReentrantEditComponent&&) noexcept = default;
+    };
+
+    struct CommandCallbackComponent
+    {
+        static inline std::function<void()>* OnMove = nullptr;
+
+        CommandCallbackComponent() = default;
+
+        CommandCallbackComponent(CommandCallbackComponent&&) noexcept
+        {
+            if (auto* callback = std::exchange(OnMove, nullptr))
+                (*callback)();
+        }
+
+        CommandCallbackComponent&
+        operator=(CommandCallbackComponent&&) noexcept = default;
     };
 
     void CheckStorage()
@@ -1670,6 +1687,103 @@ namespace
             !registry.IsAlive(entity),
             "Entity is destroyed");
     }
+
+    void CheckCommandBufferReentrancy()
+    {
+        Registry registry;
+        EntityCommandBuffer commands{registry};
+
+        const Entity entity = registry.CreateEntity();
+        const Entity victim = registry.CreateEntity();
+
+        commands.DestroyEntity(victim);
+
+        std::function<void()> duringRecording = [&]
+        {
+            Check(
+                !commands.CanPlayback(),
+                "Playback unavailable during command recording");
+
+            Check(
+                commands.Playback() == 0,
+                "Recursive playback during recording is rejected");
+
+            auto nested = commands.AddComponent<Velocity>(entity);
+
+            Check(
+                !nested.IsValid(),
+                "Recursive recording is rejected");
+
+            Check(
+                commands.PendingCount() == 1,
+                "Rejected recursion preserves existing commands");
+        };
+
+        CommandCallbackComponent::OnMove = &duringRecording;
+
+        auto pending =
+            commands.AddComponent<CommandCallbackComponent>(entity);
+
+        Check(
+            pending.IsValid(),
+            "Outer recording succeeds");
+
+        Check(
+            commands.Playback() == 2,
+            "Original destruction and addition both execute");
+
+        Check(
+            !registry.IsAlive(victim),
+            "Original destruction remains queued");
+
+        const Entity second = registry.CreateEntity();
+
+        auto secondPending =
+            commands.AddComponent<CommandCallbackComponent>(second);
+
+        Check(
+            secondPending.IsValid(),
+            "Second component is queued");
+
+        std::function<void()> duringPlayback = [&]
+        {
+            Check(
+                !commands.CanPlayback(),
+                "Nested playback unavailable during playback");
+
+            Check(
+                commands.Playback() == 0,
+                "Recursive playback is rejected");
+
+            auto nextBatch = commands.AddComponent<Velocity>(second);
+
+            Check(
+                nextBatch.IsValid(),
+                "Playback callback can record for the next batch");
+        };
+
+        CommandCallbackComponent::OnMove = &duringPlayback;
+
+        Check(
+            commands.Playback() == 1,
+            "Current batch executes once");
+
+        Check(
+            commands.PendingCount() == 1,
+            "Callback command remains pending");
+
+        Check(
+            !registry.HasComponent<Velocity>(second),
+            "New command has not executed prematurely");
+
+        Check(
+            commands.Playback() == 1,
+            "Next batch executes successfully");
+
+        Check(
+            registry.HasComponent<Velocity>(second),
+            "Next-batch component exists");
+    }
 }
 
 int main()
@@ -1710,6 +1824,7 @@ int main()
 
     CheckReentrantConstruction();
     CheckEditContextReentrancy();
+    CheckCommandBufferReentrancy();
 
     std::cout << "ECS regression checks passed\n";
 }
