@@ -10,39 +10,39 @@ namespace Tests::ECS::Fixtures::Systems
 {
     inline void UpdateVelocity(
         Core::ECS::Registry& registry,
-        float dt)
+        float deltaTimeSeconds)
     {
         registry.ForEach<Velocity, const Acceleration>(
-            [dt](
+            [deltaTimeSeconds](
                 Core::ECS::Entity,
                 Velocity& velocity,
                 const Acceleration& acceleration)
             {
-                velocity.X += acceleration.X * dt;
-                velocity.Y += acceleration.Y * dt;
+                velocity.X += acceleration.X * deltaTimeSeconds;
+                velocity.Y += acceleration.Y * deltaTimeSeconds;
             });
     }
 
     inline void UpdatePosition(
         Core::ECS::Registry& registry,
-        float dt)
+        float deltaTimeSeconds)
     {
         registry.ForEach<Position, const Velocity>(
-            [dt](
+            [deltaTimeSeconds](
                 Core::ECS::Entity,
                 Position& position,
                 const Velocity& velocity)
             {
-                position.X += velocity.X * dt;
-                position.Y += velocity.Y * dt;
+                position.X += velocity.X * deltaTimeSeconds;
+                position.Y += velocity.Y * deltaTimeSeconds;
             });
     }
 
     inline void StepMotion(
         Core::ECS::Registry& registry,
-        float dt)
+        float deltaTimeSeconds)
     {
-        UpdateVelocity(registry, dt);
-        UpdatePosition(registry, dt);
+        UpdateVelocity(registry, deltaTimeSeconds);
+        UpdatePosition(registry, deltaTimeSeconds);
     }
 }

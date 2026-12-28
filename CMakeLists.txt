@@ -26,7 +26,14 @@ include(CTest)
 
 if(BUILD_TESTING)
      add_executable(JGameECSTests
+        tests/ECS/Main.cpp
         tests/ECS/RegistryTests.cpp
+        tests/ECS/EntityTests.cpp
+        tests/ECS/ComponentStorageTests.cpp
+        tests/ECS/QueryTests.cpp
+        tests/ECS/MotionSystemTests.cpp
+        tests/ECS/CommandBufferTests.cpp
+        tests/ECS/EditContextTests.cpp
         core/src/ECS/ComponentType.cpp
     )
 
