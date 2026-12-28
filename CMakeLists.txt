@@ -32,6 +32,7 @@ if(BUILD_TESTING)
 
     target_include_directories(JGameECSTests PRIVATE
         core/src
+        tests
     )
 
     target_compile_features(JGameECSTests PRIVATE

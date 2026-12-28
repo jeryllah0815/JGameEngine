@@ -1,8 +1,8 @@
 #pragma once
 
-namespace Core::ECS
+namespace Tests::ECS::Fixtures
 {
-    struct Velocity
+    struct Position
     {
         float X = 0.0f;
         float Y = 0.0f;

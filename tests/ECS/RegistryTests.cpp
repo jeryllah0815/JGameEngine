@@ -1,14 +1,15 @@
 #include "ECS/Registry.h"
 #include "ECS/ComponentType.h"
 #include "ECS/Storage/ComponentStorage.h"
-#include "ECS/Components/Position.h"
-#include "ECS/Components/Velocity.h"
-#include "ECS/Components/Acceleration.h"
-#include "ECS/Systems/MotionSystems.h"
 #include "ECS/Editing/EditContext.h"
 #include "ECS/Editing/ComponentHandle.h"
 #include "ECS/Commands/EntityCommandBuffer.h"
 #include "ECS/Commands/DeferredComponent.h"
+
+#include "ECS/Fixtures/Position.h"
+#include "ECS/Fixtures/Velocity.h"
+#include "ECS/Fixtures/Acceleration.h"
+#include "ECS/Fixtures/MotionSystems.h"
 
 #include <cstdlib>
 #include <cstdint>
@@ -23,6 +24,10 @@
 namespace
 {
     using namespace Core::ECS;
+    using Tests::ECS::Fixtures::Position;
+    using Tests::ECS::Fixtures::Velocity;
+    using Tests::ECS::Fixtures::Acceleration;
+    namespace FixtureSystems = Tests::ECS::Fixtures::Systems;
 
     static_assert(std::is_default_constructible_v<Registry>);
     static_assert(!std::is_copy_constructible_v<Registry>);
@@ -784,7 +789,7 @@ namespace
                 horse, {4, -8}),
             "Horse acceleration");
 
-        Systems::StepMotion(registry, 0.5f);
+        FixtureSystems::StepMotion(registry, 0.5f);
 
         const auto* v =
             registry.GetComponent<Velocity>(horse);
