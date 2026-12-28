@@ -131,9 +131,9 @@ namespace Core::ECS
                 if (!it->second.Entry)
                     return false;
 
-                const auto entry =
-                    std::static_pointer_cast<Detail::EditEntry<T>>(
-                        it->second.Entry);
+                const auto* entry =
+                    static_cast<Detail::EditEntry<T>*>(
+                        it->second.Entry.get());
 
                 return entry->Resolve() != nullptr;
             }
@@ -251,6 +251,26 @@ namespace Core::ECS
             }
 
             m_Entries.erase(entity);
+
+            return true;
+        }
+
+        [[nodiscard]]
+        bool Reserve(
+            std::size_t commandCount,
+            std::size_t entryCount,
+            std::size_t destroyedCount)
+        {
+            if (m_IsBusy)
+                return false;
+
+            Detail::OperationGuard guard{m_IsBusy};
+
+            if (!m_Commands.Reserve(commandCount))
+                return false;
+
+            m_Entries.reserve(entryCount);
+            m_Destroyed.reserve(destroyedCount);
 
             return true;
         }

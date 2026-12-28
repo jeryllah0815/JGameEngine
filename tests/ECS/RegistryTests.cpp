@@ -1911,6 +1911,75 @@ namespace
             !treePosition,
             "Playback expires remaining context handles");
     }
+
+    void CheckReservation()
+    {
+        Registry registry;
+        const Entity entity = registry.CreateEntity();
+
+        EntityCommandBuffer commands{registry};
+
+        Check(
+            commands.Reserve(16),
+            "Idle command buffer accepts reservation");
+
+        auto pending = commands.AddComponent<Position>(entity);
+        Position* payload = pending.Get();
+
+        Check(
+            commands.Reserve(256),
+            "Command buffer can grow with pending commands");
+
+        Check(
+            pending.Get() == payload &&
+            commands.PendingCount() == 1,
+            "Reservation preserves payload and command");
+
+        Check(
+            commands.Playback() == 1,
+            "Reserved command buffer plays back");
+
+        EditContext edits{registry};
+
+        Check(
+            edits.Reserve(16, 16, 16),
+            "Idle edit context accepts reservation");
+
+        auto position = edits.GetComponent<Position>(entity);
+        auto velocity = edits.AddComponent<Velocity>(entity);
+
+        Check(
+            position && velocity,
+            "Committed and pending handles are valid");
+
+        Check(
+            edits.Reserve(256, 256, 256),
+            "Context can reserve with live handles");
+
+        Check(
+            position && velocity,
+            "Reservation preserves edit handles");
+
+        Check(
+            edits.HasComponent<Velocity>(entity),
+            "Pending component remains visible");
+
+        Check(
+            edits.RemoveComponent<Velocity>(entity),
+            "Pending component can be removed");
+
+        Check(
+            !edits.HasComponent<Velocity>(entity),
+            "Removal marker remains effective");
+
+        Check(
+            edits.Playback() == 2,
+            "Reserved context preserves command order");
+
+        Check(
+            !registry.HasComponent<Velocity>(entity),
+            "Addition followed by removal leaves no component");
+    }
 }
 
 int main()
@@ -1954,6 +2023,8 @@ int main()
     CheckCommandBufferReentrancy();
     CheckDeferredHandleAccess();
     CheckGroupedEditEntries();
+
+    CheckReservation();
 
     std::cout << "ECS regression checks passed\n";
 }

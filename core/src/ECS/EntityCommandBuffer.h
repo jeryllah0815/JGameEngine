@@ -172,6 +172,19 @@ namespace Core::ECS
             );
         }
 
+        [[nodiscard]]
+        bool Reserve(std::size_t commandCount)
+        {
+            if (m_IsRecording || m_IsPlaying)
+                return false;
+
+            Detail::OperationGuard guard{m_IsRecording};
+
+            m_Pending.reserve(commandCount);
+            m_Playing.reserve(commandCount);
+            return true;
+        }
+
         std::size_t PendingCount() const noexcept
         {
             return m_Pending.size();
