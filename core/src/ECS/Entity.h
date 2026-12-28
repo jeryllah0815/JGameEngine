@@ -6,6 +6,9 @@
 
 namespace Core::ECS
 {
+    // Identifies an entity within one Registry.
+    // The same index and generation can exist in another Registry.
+    // Does not own the entity or extend its lifetime.
     struct Entity
     {
         std::uint32_t Index = 0;

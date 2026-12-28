@@ -18,6 +18,11 @@
 
 namespace Core::ECS
 {
+    // Owns entity lifetime and committed component storage.
+    // Structural changes are rejected during iteration and mutation.
+    //
+    // Component pointers and references are borrowed and can be invalidated
+    // by structural changes, including storage growth and swap-pop removal.
     class Registry
     {
     public:

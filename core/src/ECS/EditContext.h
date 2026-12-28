@@ -17,6 +17,12 @@
 
 namespace Core::ECS
 {
+    // Provides immediate visibility of deferred edits within this context.
+    // Borrows a Registry, which must outlive the context.
+    //
+    // Owns its command buffer and component tracking entries.
+    // Handles expire when their entries are removed or playback is accepted.
+    // Recursive operations that modify tracking state are rejected.
     class EditContext
     {
         struct ComponentKey
@@ -296,7 +302,8 @@ namespace Core::ECS
 
         EditContext(const EditContext&) = delete;
         EditContext& operator=(const EditContext&) = delete;
-
+        EditContext(EditContext&&) = delete;
+        EditContext& operator=(EditContext&&) = delete;
     private:
         bool IsVisible(Entity entity) const
         {

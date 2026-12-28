@@ -58,6 +58,12 @@ namespace Core::ECS
         std::weak_ptr<T> m_Value;
     };
 
+    // Records structural changes for a borrowed Registry.
+    // The Registry must outlive this buffer.
+    //
+    // Owns queued commands and their pending component payloads.
+    // Recursive recording and playback are rejected.
+    // Commands recorded during playback belong to the next batch.
     class EntityCommandBuffer
     {
     using Command = std::move_only_function<bool(Registry&)>;
@@ -230,6 +236,8 @@ namespace Core::ECS
 
         EntityCommandBuffer(const EntityCommandBuffer&) = delete;
         EntityCommandBuffer& operator=(const EntityCommandBuffer&) = delete;
+        EntityCommandBuffer(EntityCommandBuffer&&) = delete;
+        EntityCommandBuffer& operator=(EntityCommandBuffer&&) = delete;
     private:
         Registry& m_Registry;
 

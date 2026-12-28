@@ -23,12 +23,28 @@ namespace
     using namespace Core::ECS;
 
     static_assert(std::is_default_constructible_v<Registry>);
-
     static_assert(!std::is_copy_constructible_v<Registry>);
     static_assert(!std::is_copy_assignable_v<Registry>);
-
     static_assert(!std::is_move_constructible_v<Registry>);
     static_assert(!std::is_move_assignable_v<Registry>);
+
+    static_assert(!std::is_copy_constructible_v<EntityCommandBuffer>);
+    static_assert(!std::is_copy_assignable_v<EntityCommandBuffer>);
+    static_assert(!std::is_move_constructible_v<EntityCommandBuffer>);
+    static_assert(!std::is_move_assignable_v<EntityCommandBuffer>);
+    static_assert(!std::is_copy_constructible_v<EditContext>);
+    static_assert(!std::is_copy_assignable_v<EditContext>);
+    static_assert(!std::is_move_constructible_v<EditContext>);
+    static_assert(!std::is_move_assignable_v<EditContext>);
+
+    static_assert(std::is_trivially_copyable_v<Entity>);
+
+    static_assert(std::is_copy_constructible_v<DeferredComponent<Position>>);
+    static_assert(std::is_copy_assignable_v<DeferredComponent<Position>>);
+    static_assert(std::is_move_constructible_v<DeferredComponent<Position>>);
+    static_assert(std::is_copy_constructible_v<ComponentHandle<Position>>);
+    static_assert(std::is_copy_assignable_v<ComponentHandle<Position>>);
+    static_assert(std::is_move_constructible_v<ComponentHandle<Position>>);
 
     // Keep checks active in Release builds too.
     void Check(bool passed, std::string_view description,
