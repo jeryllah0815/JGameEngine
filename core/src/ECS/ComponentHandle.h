@@ -61,6 +61,12 @@ namespace Core::ECS
     //
     // The registry must outlive the context and all valid handles.
     // Access follows the ECS single-threaded execution contract.
+    //
+    // Structural edits during an edit phase should go through the same
+    // EditContext so that handle invalidation is tracked.
+    //
+    // Direct registry removal and re-addition, or edits through another
+    // context, can make a handle resolve a replacement component.
     template<typename T>
     class ComponentHandle
     {

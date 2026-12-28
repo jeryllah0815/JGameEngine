@@ -459,7 +459,7 @@ namespace
         mapTimes.Print("unordered_map");
     }
 
-    void RunEditCase(std::size_t count)
+    void RunEditCase(std::size_t count, bool preallocate = false)
     {
         Timings record;
         Timings pending;
@@ -469,6 +469,7 @@ namespace
         Timings raw;
         Timings has;
         Timings cachedHandle;
+        Timings preparation;
 
         for (std::size_t i = 0;
             i < WarmupCount + SampleCount;
@@ -505,6 +506,17 @@ namespace
                     times.Record(function);
             };
 
+            if (preallocate)
+            {
+                measure(
+                    preparation,
+                    [&]
+                    {
+                        Require(
+                            edits.Reserve(count, count, 0),
+                            "Edit capacity reserved");
+                    });
+            }
             // Record deferred component additions.
             measure(
                 record,
@@ -654,7 +666,11 @@ namespace
 
         std::cout
             << "edit_entities=" << count
+            << ", reserved=" << preallocate
             << '\n';
+
+        if (preallocate)
+            preparation.Print("edit_reserve");
 
         record.Print("edit_record_add");
         pending.Print("edit_get_pending");
@@ -1095,8 +1111,19 @@ namespace
     }
 }
 
-int main()
+int main(int argc, char** argv)
 {
+    if (argc == 2 && std::string_view{argv[1]} == "--build-info")
+    {
+#if defined(JGE_ECS_BENCHMARK_RELEASE) && defined(NDEBUG)
+        std::cout << "JGE_ECS_BENCHMARK_RELEASE=1\n";
+        return EXIT_SUCCESS;
+#else
+        std::cout << "JGE_ECS_BENCHMARK_RELEASE=0\n";
+        return EXIT_FAILURE;
+#endif
+    }
+
 #ifdef NDEBUG
     std::cout
         << "Assertions disabled. Confirm Release optimization "
@@ -1125,7 +1152,8 @@ int main()
 
     for (const std::size_t count : {100u, 1000u, 10000u})
     {
-        RunEditCase(count);
+        RunEditCase(count, false);
+        RunEditCase(count, true);
     }
 
     for (const std::size_t count : {1000u, 4000u, 8000u})

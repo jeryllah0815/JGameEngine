@@ -70,5 +70,6 @@ if(JGE_BUILD_ECS_BENCHMARKS)
 
     target_compile_definitions(JGameECSBenchmarks PRIVATE
         JGE_ECS_STANDALONE
+        "$<$<CONFIG:Release>:JGE_ECS_BENCHMARK_RELEASE>"
     )
 endif()

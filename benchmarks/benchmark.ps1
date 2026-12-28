@@ -1,42 +1,87 @@
-$label = (Read-Host "Enter benchmark label (e.g. baseline, swap-pop-fix)").Trim()
-if ([string]::IsNullOrWhiteSpace($label)) {
+param(
+    [string]$Label = "",
+    [string]$ExecutablePath = ""
+)
+
+$ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($Label)) {
+    $Label = Read-Host "Enter benchmark label"
+}
+
+if ([string]::IsNullOrWhiteSpace($Label)) {
     throw "Benchmark label cannot be empty."
 }
 
-$safeLabel = ($label -replace '[\\/:*?"<>|]', '-').Trim()
+$safeLabel = ($Label.Trim() -replace '[\\/:*?"<>|]', '-')
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$outDir = $PSScriptRoot
 
-$candidates = @(
-    Join-Path $repoRoot "build\bin\Release\JGameECSBenchmarks.exe"
-    Join-Path $repoRoot "build\bin\JGameECSBenchmarks.exe"
-    Join-Path $repoRoot "build\Release\JGameECSBenchmarks.exe"
-)
-
-$exePath = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $exePath) {
-    throw "Could not find JGameECSBenchmarks.exe. Checked:`n  " + ($candidates -join "`n  ")
+if ([string]::IsNullOrWhiteSpace($ExecutablePath)) {
+    $ExecutablePath = Join-Path `
+        $repoRoot `
+        "build\bin\JGameECSBenchmarks.exe"
 }
 
-1..3 | ForEach-Object {
-    $run = $_
-    $resultFile = Join-Path $outDir "ecs-benchmark-$safeLabel-release-$run.txt"
+$ExecutablePath = (
+    Get-Item -LiteralPath $ExecutablePath
+).FullName
 
-    Write-Host "`nStarting benchmark run $run of 3..." -ForegroundColor Cyan
+$buildInfo = @(& $ExecutablePath --build-info)
+$buildInfoExitCode = $LASTEXITCODE
+
+if (
+    $buildInfoExitCode -ne 0 -or
+    $buildInfo -notcontains "JGE_ECS_BENCHMARK_RELEASE=1"
+) {
+    throw (
+        "The executable did not confirm a Release benchmark build. " +
+        "Reconfigure and rebuild JGameECSBenchmarks in Release."
+    )
+}
+
+Write-Host "Using $ExecutablePath"
+Write-Host "Release benchmark configuration confirmed."
+
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+
+foreach ($run in 1..3) {
+    $resultFile = Join-Path `
+        $PSScriptRoot `
+        "ecs-benchmark-$safeLabel-release-$run.txt"
+
+    Write-Host "`nStarting benchmark run $run of 3..." `
+        -ForegroundColor Cyan
 
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
 
-    & $exePath |
-        Tee-Object -FilePath $resultFile |
-        ForEach-Object { Write-Host $_ }
+    $writer = [System.IO.StreamWriter]::new(
+        $resultFile,
+        $false,
+        $utf8
+    )
 
-    $timer.Stop()
+    try {
+        & $ExecutablePath | ForEach-Object {
+            $writer.WriteLine($_)
+            Write-Host $_
+        }
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "Benchmark run $run failed."
+        $runExitCode = $LASTEXITCODE
+    }
+    finally {
+        $writer.Dispose()
+        $timer.Stop()
     }
 
-    Write-Host "Completed in $($timer.Elapsed.TotalSeconds) seconds" -ForegroundColor Yellow
+    if ($runExitCode -ne 0) {
+        throw "Benchmark run $run failed. Output saved to $resultFile"
+    }
+
+    Write-Host (
+        "Completed in {0:F2} seconds" -f
+        $timer.Elapsed.TotalSeconds
+    ) -ForegroundColor Yellow
+
     Write-Host "Saved to $resultFile" -ForegroundColor Green
 }

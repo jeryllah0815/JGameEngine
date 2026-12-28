@@ -1717,6 +1717,10 @@ namespace
             Check(
                 commands.PendingCount() == 1,
                 "Rejected recursion preserves existing commands");
+
+            Check(
+                !commands.Reserve(128),
+                "Reservation during recording is rejected");
         };
 
         CommandCallbackComponent::OnMove = &duringRecording;
@@ -1760,6 +1764,10 @@ namespace
             Check(
                 nextBatch.IsValid(),
                 "Playback callback can record for the next batch");
+
+            Check(
+                !commands.Reserve(128),
+                "Reservation during playback is rejected");
         };
 
         CommandCallbackComponent::OnMove = &duringPlayback;
