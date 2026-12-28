@@ -79,3 +79,7 @@ See [[VulkanDevice]], [[VulkanFramebuffer]], [[VulkanImage]] and [[VulkanImGuiRe
 - [core/src/Graphics/Vulkan/VulkanRenderTarget.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanRenderTarget.cpp)
 - [core/src/Graphics/Vulkan/VulkanFrameResource.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanFrameResource.h)
 - [core/src/Graphics/Vulkan/VulkanFrameResource.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanFrameResource.cpp)
+
+## ECS ownership
+
+See [[ECS Ownership and Lifetimes]] for registry, command-buffer and edit-context ownership, borrowed component access and the required member destruction order.

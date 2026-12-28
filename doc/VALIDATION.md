@@ -1,8 +1,27 @@
 # Documentation validation
 
+## ECS milestone documentation at 824db8f
+
+The ECS notes describe feature/ecs at `824db8f461624149f05616e488c13f7c1dcd1824`. The reported subsequent cosmetic cleanup was not present on the remote when checked. Older rendering and window notes retain their original pinned revisions and historical runtime evidence.
+
+| Check | Result |
+| --- | --- |
+| Notes and metadata | 102 notes, no broken note links or orphans |
+| Note graph | 840 directed links and 633 unique undirected pairs |
+| Navigation | All 102 notes reachable from Home by following outgoing links |
+| Diagrams | 35 Mermaid blocks and 35 standalone SVG exports |
+| Updated diagrams | Six ECS diagrams rendered with Mermaid in headless Chromium and parsed as XML |
+| Canvas | 39 file cards, 42 edges, all cards connected and all file targets present |
+| Source references | 378 pinned source links checked against each referenced Git revision |
+
+The ECS report is available as [ECS Verification](<Obsidian/Systems/ECS Verification.md>). It records Linux Debug, Release and sanitizer results for the teardown fix, earlier engine-enabled Debug build results and remaining Windows and engine-enabled Release checks. The 33 runtime test functions and 36 compile-time assertions remain split across seven suites. Documentation validation does not run Obsidian itself or establish native desktop behavior.
+
+Documentation updates add the ECS system overview, owner and handle class notes, sparse storage and teardown diagrams, current build commands, benchmark caveats, deferred-fix footnotes and the revised roadmap. Existing runtime behavior is not changed by this update.
+
+
 The reviewed engine snapshot is [refactor/sdl-main-callbacks at d44530d](https://github.com/jeryllah0815/JGameEngine/tree/d44530d69ce4ed846cde545cb7c73d968c7edb1f). For runtime coverage and remaining Windows checks, see [Milestone Checks](<Obsidian/Systems/Milestone Checks.md>).
 
-## Vault checks
+## Historical vault checks at d44530d
 
 | Check | Result |
 | --- | --- |
@@ -28,7 +47,7 @@ The Linux test used the pushed `ImGuiLayer.cpp`, rebuilt and linked into the exi
 
 See [Detached Windows](<Obsidian/Systems/Detached Windows.md>) for the backend code and diagrams. The opacity test measured the requested property. Visible blending, DPI changes and native Windows focus, minimize and drag behavior still need desktop checks. The older test below used a different default parent setting.
 
-## ECS design examples
+## Historical ECS design examples at d44530d
 
 The first two C++ blocks in [Entity Lifetime](<Obsidian/Roadmap/Entity Lifetime.md>) were extracted into an isolated header and translation unit. GCC 14.2 passed the six static assertions in C++20 mode, also with `-Wall -Wextra -Wpedantic -Werror`. This covers the example handle’s size, copyability, default value and equality. The world, storage, hierarchy and benchmark cases are proposals. The editor still runs `DemoScene`.
 

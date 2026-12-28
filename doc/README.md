@@ -2,7 +2,7 @@
 
 Open `doc/Obsidian` as a vault and start at [Home](Obsidian/Home.md). Keep the hidden `.obsidian` directory when copying the vault. Graph view, backlinks, Mermaid and Canvas use built-in Obsidian features.
 
-The notes describe [refactor/sdl-main-callbacks at d44530d](https://github.com/jeryllah0815/JGameEngine/tree/d44530d69ce4ed846cde545cb7c73d968c7edb1f). The demo renders two instances of an OBJ mesh into a dockable scene viewport. Planned work lives in the [roadmap](<Obsidian/Roadmap/Rendering Roadmap.md>).
+The earlier rendering and window notes describe [refactor/sdl-main-callbacks at d44530d](https://github.com/jeryllah0815/JGameEngine/tree/d44530d69ce4ed846cde545cb7c73d968c7edb1f). The demo renders two instances of an OBJ mesh into a dockable scene viewport. Planned work lives in the [roadmap](<Obsidian/Roadmap/Rendering Roadmap.md>).
 
 ## Reading routes
 
@@ -16,9 +16,9 @@ The notes describe [refactor/sdl-main-callbacks at d44530d](https://github.com/j
 - [Asset pipeline](<Obsidian/Systems/Asset Pipeline.md>) follows mesh import, material creation and upload.
 - [Diagram exports](<Obsidian/Diagram Exports.md>) pairs standalone SVGs with their Mermaid sources.
 
-## Next milestone · proposed ECS
+## ECS milestone
 
-[Hybrid ECS](<Obsidian/Roadmap/Hybrid ECS.md>) maps the two-horse demo to planned component storage. [Entity lifetime](<Obsidian/Roadmap/Entity Lifetime.md>) starts step 1A with a C++20 handle and standalone compile checks. [Scene graph](<Obsidian/Roadmap/Scene Graph.md>) covers transform inheritance. [ECS benchmarks](<Obsidian/Roadmap/ECS Benchmarks.md>) describes the measurements to collect during implementation.
+The ECS notes describe [feature/ecs at 824db8f](https://github.com/jeryllah0815/JGameEngine/tree/824db8f461624149f05616e488c13f7c1dcd1824). Start with [ECS System](<Obsidian/Systems/ECS System.md>), [ownership and lifetimes](<Obsidian/Architecture/ECS Ownership and Lifetimes.md>) and [verification](<Obsidian/Systems/ECS Verification.md>). Entity generations, sparse storage, guarded queries, command buffers and immediate deferred editing are implemented. Scene integration, hierarchy and archetypes remain planned in [Hybrid ECS](<Obsidian/Roadmap/Hybrid ECS.md>). Older rendering and window notes retain their original source revision and historical validation results.
 
 ## Maintenance
 

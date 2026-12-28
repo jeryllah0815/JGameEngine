@@ -2,7 +2,7 @@
 type: system
 status: implemented
 subsystem: build
-source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
+source_commit: 824db8f461624149f05616e488c13f7c1dcd1824
 tags:
   - jgameengine
   - build
@@ -11,7 +11,7 @@ tags:
 
 # Build and Dependencies
 
-Build from the repository root with CMake 3.20 or newer, a C++20 toolchain with `std::format` support, a C compiler, Vulkan development files and shaderc. The MSVC build uses `/utf-8` and `/Zc:preprocessor`. Initialize the pinned submodules before configuring.
+Build from the repository root with CMake 3.20 or newer, a C++23 toolchain with `std::format` support, a C compiler, Vulkan development files and shaderc. The MSVC build uses `/utf-8` and `/Zc:preprocessor`. Initialize the pinned submodules before configuring.
 
 ```sh
 git submodule update --init --recursive
@@ -57,7 +57,24 @@ To add Tracy, switch `JGE_ENABLE_TRACY` to ON, reconfigure and rebuild. The clie
 
 ## Source
 
-- [CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/CMakeLists.txt)
-- [core/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/CMakeLists.txt)
-- [editor/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/CMakeLists.txt)
-- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Editor.cpp)
+- [CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/CMakeLists.txt)
+- [core/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/core/CMakeLists.txt)
+- [editor/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/editor/CMakeLists.txt)
+- [editor/src/Editor.cpp](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/editor/src/Editor.cpp)
+
+## Standalone ECS targets
+
+JGE_BUILD_ENGINE defaults to ON. Set it to OFF to omit Vulkan discovery, core and editor dependencies. BUILD_TESTING controls JGameECSTests through CTest. JGE_BUILD_ECS_BENCHMARKS defaults to OFF and independently controls JGameECSBenchmarks.
+
+cmake/JGameECS.cmake adds the ECS include directory, C++23, JGE_ECS_STANDALONE and exactly one ComponentType.cpp to each standalone executable. The test and benchmark subdirectories own their source lists. These executables do not link core_lib. Engine clients continue using the exported central registration function through core_lib.
+
+```sh
+cmake -S . -B build-ecs-debug -DJGE_BUILD_ENGINE=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-ecs-debug --target JGameECSTests
+ctest --test-dir build-ecs-debug --output-on-failure
+cmake -S . -B build-ecs-release -DJGE_BUILD_ENGINE=OFF -DBUILD_TESTING=ON -DJGE_BUILD_ECS_BENCHMARKS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build-ecs-release
+ctest --test-dir build-ecs-release --output-on-failure
+```
+
+With a Visual Studio multi-configuration generator, use --config Debug or --config Release and pass -C to CTest. The configured executable output is build-directory/bin for both configurations, so rebuilding a different configuration can replace that executable. Separate build directories avoid ambiguity. See [[ECS System]], [[ECS Benchmarks]] and [[ECS Verification]].

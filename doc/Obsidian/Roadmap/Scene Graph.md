@@ -12,6 +12,8 @@ tags:
 
 # Scene Graph
 
+This remains planned. The implemented [[ECS System]] currently provides sparse storage and queries. Scene ownership, hierarchy editing and transform propagation are not integrated with the editor yet. See [[Hybrid ECS]] for the current sequence.
+
 **1E · Proposed transform hierarchy for [[Hybrid ECS]].** The graph answers “whose movement should this object inherit?” The component tables answer “which objects should this system process?” Moving an object under a different parent should leave its mesh and material alone.
 
 ## One parent, two horses
