@@ -1,14 +1,15 @@
 #pragma once
 
-#include <array>
 #include <chrono>
 #include <span>
+#include <vector>
 
 #include "Core/base.h"
 #include "Graphics/DrawCommand.h"
 #include "Graphics/Material.h"
 #include "Graphics/Mesh.h"
 #include "Graphics/Texture2D.h"
+#include "Scene/Scene.h"
 
 namespace Core
 {
@@ -33,6 +34,9 @@ namespace Editor
         DemoScene& operator=(DemoScene&&) = delete;
 
     private:
+        void CreateHorse(float x, const Core::Material& material);
+        void ExtractDrawCommands();
+    private:
         Core::Unique<Core::Mesh> m_Mesh;
 
         Core::Unique<Core::Texture2D> m_ColorTexture;
@@ -41,7 +45,8 @@ namespace Editor
         Core::Unique<Core::Material> m_Material;
         Core::Unique<Core::Material> m_ComparisonMaterial;
 
-        std::array<Core::DrawCommand, 2> m_DrawCommands{};
+        Core::Scene m_Scene;
+        std::vector<Core::DrawCommand> m_DrawCommands{};
 
         std::chrono::steady_clock::time_point m_AnimStartTime{};
     };

@@ -2,16 +2,26 @@
 
 #include <cmath>
 
+#include "Debug/Profiler.h"
 #include "Graphics/GraphicsContext.h"
 #include "Graphics/ImageLoader.h"
 #include "Graphics/MeshLoader.h"
 #include "Graphics/MeshProcessing.h"
 #include "Math/MatrixFunctions.h"
-#include "Debug/Profiler.h"
+#include "Scene/Components/MeshRendererComponent.h"
+#include "Scene/Components/TransformComponent.h"
 
 namespace Editor
 {
     namespace Math = Core::Math;
+
+    namespace
+    {
+        struct HorsePlacement
+        {
+            float X;
+        };
+    }
 
     DemoScene::DemoScene(Core::GraphicsContext& context)
     {
@@ -38,9 +48,11 @@ namespace Editor
 
         m_ComparisonMaterial = context.CreateMaterial(*m_ColorTexture, *m_NormalTexture, comparisonProperties);
 
-        m_DrawCommands[0] = {m_Mesh.get(), m_Material.get(), Math::Mat4{1.0f}};
+        m_DrawCommands.reserve(2);
+        CreateHorse(-2.0f, *m_Material);
+        CreateHorse(1.0f, *m_ComparisonMaterial);
 
-        m_DrawCommands[1] = {m_Mesh.get(), m_ComparisonMaterial.get(), Math::Mat4{1.0f}};
+        ExtractDrawCommands();
     }
 
     DemoScene::~DemoScene() = default;
@@ -61,7 +73,40 @@ namespace Editor
 
         const Math::Mat4 model = Math::CreateRotationY(angle) * scale * centerToOrigin;
 
-        m_DrawCommands[0].Model = Math::CreateTranslation(Math::Vec3{-2.0f, 0.0f, 0.0f}) * model;
-        m_DrawCommands[1].Model = Math::CreateTranslation(Math::Vec3{1.0f, 0.0f, 0.0f}) * model;
+        m_Scene.ForEach<Core::TransformComponent, const HorsePlacement>(
+            [&](Core::SceneEntity, Core::TransformComponent& transform, const HorsePlacement& placement)
+            {
+                transform.Local = Math::CreateTranslation(Math::Vec3{placement.X, 0.0f, 0.0f}) * model;
+            }
+        );
+
+        ExtractDrawCommands();
+    }
+
+    void DemoScene::CreateHorse(float x, const Core::Material& material)
+    {
+        auto horse = m_Scene.CreateEntity();
+        ENGINE_ASSERT(horse.IsAlive(), "Could not create horse.");
+
+        auto* placement = horse.AddComponent<HorsePlacement>(HorsePlacement{x});
+        auto* transform = horse.AddComponent<Core::TransformComponent>();
+        auto* renderer = horse.AddComponent<Core::MeshRendererComponent>(
+            Core::MeshRendererComponent{m_Mesh.get(), &material}
+        );
+
+        ENGINE_ASSERT(placement && transform && renderer,
+            "Could not initialize horse components");
+    }
+
+    void DemoScene::ExtractDrawCommands()
+    {
+        m_DrawCommands.clear();
+        m_Scene.ForEach<const Core::TransformComponent, const Core::MeshRendererComponent>(
+            [&](Core::SceneEntity, const Core::TransformComponent& transform, const Core::MeshRendererComponent& renderer)
+            {
+                if (renderer.Geometry && renderer.Surface)
+                    m_DrawCommands.push_back({renderer.Geometry, renderer.Surface, transform.Local});
+            }
+        );
     }
 }
