@@ -31,8 +31,8 @@
 *.out
 *.app
 
-*build
-*build-linux
+/build*/
+/tracy-build*/
 *.vscode/
 
 # Allow OBJ model assets

@@ -7,6 +7,7 @@ add_executable(JGameECSTests
     MotionSystemTests.cpp
     CommandBufferTests.cpp
     EditContextTests.cpp
+    SceneTests.cpp
 )
 
 jge_configure_standalone_ecs_target(JGameECSTests)

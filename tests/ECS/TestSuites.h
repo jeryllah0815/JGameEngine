@@ -9,4 +9,5 @@ namespace Tests::ECS
     void RunMotionSystemTests();
     void RunCommandBufferTests();
     void RunEditContextTests();
+    void RunSceneTests();
 }
