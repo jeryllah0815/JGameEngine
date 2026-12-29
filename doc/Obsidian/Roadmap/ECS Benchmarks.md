@@ -1,64 +1,56 @@
 ---
-type: roadmap
-status: planned
+type: reference
+status: implemented
 subsystem: ecs
-source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
+source_commit: 824db8f461624149f05616e488c13f7c1dcd1824
 tags:
   - jgameengine
-  - roadmap
   - ecs
-  - diagram
+  - reference
 ---
 
 # ECS Benchmarks
 
-**Proposed measurement plan.** Start with slot reuse in [[Entity Lifetime]]. Introduce further cases as each part of [[Hybrid ECS]] works. No ECS timings have been measured yet.
+`JGameECSBenchmarks` is a standalone C++23 executable that runs independently of SDL, Vulkan and the editor. [[Build and Dependencies]] documents its CMake switches. [[ECS Verification]] records the checked configurations.
 
-## Keep the comparison fair
+The implementation uses ten warm-up iterations and one hundred timing samples. It reports microsecond medians and nearest-rank p95 values. Correctness checks remain active in Release. Match counts, component values, membership and checksums are validated outside measured sections where practical. Tests of general statistics handling cover odd, even and empty samples in the 9I review tooling.
 
 ```mermaid
-flowchart TD
-    Make[Generate a fixed workload] --> Ref[Compute reference output]
-    Make --> Candidate[Run candidate on identical input]
-    Ref --> Match{Same handles and values?}
-    Candidate --> Match
-    Match -->|No| Fix[Fix correctness before timing]
-    Match -->|Yes| Warm[Warm up and measure batches]
-    Warm --> Report[Report time, memory and workload]
+flowchart LR
+    Build[Release build and marker check] --> Warm[Ten warm-up iterations]
+    Warm --> Sample[One hundred samples]
+    Sample --> Verify[Validate values, membership and checksums]
+    Verify --> Stats[Median and p95 microseconds]
+    Stats --> Save[Three UTF-8 captures with progress output]
+    Save --> Compare[Compare matching workload and build metadata]
 ```
 
-Use a small standalone C++20 executable so window focus, swapchain waits and frame pacing cannot change the result. Run correctness checks with assertions enabled. For timing, use an optimized Release build with both profiling options disabled. Record compiler, optimization flags, CPU, OS and revision. Confirm optimization in the compile command.
+| Source | Cases |
+| --- | --- |
+| StorageBenchmarks.cpp | Fresh insertion, lookup hits/misses, half removal, refill, sparse capacity and rare components |
+| QueryBenchmarks.cpp | Position and Velocity intersections at 1%, 10% and 100% membership |
+| RegistryBenchmarks.cpp | Direct storage, registry and unordered_map lookup |
+| EditContextBenchmarks.cpp | Recording, pending and committed reads, presence, cached handles, reservation and grouped destruction |
+| BenchmarkUtilities.h | Warm-up/sample constants, active Require checks and timing statistics |
 
-## Cases to add as the code lands
+Query workloads use 1,000, 10,000 and 100,000 entities. Editing workloads include 100, 1,000 and 10,000 entities with and without reservation. Grouped destruction uses 1,000, 4,000 and 8,000 entities. The current benchmark does not establish archetype performance, broad multi-type scaling or full scene performance.
 
-| Step | Workload | What to compare or verify |
-| --- | --- | --- |
-| 1A | Create N live handles, destroy every other one, refill and repeat | Time append, destruction and reuse separately. Slot count should stabilize after warm-up. Old handles must fail validation |
-| 1B | Toggle a sparse component on a fixed set of live entities | Track add/remove cost, memory retained after removal and moved-entry correctness |
-| 1C | Update all transforms, then swap-remove a middle row | Compare throughput with a flat array of the same data. Verify the moved entity’s location |
-| 1D | Read highlighted meshes from dense rows and from a sparse candidate list | Verify equal full handles and values. Compare time per query and rows inspected |
-| 1E | Propagate transforms in a shallow tree and a long chain | Compare full updates and single-branch changes against independently computed world matrices |
-| 1F | Extract draw commands with shared resources | Count output commands and allocations after capacity stabilizes. Time extraction separately from GPU submission |
+```powershell
+cmake -S . -B build-ecs-release -DJGE_BUILD_ENGINE=OFF -DBUILD_TESTING=ON -DJGE_BUILD_ECS_BENCHMARKS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build-ecs-release --config Release
+.\benchmarks\benchmark.ps1 -Label "milestone" -ExecutablePath ".\build-ecs-release\bin\JGameECSBenchmarks.exe"
+```
 
-For 1D, start with 1,000, 10,000 and 100,000 eligible entities. Try 0%, 0.1%, 1%, 10%, 50% and 100% membership. Compare contiguous and randomly distributed matches. Change membership in a separate pass, swapping equal numbers in and out to hold density constant. Keep the random seed and operation stream identical between implementations. Record mutation time separately from query time.
+The script verifies `--build-info`, captures three runs under `benchmarks/ECS/Results/<label>/`, writes UTF-8 without a BOM and prints running output. Debug executables fail the marker check. Build type is encoded by CMake and checked alongside NDEBUG. Confirm actual optimization flags separately.
 
-## Recording a sample
+Historical results are preserved. The old Fix8 captures have assertions enabled despite their Release filenames and must not be used as optimized Release evidence. Fix8Complete and 9H captures report assertions disabled. Compiler, allocator, CPU, operating system and background load affect results. Capture these separately because the current output does not include full machine metadata. Timing comparisons should use the same machine, flags and workload. Linux and Windows numbers are not directly interchangeable.
 
-- Check results outside the timed region. For mixed queries compare sorted full handles and corresponding values. Consume a checksum after timing so the compiler cannot discard the work.
-- Report first allocation separately. Warm up fixed-capacity batches, then time at least 100 equal batches with `std::chrono::steady_clock`. Alternate strategy order. Report the median and p95 per batch with the operation count. Repeat a noisy run.
-- Estimate storage from the capacities of slots, free indices, per-pool indices, handles and component columns. Report used and reserved bytes separately, plus reserved bytes per live entity when the count is nonzero. State which allocator overheads are excluded.
-- For an editor trace, enable [[CPU Profiling]] in a separate run. Put one `ENGINE_PROFILE_SCOPE` around a complete system or extraction pass. Per-entity scopes can dominate short operations and fill the recorder.
+A same-environment performance comparison across the entire cleanup remains unreported. Successful benchmark validation does not establish a speedup. Read [[Hybrid ECS]] before extending the workload for tables or scheduling.
 
-## Run record
+## Source
 
-| Revision and build | Case and seed | Live count, density, churn | Operations per batch | Median / p95 | Used / reserved bytes | Correctness |
-| --- | --- | --- | --- | --- | --- | --- |
-| Pending | 1A reuse | — | — | — | — | — |
-
-Use these measurements to decide whether to add query caches, dirty propagation in [[Scene Graph]] or a different allocation policy. The crossover can change with the workload and hardware.
-
-## Existing integration points
-
-- [core/src/Debug/Profiler.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Debug/Profiler.h)
-- [core/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/CMakeLists.txt)
-- [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/DemoScene.cpp)
+- [benchmarks/ECS/Main.cpp](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/benchmarks/ECS/Main.cpp)
+- [benchmarks/ECS/BenchmarkUtilities.h](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/benchmarks/ECS/BenchmarkUtilities.h)
+- [benchmarks/ECS/QueryBenchmarks.cpp](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/benchmarks/ECS/QueryBenchmarks.cpp)
+- [benchmarks/ECS/EditContextBenchmarks.cpp](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/benchmarks/ECS/EditContextBenchmarks.cpp)
+- [benchmarks/benchmark.ps1](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/benchmarks/benchmark.ps1)

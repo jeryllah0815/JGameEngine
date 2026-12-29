@@ -78,3 +78,7 @@ Each frame slot has a matching target. [[Scene Target Resize]] can replace one t
 - [core/src/Graphics/Vulkan/VulkanRenderTarget.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Graphics/Vulkan/VulkanRenderTarget.cpp)
 - [editor/src/DemoScene.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/DemoScene.h)
 - [editor/src/DemoScene.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/DemoScene.cpp)
+
+## ECS class relationships
+
+[[ECS Ownership and Lifetimes]] contains the implemented ECS class diagram. [[Registry]] owns component pools. [[EditContext]] and [[EntityCommandBuffer]] borrow the registry. [[ComponentHandle]] and [[DeferredComponent]] provide weak temporary access.

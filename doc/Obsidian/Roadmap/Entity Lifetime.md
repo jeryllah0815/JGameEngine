@@ -1,113 +1,42 @@
 ---
-type: roadmap
-status: planned
+type: concept
+status: implemented
 subsystem: ecs
-source_commit: d44530d69ce4ed846cde545cb7c73d968c7edb1f
+source_commit: 824db8f461624149f05616e488c13f7c1dcd1824
 tags:
   - jgameengine
-  - roadmap
   - ecs
-  - diagram
+  - concept
 ---
 
 # Entity Lifetime
 
-**1A · Proposed first implementation.** The first bug to prevent is an Inspector silently switching to a different entity after deletion. A row can move and a slot can be reused. Store the slot index and its generation together.
+Entity is an eight-byte value containing a 32-bit Index and a 32-bit Generation. Equality compares both. `Entity{}` is null. [[Registry]] reserves slot zero and creates live slots with generation one.
 
-## 1A.1 · Define a handle
-
-Suggested file `core/src/ECS/Entity.h`. This is a self-contained C++20 example.
-
-```cpp
-#pragma once
-
-#include <cstdint>
-
-namespace Core::ECS
-{
-    struct Entity
-    {
-        std::uint32_t Index = 0;
-        std::uint32_t Generation = 0;
-
-        constexpr bool operator==(const Entity&) const = default;
-    };
-}
-```
-
-Reserve index 0 and generation 0. `Entity{}` is the null handle. Real handles begin at `{1, 1}`. The proposed eight-byte value is cheap to copy. A defaulted equality comparison checks both fields. Only the issuing world can tell whether a handle is alive.
-
-A handle is local to one world. Two worlds can produce identical numbers. Store the world context alongside editor selection, clear it when switching scenes, and use a separate persistent identifier if serialization is introduced.
-
-## Check the header immediately
-
-Put this in a temporary translation unit that can include `ECS/Entity.h`. Include the header first to catch accidental dependencies on the engine precompiled header.
-
-```cpp
-#include "ECS/Entity.h"
-#include <type_traits>
-
-using Core::ECS::Entity;
-
-static_assert(sizeof(Entity) == 8);
-static_assert(std::is_trivially_copyable_v<Entity>);
-static_assert(Entity{} == Entity{0, 0});
-static_assert(Entity{1, 1} == Entity{1, 1});
-static_assert(Entity{1, 1} != Entity{2, 1});
-static_assert(Entity{1, 1} != Entity{1, 2});
-```
-
-For example, save the checks as `EntityChecks.cpp` at the repository root. From a Visual Studio developer shell run `cl /nologo /std:c++20 /Zs /Icore/src EntityChecks.cpp`. On Linux use `c++ -std=c++20 -Icore/src -fsyntax-only EntityChecks.cpp`. A successful compile confirms the layout and comparison contract. A normal editor build may skip an unreferenced header.
-
-## 1A.2 · Make the world responsible for lifetime
-
-Give `Core::ECS::World` three public operations.
-
-```cpp
-Entity CreateEntity();
-bool DestroyEntity(Entity entity);
-bool IsAlive(Entity entity) const;
-```
-
-Start with a slot vector containing a reserved element at index 0 and a stack of free indices. A slot stores a generation and whether it is alive. The slot index stays stable across vector growth. Keep indices in the free list so no pointer can dangle after reallocation.
+DestroyEntity removes components, marks the slot dead and advances its generation before recycling its index. A slot already at the maximum generation is retired instead of wrapping back to an earlier identity.
 
 ```mermaid
 flowchart TD
-    Fresh[Append slot 1 at generation 1] --> Live["Create horse A with handle 1,1"]
-    Live --> Delete[Destroy A and invalidate the slot]
-    Delete --> Free[Increment to generation 2 and recycle]
-    Free --> New["Create horse B with handle 1,2"]
-    New --> Old{"Check old selection 1,1"}
-    Old -->|Generation differs| Clear[Reject A and clear selection]
-    New --> Current{"Check new handle 1,2"}
-    Current -->|Live and equal| Read[Read horse B]
+    Fresh[Append slot with generation one] --> Live[Live Entity index and generation]
+    Free[Reuse a free index with its advanced generation] --> Live
+    Live --> Destroy[Mark dead and remove components]
+    Destroy --> Max{Generation already maximum?}
+    Max -->|No| Advance[Advance generation and push free index]
+    Advance --> Free
+    Max -->|Yes| Retire[Retire slot permanently]
+    Stale[Earlier entity value] --> Reject[Bounds, alive and generation validation reject stale access]
 ```
 
-- **Create.** Reuse a free slot first, otherwise append a slot at generation 1. Mark it live and return its current pair. Guard index exhaustion before narrowing the vector size.
-- **Validate.** Reject index zero and out-of-range indices before indexing the vector. Require a live slot with equal generation.
-- **Destroy.** Reject invalid handles without changing the free list. Mark the slot dead and increment its generation once before recycling. Retire a slot at the maximum generation to prevent wraparound. When components arrive, detach their data and relationships before making the slot reusable.
+Indices survive vector relocation because handles contain values rather than slot addresses. A generation detects reuse of the same slot. A component's dense row can change independently during swap-pop, as described in [[ComponentStorage]].
 
-For methods defined out of line in `core_lib` and called from the editor, follow the existing `CORE_API` export convention. The value-only header above needs no exported functions.
+Two registries can issue the same entity value. The caller must keep the registry context. Editor selection should carry its scene context when [[Scene Graph|scene integration]] is added. Persistent serialization identifiers remain future work.
 
-## 1A.3 · Prove reuse is safe
+The regression suite checks stale reads and destruction, invalid handles, slot growth and one million generations of reuse. A separate 9I probe forced the final generation and checked retirement. There is no public setter for generations and this boundary probe is outside the committed suite.
 
-Run this sequence in a fresh world.
+Deferred Fix 6 concerns allocation while returning an index to the free list. See [[ECS Ownership and Lifetimes]] and [[ECS Verification]].
 
-| Operation | Expected result |
-| --- | --- |
-| Check `{}` and an out-of-bounds handle | Both return false |
-| Create A and B | Both are live and distinct |
-| Destroy A twice | First succeeds, second fails. B stays live |
-| Create C | C reuses A’s index, carries a different generation and is live |
-| Try to destroy A again | Fails. C stays live |
-| Create D | D has a different live index from B and C. This catches duplicate free-list entries |
-| Force several slot-vector reallocations | B and C still validate |
+## Source
 
-The only deliverable for 1A is a tested lifetime model. [[Hybrid ECS]] adds row locations later. [[Scene Graph]] and editor selection can use the same handle. See [[ECS Benchmarks]] for the first measurements.
-
-## Existing integration points
-
-- [editor/src/Panels/HierarchyPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/HierarchyPanel.cpp)
-- [editor/src/Panels/InspectorPanel.cpp](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/editor/src/Panels/InspectorPanel.cpp)
-- [core/src/Core/Export.h](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/src/Core/Export.h)
-- [core/CMakeLists.txt](https://github.com/jeryllah0815/JGameEngine/blob/d44530d69ce4ed846cde545cb7c73d968c7edb1f/core/CMakeLists.txt)
+- [core/src/ECS/Entity.h](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/core/src/ECS/Entity.h)
+- [core/src/ECS/Registry.h](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/core/src/ECS/Registry.h)
+- [tests/ECS/EntityTests.cpp](https://github.com/jeryllah0815/JGameEngine/blob/824db8f461624149f05616e488c13f7c1dcd1824/tests/ECS/EntityTests.cpp)

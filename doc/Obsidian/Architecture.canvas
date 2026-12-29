@@ -334,7 +334,7 @@
       "type": "group",
       "id": "06ec500000000014",
       "color": "6",
-      "label": "Proposed ECS",
+      "label": "ECS foundation and roadmap",
       "x": -705,
       "y": -28,
       "width": 460,
@@ -379,6 +379,106 @@
       "y": 1500,
       "width": 390,
       "height": 292
+    },
+    {
+      "id": "ecs-doc-0",
+      "type": "file",
+      "file": "Systems/ECS System.md",
+      "x": 0,
+      "y": 2500,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-1",
+      "type": "file",
+      "file": "Architecture/ECS Ownership and Lifetimes.md",
+      "x": 480,
+      "y": 2500,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-2",
+      "type": "file",
+      "file": "Classes/Registry.md",
+      "x": 960,
+      "y": 2500,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-3",
+      "type": "file",
+      "file": "Classes/ComponentStorage.md",
+      "x": 0,
+      "y": 2860,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-4",
+      "type": "file",
+      "file": "Classes/EntityCommandBuffer.md",
+      "x": 480,
+      "y": 2860,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-5",
+      "type": "file",
+      "file": "Classes/EditContext.md",
+      "x": 960,
+      "y": 2860,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-6",
+      "type": "file",
+      "file": "Classes/ComponentHandle.md",
+      "x": 0,
+      "y": 3220,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-7",
+      "type": "file",
+      "file": "Classes/DeferredComponent.md",
+      "x": 480,
+      "y": 3220,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-8",
+      "type": "file",
+      "file": "Systems/ECS Verification.md",
+      "x": 960,
+      "y": 3220,
+      "width": 430,
+      "height": 300,
+      "color": "3"
+    },
+    {
+      "id": "ecs-doc-group",
+      "type": "group",
+      "label": "Implemented ECS ownership and APIs",
+      "x": -25,
+      "y": 2460,
+      "width": 1450,
+      "height": 1080,
+      "color": "3"
     }
   ],
   "edges": [
@@ -645,6 +745,69 @@
       "fromSide": "right",
       "toSide": "left",
       "label": "migration target"
+    },
+    {
+      "id": "ecs-link-0",
+      "fromNode": "06ec500000000016",
+      "toNode": "ecs-doc-0",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-1",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-2",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-3",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-3",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-4",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-4",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-5",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-5",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-6",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-6",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-7",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-7",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ecs-link-8",
+      "fromNode": "ecs-doc-0",
+      "toNode": "ecs-doc-8",
+      "fromSide": "bottom",
+      "toSide": "top"
     }
   ]
 }

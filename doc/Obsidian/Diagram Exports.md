@@ -43,7 +43,10 @@ Open an SVG for a standalone view. Follow the note link to edit its Mermaid bloc
 | [26 · Finding the cost of a window operation](Attachments/Diagrams/26-Window-Performance-1.svg) | [[Window Performance]] |
 | [27 · Detached window move notifications](Attachments/Diagrams/27-Detached-Windows-1.svg) | [[Detached Windows]] |
 | [28 · Window ownership and activation on Xfwm4](Attachments/Diagrams/28-Detached-Windows-2.svg) | [[Detached Windows]] |
-| [29 · Proposed hybrid ECS storage](Attachments/Diagrams/29-Hybrid-ECS-1.svg) | [[Hybrid ECS]] |
-| [30 · Proposed slot reuse and stale selection](Attachments/Diagrams/30-Entity-Lifetime-1.svg) | [[Entity Lifetime]] |
+| [29 · ECS implementation sequence](Attachments/Diagrams/29-Hybrid-ECS-1.svg) | [[Hybrid ECS]] |
+| [30 · Entity slot reuse and retirement](Attachments/Diagrams/30-Entity-Lifetime-1.svg) | [[Entity Lifetime]] |
 | [31 · Proposed parent and child transforms](Attachments/Diagrams/31-Scene-Graph-1.svg) | [[Scene Graph]] |
-| [32 · Proposed ECS benchmark checks](Attachments/Diagrams/32-ECS-Benchmarks-1.svg) | [[ECS Benchmarks]] |
+| [32 · ECS benchmark capture](Attachments/Diagrams/32-ECS-Benchmarks-1.svg) | [[ECS Benchmarks]] |
+| [33 · ComponentStorage diagram 1](Attachments/Diagrams/33-ComponentStorage-1.svg) | [[ComponentStorage]] |
+| [34 · ECS Ownership and Lifetimes diagram 1](Attachments/Diagrams/34-ECS-Ownership-and-Lifetimes-1.svg) | [[ECS Ownership and Lifetimes]] |
+| [35 · ECS Ownership and Lifetimes diagram 2](Attachments/Diagrams/35-ECS-Ownership-and-Lifetimes-2.svg) | [[ECS Ownership and Lifetimes]] |

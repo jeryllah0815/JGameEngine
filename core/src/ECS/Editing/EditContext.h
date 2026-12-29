@@ -301,14 +301,13 @@ namespace Core::ECS
             !m_Destroyed.contains(entity);
         }
     private:
-
         bool m_IsBusy = false;
 
         Registry& m_Registry;
-        EntityCommandBuffer m_Commands;
-
+        
         EntryMap m_Entries;
-
         std::unordered_set<Entity, EntityHash> m_Destroyed;
+        
+        EntityCommandBuffer m_Commands;
     };
 }
