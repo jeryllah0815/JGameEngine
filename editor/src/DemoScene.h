@@ -27,14 +27,15 @@ namespace Editor
         void Update(float deltaTimeSeconds);
 
         std::span<const Core::DrawCommand> GetDrawCommands() const { return m_DrawCommands; }
+        [[nodiscard]]
+        Core::Scene& GetScene() { return m_Scene; }
 
         DemoScene(const DemoScene&) = delete;
         DemoScene& operator=(const DemoScene&) = delete;
         DemoScene(DemoScene&&) = delete;
         DemoScene& operator=(DemoScene&&) = delete;
-
     private:
-        void CreateHorse(float x, const Core::Material& material);
+        void CreateHorse(float x, const char* name, const Core::Material& material);
         void ExtractDrawCommands();
     private:
         Core::Unique<Core::Mesh> m_Mesh;

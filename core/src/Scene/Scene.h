@@ -36,6 +36,12 @@ namespace Core
             );
         }
 
+        [[nodiscard]]
+        bool Owns(Core::SceneEntity entity) const noexcept
+        {
+            return entity.m_Registry == &m_Registry;
+        }
+
         Scene(const Scene&) = delete;
         Scene& operator=(const Scene&) = delete;
         Scene(Scene&&) = delete;

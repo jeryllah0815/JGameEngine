@@ -10,6 +10,7 @@
 #include "Math/MatrixFunctions.h"
 #include "Scene/Components/MeshRendererComponent.h"
 #include "Scene/Components/TransformComponent.h"
+#include "Scene/Components/NameComponent.h"
 
 namespace Editor
 {
@@ -20,6 +21,7 @@ namespace Editor
         struct HorsePlacement
         {
             float X;
+            const char* Name;
         };
     }
 
@@ -49,8 +51,8 @@ namespace Editor
         m_ComparisonMaterial = context.CreateMaterial(*m_ColorTexture, *m_NormalTexture, comparisonProperties);
 
         m_DrawCommands.reserve(2);
-        CreateHorse(-2.0f, *m_Material);
-        CreateHorse(1.0f, *m_ComparisonMaterial);
+        CreateHorse(-2.0f, "Horse A", *m_Material);
+        CreateHorse(1.0f, "Horse B", *m_ComparisonMaterial);
 
         ExtractDrawCommands();
     }
@@ -83,18 +85,19 @@ namespace Editor
         ExtractDrawCommands();
     }
 
-    void DemoScene::CreateHorse(float x, const Core::Material& material)
+    void DemoScene::CreateHorse(float x, const char* name, const Core::Material& material)
     {
         auto horse = m_Scene.CreateEntity();
         ENGINE_ASSERT(horse.IsAlive(), "Could not create horse.");
 
-        auto* placement = horse.AddComponent<HorsePlacement>(HorsePlacement{x});
+        auto* placement = horse.AddComponent<HorsePlacement>(HorsePlacement{x, name});
         auto* transform = horse.AddComponent<Core::TransformComponent>();
         auto* renderer = horse.AddComponent<Core::MeshRendererComponent>(
             Core::MeshRendererComponent{m_Mesh.get(), &material}
         );
+        auto* nameComponent = horse.AddComponent<Core::NameComponent>(Core::NameComponent{name});
 
-        ENGINE_ASSERT(placement && transform && renderer,
+        ENGINE_ASSERT(placement && transform && renderer && nameComponent,
             "Could not initialize horse components");
     }
 

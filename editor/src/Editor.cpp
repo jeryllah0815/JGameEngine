@@ -16,6 +16,7 @@
 #include "Panels/InspectorPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Panels/ProfilerPanel.h"
+#include "SceneSelection.h"
 
 namespace Editor
 {
@@ -39,7 +40,7 @@ namespace Editor
 
             SetCameraInputEnabled(false);
 
-            m_Panels.push_back(Core::CreateUnique<HierarchyPanel>());
+            m_Panels.push_back(Core::CreateUnique<HierarchyPanel>(m_Scene->GetScene(), m_Selection));
             m_Panels.push_back(Core::CreateUnique<InspectorPanel>());
 
             auto viewport = Core::CreateUnique<ViewportPanel>(GetGraphicsContext());
@@ -88,6 +89,7 @@ namespace Editor
             m_Panels.clear();
             m_ViewportPanel = nullptr;
 
+            m_Selection.Clear();
             m_Scene.reset();
 
             ImPlot::DestroyContext();
@@ -97,6 +99,7 @@ namespace Editor
 
     private:
         Core::Unique<DemoScene> m_Scene;
+        SceneSelection m_Selection;
         std::vector<Core::Unique<EditorPanel>> m_Panels;
 
         ViewportPanel* m_ViewportPanel = nullptr;
