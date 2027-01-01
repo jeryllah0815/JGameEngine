@@ -6,6 +6,7 @@
 #include "ECS/TestSuites.h"
 #include "ECS/TestUtilities.h"
 #include "Scene/Scene.h"
+#include "Scene/SceneEdit.h"
 
 namespace Tests::ECS
 {
@@ -61,5 +62,88 @@ namespace Tests::ECS
             "Replacement survived");
         Check(foreign.IsAlive() && !foreign.HasComponent<Position>(),
             "Other scene unchanged");
+    }
+
+    void RunSceneEditTests()
+    {
+        using Fixtures::Position;
+
+        Core::Scene scene;
+        Core::Scene other;
+        auto horse = scene.CreateEntity();
+        auto foreign = other.CreateEntity();
+        auto doomed = scene.CreateEntity();
+
+        Check(scene.DestroyEntity(doomed), "Doomed entity destroyed");
+
+        auto edits = scene.BeginEdit();
+
+        Check(!edits.AddComponent<Position>(foreign).IsValid(),
+            "Foreign add rejected");
+        Check(!edits.HasComponent<Position>(foreign),
+            "Foreign query rejected");
+        Check(!edits.DestroyEntity(foreign),
+            "Foreign destroy rejected");
+
+        auto pending = edits.AddComponent<Position>(horse, 3.0f, 4.0f);
+        Check(pending.IsValid() && pending->X == 3.0f && pending->Y == 4.0f,
+            "Pending position visible through edit phase");
+        Check(edits.HasComponent<Position>(horse),
+            "Pending membership visible");
+        Check(!horse.HasComponent<Position>(),
+            "Committed storage unchanged before playback");
+
+        pending->X = 7.0f;
+        auto fetched = edits.GetComponent<Position>(horse);
+        Check(fetched.IsValid() && fetched->X == 7.0f,
+            "Pending component retrievable");
+
+        Check(edits.PendingCount() == 1, "One queued command");
+        Check(edits.Playback() == 1, "Playback applies pending addition");
+        Check(!pending.IsValid() && !fetched.IsValid(),
+            "Playback expires handles");
+
+        const auto* stored = horse.GetComponent<Position>();
+        Check(stored && stored->X == 7.0f,
+            "Committed component reflects pending edits");
+
+        Check(!edits.AddComponent<Position>(horse).IsValid(),
+            "Duplicate addition rejected after playback");
+        Check(!edits.AddComponent<Position>(doomed).IsValid(),
+            "Stale add rejected through edit phase");
+        Check(!edits.DestroyEntity(doomed),
+            "Stale handle cannot be destroyed through edit phase");
+        Check(horse.IsAlive() && foreign.IsAlive(),
+            "Unrelated entities remain alive");
+
+        auto pendingDestroy = scene.CreateEntity();
+        Check(pendingDestroy.IsAlive(), "Pending-destroy entity exists");
+
+        Check(edits.DestroyEntity(pendingDestroy), "Destruction queued");
+        Check(!edits.HasComponent<Position>(pendingDestroy),
+            "Pending-destroyed entity has no visible components");
+        Check(pendingDestroy.IsAlive(),
+            "Committed entity remains alive before playback");
+        Check(!edits.DestroyEntity(pendingDestroy),
+            "Duplicate destruction rejected");
+        Check(!edits.AddComponent<Position>(pendingDestroy, 1.0f, 2.0f).IsValid(),
+            "Add to pending-destroyed entity rejected");
+
+        Check(edits.Playback() == 1, "Queued destruction applied");
+        Check(!pendingDestroy.IsAlive(), "Destruction committed");
+        Check(!edits.HasComponent<Position>(pendingDestroy),
+            "Destroyed entity invisible after playback");
+
+        auto worker = scene.CreateEntity();
+        Check(worker.AddComponent<Position>(Position{2.0f, 3.0f}) != nullptr,
+            "Worker position added");
+
+        Check(edits.RemoveComponent<Position>(worker), "Queued removal accepted");
+        Check(!edits.HasComponent<Position>(worker),
+            "Removal visible in edit phase");
+        Check(worker.HasComponent<Position>(),
+            "Committed component stays until playback");
+        Check(edits.Playback() == 1, "Queued removal applied");
+        Check(!worker.HasComponent<Position>(), "Removal committed");
     }
 }

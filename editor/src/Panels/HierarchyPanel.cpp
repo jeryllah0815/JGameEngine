@@ -12,7 +12,7 @@ namespace Editor
     {
     }
 
-    void HierarchyPanel::OnDraw()
+    void HierarchyPanel::OnDraw(Core::SceneEdit&)
     {
         ImGui::TextUnformatted("Demo Scene");
 

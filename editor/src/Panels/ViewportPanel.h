@@ -21,7 +21,7 @@ namespace Editor
         Core::WindowHandle GetInputWindow() const { return m_InputWindow; }
 
     protected:
-        void OnDraw() override;
+        void OnDraw(Core::SceneEdit&) override;
         void OnHidden() override;
 
     private:

@@ -4,6 +4,11 @@
 
 #include <string>
 
+namespace Core
+{
+    class SceneEdit;
+}
+
 namespace Editor
 {
     class EditorPanel
@@ -12,7 +17,7 @@ namespace Editor
         explicit EditorPanel(std::string title, ImVec2 initialSize = ImVec2{400.0f, 300.0f});
         virtual ~EditorPanel() = default;
 
-        void Draw();
+        void Draw(Core::SceneEdit& edits);
         void SetOpen(bool open) { m_IsOpen = open; }
 
         const std::string& GetName() const { return m_Title; }
@@ -24,7 +29,7 @@ namespace Editor
         EditorPanel& operator=(EditorPanel&&) = delete;
 
     protected:
-        virtual void OnDraw() = 0;
+        virtual void OnDraw(Core::SceneEdit& edits) = 0;
         virtual void OnHidden() {}
 
     private:

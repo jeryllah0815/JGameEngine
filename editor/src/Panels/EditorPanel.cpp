@@ -10,7 +10,7 @@ namespace Editor
     {
     }
 
-    void EditorPanel::Draw()
+    void EditorPanel::Draw(Core::SceneEdit& edits)
     {
         if (!m_IsOpen)
         {
@@ -23,7 +23,7 @@ namespace Editor
         const bool visible = ImGui::Begin(m_Title.c_str(), &m_IsOpen);
 
         if (visible && m_IsOpen)
-            OnDraw();
+            OnDraw(edits);
         else
             OnHidden();
 

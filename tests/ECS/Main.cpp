@@ -12,6 +12,7 @@ int main()
     Tests::ECS::RunCommandBufferTests();
     Tests::ECS::RunEditContextTests();
     Tests::ECS::RunSceneTests();
+    Tests::ECS::RunSceneEditTests();
 
     std::cout << "ECS regression checks passed\n";
 }

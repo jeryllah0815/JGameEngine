@@ -21,7 +21,7 @@ namespace Editor
         HierarchyPanel(HierarchyPanel&&) = delete;
         HierarchyPanel& operator=(HierarchyPanel&&) = delete;
     protected:
-        void OnDraw() override;
+        void OnDraw(Core::SceneEdit&) override;
 
 private:
         Core::Scene& m_Scene;

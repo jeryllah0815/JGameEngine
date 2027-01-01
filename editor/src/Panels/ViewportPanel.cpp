@@ -15,7 +15,7 @@ namespace Editor
     {
     }
 
-    void ViewportPanel::OnDraw()
+    void ViewportPanel::OnDraw(Core::SceneEdit&)
     {
         ResetInteractionState();
 

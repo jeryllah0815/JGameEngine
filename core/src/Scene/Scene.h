@@ -5,8 +5,11 @@
 
 namespace Core
 {
+    class SceneEdit;
+
     class Scene
     {
+        friend class SceneEdit;
     public:
         Scene() = default;
 
@@ -41,6 +44,9 @@ namespace Core
         {
             return entity.m_Registry == &m_Registry;
         }
+
+        [[nodiscard]]
+        inline SceneEdit BeginEdit();
 
         Scene(const Scene&) = delete;
         Scene& operator=(const Scene&) = delete;

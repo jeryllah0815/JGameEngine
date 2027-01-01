@@ -10,4 +10,5 @@ namespace Tests::ECS
     void RunCommandBufferTests();
     void RunEditContextTests();
     void RunSceneTests();
+    void RunSceneEditTests();
 }

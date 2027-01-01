@@ -13,6 +13,7 @@ namespace Core
     class SceneEntity
     {
         friend class Scene;
+        friend class SceneEdit;
     public:
         SceneEntity() = default;
 

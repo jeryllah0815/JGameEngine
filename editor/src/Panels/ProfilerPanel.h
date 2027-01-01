@@ -15,7 +15,7 @@ namespace Editor
         ProfilerPanel();
 
     protected:
-        void OnDraw() override;
+        void OnDraw(Core::SceneEdit&) override;
 
     private:
 #if defined(JGE_ENABLE_INTERNAL_PROFILER)

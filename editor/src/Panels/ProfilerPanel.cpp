@@ -137,7 +137,7 @@ namespace Editor
     {
     }
 
-    void ProfilerPanel::OnDraw()
+    void ProfilerPanel::OnDraw(Core::SceneEdit&)
     {
 #if defined(JGE_ENABLE_INTERNAL_PROFILER)
 

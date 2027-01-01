@@ -41,7 +41,7 @@ namespace Editor
     {
     }
 
-    void ConsolePanel::OnDraw()
+    void ConsolePanel::OnDraw(Core::SceneEdit&)
     {
         DrawToolbar();
 

@@ -16,6 +16,8 @@
 #include "Panels/InspectorPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Panels/ProfilerPanel.h"
+#include "Scene/SceneEdit.h"
+
 #include "SceneSelection.h"
 
 namespace Editor
@@ -41,7 +43,7 @@ namespace Editor
             SetCameraInputEnabled(false);
 
             m_Panels.push_back(Core::CreateUnique<HierarchyPanel>(m_Scene->GetScene(), m_Selection));
-            m_Panels.push_back(Core::CreateUnique<InspectorPanel>());
+            m_Panels.push_back(Core::CreateUnique<InspectorPanel>(m_Scene->GetScene(), m_Selection));
 
             auto viewport = Core::CreateUnique<ViewportPanel>(GetGraphicsContext());
 
@@ -55,6 +57,8 @@ namespace Editor
 
         void OnImGuiRender() override
         {
+            auto edits = m_Scene->GetScene().BeginEdit();
+
             if (ImGui::BeginMainMenuBar())
             {
                 if (ImGui::BeginMenu("Window"))
@@ -76,7 +80,9 @@ namespace Editor
             m_ViewportPanel->SetMouseLookActive(IsCameraMouseLookActive());
 
             for (const auto& panel : m_Panels)
-                panel->Draw();
+                panel->Draw(edits);
+
+            edits.Playback();
 
             SetCameraInputWindow(m_ViewportPanel->GetInputWindow());
             SetCameraInputEnabled(m_ViewportPanel->IsCameraInputEnabled());

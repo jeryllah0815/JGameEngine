@@ -20,7 +20,7 @@ namespace Editor
         ConsolePanel();
 
     protected:
-        void OnDraw() override;
+        void OnDraw(Core::SceneEdit&) override;
 
     private:
         void DrawLevelFilter();
